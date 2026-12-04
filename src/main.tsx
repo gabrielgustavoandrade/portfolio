@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import App from './App';
 import './styles/tokens.css';
+import App from './App';
 
 // Console note for curious developers
 console.log(

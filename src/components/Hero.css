@@ -47,7 +47,6 @@
 .hero__nav {
   display: flex;
   gap: var(--space-40);
-  color: var(--cream);
 }
 
 .hero__copy {
@@ -227,7 +226,6 @@
     flex: 1 0 100%;
     justify-content: space-between;
     gap: var(--space-16);
-    letter-spacing: 0.1em;
   }
 
   /* Three links fit a 390px row in both languages; Harness and Projects

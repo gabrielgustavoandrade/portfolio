@@ -44,12 +44,6 @@
   color: var(--mute);
 }
 
-.fourier__replay {
-  height: 36px;
-  padding: 0 var(--space-16);
-  font-size: var(--text-sm);
-}
-
 @media (max-width: 720px) {
   .fourier__stage {
     padding: var(--space-8);

@@ -109,13 +109,13 @@ export function TerminalReplay({
           <span />
         )}
       </div>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be focusable so keyboard users can scroll it */}
       <section
         ref={screenRef}
         className="terminal__screen"
         onScroll={onScroll}
         aria-label={t.terminal.transcript(title)}
         aria-busy={!frame.done}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be focusable so keyboard users can scroll it
         tabIndex={0}
       >
         {shown.map((step, index) => {

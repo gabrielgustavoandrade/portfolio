@@ -92,6 +92,7 @@ html {
 html,
 body {
   overflow-x: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: intentional fallback */
   overflow-x: clip;
 }
 
