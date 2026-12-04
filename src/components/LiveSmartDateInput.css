@@ -61,12 +61,19 @@
   cursor: pointer;
   transition:
     background-color var(--hover-ms) ease,
-    color var(--hover-ms) ease;
+    color var(--hover-ms) ease,
+    transform 160ms var(--ease-out);
 }
 
-.live-sdi__chip:hover {
-  background: var(--sdi-ink);
-  color: var(--cream);
+@media (hover: hover) and (pointer: fine) {
+  .live-sdi__chip:hover {
+    background: var(--sdi-ink);
+    color: var(--cream);
+  }
+}
+
+.live-sdi__chip:active {
+  transform: scale(0.97);
 }
 
 .live-sdi__chip:focus-visible {

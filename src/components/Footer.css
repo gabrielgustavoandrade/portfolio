@@ -17,8 +17,10 @@
   color: var(--mute);
 }
 
-.footer a:hover {
-  color: var(--dust);
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover {
+    color: var(--dust);
+  }
 }
 
 @media (max-width: 720px) {

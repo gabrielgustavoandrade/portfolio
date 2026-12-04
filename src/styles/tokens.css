@@ -112,8 +112,10 @@ a {
   transition: color var(--hover-ms) ease;
 }
 
-a:hover {
-  color: var(--dust);
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--dust);
+  }
 }
 
 :focus-visible {
@@ -185,12 +187,19 @@ a:hover {
   transition:
     color var(--hover-ms) ease,
     border-color var(--hover-ms) ease,
-    opacity var(--hover-ms) ease;
+    opacity var(--hover-ms) ease,
+    transform 160ms var(--ease-out);
 }
 
-.pill:hover {
-  color: var(--dust);
-  border-color: rgba(215, 228, 255, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    color: var(--dust);
+    border-color: rgba(215, 228, 255, 0.4);
+  }
+}
+
+.pill:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .pill:disabled {

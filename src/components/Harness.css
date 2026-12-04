@@ -43,11 +43,19 @@
   letter-spacing: var(--track-micro);
   text-transform: uppercase;
   cursor: pointer;
-  transition: color var(--hover-ms) ease;
+  transition:
+    color var(--hover-ms) ease,
+    transform 160ms var(--ease-out);
 }
 
-.terminal__replay:hover {
-  color: var(--dust);
+@media (hover: hover) and (pointer: fine) {
+  .terminal__replay:hover {
+    color: var(--dust);
+  }
+}
+
+.terminal__replay:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .terminal__replay:disabled {

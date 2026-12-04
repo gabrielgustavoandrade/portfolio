@@ -62,6 +62,13 @@
   font-weight: 400;
   letter-spacing: 0;
   color: var(--mute);
+  transition: color var(--hover-ms) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact__links a:hover .contact__link-url {
+    color: var(--cream);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
