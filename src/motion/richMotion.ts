@@ -239,6 +239,104 @@ export function initRichMotion(root: HTMLElement) {
           );
         }
       }
+
+      // --- Scroll-linked moments and pointer light ---------------------
+
+      // Hero exit: the copy drifts up and fades as the hero scrolls away.
+      const hero = root.querySelector<HTMLElement>('.hero');
+      const heroCopy = root.querySelector('.hero__copy');
+      const heroCue = root.querySelector('.hero__cue');
+      if (hero && heroCopy) {
+        const exit = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: '55% top',
+            scrub: 0.2,
+          },
+        });
+        exit.to(heroCopy, { yPercent: -16, autoAlpha: 0, duration: 1 }, 0);
+        if (heroCue) exit.to(heroCue, { autoAlpha: 0, duration: 0.15 }, 0);
+      }
+
+      // About: the statement lights up word by word as it scrolls through.
+      const aboutText = root.querySelector('.about__text');
+      const words = all(root, '.about__word');
+      if (aboutText && words.length) {
+        gsap.fromTo(
+          words,
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            ease: 'none',
+            stagger: 0.06,
+            scrollTrigger: {
+              trigger: aboutText,
+              start: 'top 78%',
+              end: 'bottom 55%',
+              scrub: 0.3,
+            },
+          },
+        );
+      }
+
+      // Experience focus: the row in the middle keeps its company name
+      // bright, the others step back (CSS reads .experience--focus).
+      const list = root.querySelector('.experience__list');
+      const allRows = all(root, '.experience__item');
+      if (list && allRows.length) {
+        // Focus styling only while the band crosses the list, so company
+        // names are never dimmed with no row to stand out.
+        ScrollTrigger.create({
+          trigger: list,
+          start: 'top 62%',
+          end: 'bottom 38%',
+          toggleClass: { targets: list, className: 'experience--focus' },
+        });
+        for (const row of allRows) {
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top 62%',
+            end: 'bottom 38%',
+            toggleClass: { targets: row, className: 'is-current' },
+          });
+        }
+      }
+
+      // Card glow: one reused quickTo pair per card, transform only.
+      const disposers: Array<() => void> = [];
+      for (const card of all(root, '.work-card')) {
+        const glow = card.querySelector<HTMLElement>('.work-card__glow');
+        if (!glow) continue;
+        const xTo = gsap.quickTo(glow, 'x', { duration: 0.5, ease: 'power3' });
+        const yTo = gsap.quickTo(glow, 'y', { duration: 0.5, ease: 'power3' });
+        const local = (event: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        };
+        const onEnter = (event: PointerEvent) => {
+          // Appear under the pointer instead of sliding in from the corner.
+          gsap.set(glow, local(event));
+        };
+        const onMove = (event: PointerEvent) => {
+          const { x, y } = local(event);
+          xTo(x);
+          yTo(y);
+        };
+        card.addEventListener('pointerenter', onEnter, { passive: true });
+        card.addEventListener('pointermove', onMove, { passive: true });
+        disposers.push(() => {
+          card.removeEventListener('pointerenter', onEnter);
+          card.removeEventListener('pointermove', onMove);
+        });
+      }
+
+      return () => {
+        for (const dispose of disposers) dispose();
+        list?.classList.remove('experience--focus');
+        for (const row of allRows) row.classList.remove('is-current');
+      };
     },
     root,
   );
