@@ -2,6 +2,7 @@ import { type CSSProperties, useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
+import { SectionHead } from './SectionHead';
 import './Contact.css';
 
 const [emailUser, emailDomain] = EMAIL.split('@');
@@ -18,9 +19,11 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
       aria-labelledby="contact-label"
     >
       <div className="contact__backdrop" aria-hidden="true" />
-      <h2 id="contact-label" className="section__label micro">
-        {t.contact.label}
-      </h2>
+      <SectionHead
+        id="contact-label"
+        label={t.contact.label}
+        skip={reducedMotion}
+      />
       <div
         ref={bodyRef}
         className={`section__body contact__body${inView ? ' is-in' : ''}`}

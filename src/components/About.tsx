@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
+import { SectionHead } from './SectionHead';
 import './About.css';
 
 export function About({ reducedMotion }: { reducedMotion: boolean }) {
@@ -14,9 +15,11 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame about"
       aria-labelledby="about-label"
     >
-      <h2 id="about-label" className="section__label micro">
-        {t.about.label}
-      </h2>
+      <SectionHead
+        id="about-label"
+        label={t.about.label}
+        skip={reducedMotion}
+      />
       <p
         ref={textRef}
         className={`section__body about__text${inView ? ' is-in' : ''}`}

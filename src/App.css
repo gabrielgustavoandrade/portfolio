@@ -20,10 +20,79 @@
   scroll-margin-top: 0;
 }
 
+/* One hairline plus one big line opens every section. */
+.section__head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--gutter);
+  row-gap: clamp(20px, 2vw + 12px, 36px);
+  align-items: end;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback */
+  align-items: last baseline;
+}
+
+.section__rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--hairline-strong);
+  transform-origin: left center;
+}
+
+/* Masked line: the inner span can rise from below without showing outside. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em 0.14em;
+  margin-block: -0.08em -0.14em;
+}
+
+.mask__inner {
+  display: block;
+}
+
 .section__label {
   display: block;
   position: relative;
   z-index: 2;
+}
+
+.section__head--chapter .section__label {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font: 600 var(--text-section) / var(--lh-section) var(--font-display);
+  letter-spacing: var(--track-display);
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  color: var(--cream);
+}
+
+/* Project sections: the h3 below takes the big style, the h2 becomes a quiet
+   category label at the right, on the same baseline. DOM order stays h2, h3. */
+.section__head--project .section__label {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--mute);
+  text-align: end;
+}
+
+.section__head--project > :not(.section__rule, .section__label) {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.section__head--project .section__title {
+  font: 600 var(--text-section) / var(--lh-section) var(--font-display);
+  letter-spacing: var(--track-display);
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .section__body {
@@ -50,14 +119,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-}
-
-.section__title {
-  font-size: var(--text-heading);
-  font-weight: 600;
-  letter-spacing: var(--track-display);
-  line-height: 0.95;
-  text-wrap: balance;
 }
 
 .section__lede {
@@ -101,18 +162,6 @@
   color: var(--mute);
 }
 
-/* About is one paragraph: on wide screens it shares a band with Contact. */
-@media (min-width: 1101px) {
-  .closing {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-
-  .closing .about {
-    padding-right: 0;
-  }
-}
-
 @media (max-width: 1100px) {
   .section__split {
     grid-template-columns: minmax(0, 1fr);
@@ -130,5 +179,51 @@
 
   .section__intro {
     gap: var(--space-24);
+  }
+
+  /* Project heads stack: the category label first (DOM order), then the
+     big title on its own full-width line. */
+  .section__head--project {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-16);
+  }
+
+  .section__head--project .section__label,
+  .section__head--project > :not(.section__rule, .section__label) {
+    grid-column: 1;
+    grid-row: auto;
+    text-align: start;
+  }
+}
+
+/* Phones, touch and no-GSAP: the same one-shot fade as the rest of the page
+   (600ms, small rise). Desktop with a fine pointer leaves everything visible
+   and lets the lazy GSAP layer animate it instead. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 768px),
+  (prefers-reduced-motion: no-preference) and (hover: none),
+  (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .js .section__rule {
+    opacity: 0;
+  }
+
+  .js .section__head .mask__inner,
+  .js .section__label-text {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .js .section__head.is-in .section__rule {
+    opacity: 1;
+    transition: opacity 600ms var(--ease-enter);
+  }
+
+  .js .section__head.is-in .mask__inner,
+  .js .section__head.is-in .section__label-text {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 600ms var(--ease-enter),
+      transform 600ms var(--ease-enter);
+    transition-delay: 60ms;
   }
 }

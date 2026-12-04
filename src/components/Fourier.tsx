@@ -2,6 +2,7 @@ import { useSeekParam } from '../hooks/useSeekParam';
 import { useI18n } from '../i18n/I18nProvider';
 import { STAGES } from '../utils/fourier';
 import { FourierCanvas } from './FourierCanvas';
+import { Mask, SectionHead } from './SectionHead';
 import './Fourier.css';
 
 export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
@@ -15,14 +16,20 @@ export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame fourier"
       aria-labelledby="fourier-label"
     >
-      <h2 id="fourier-label" className="section__label micro">
-        {t.fourier.label}
-      </h2>
+      <SectionHead
+        id="fourier-label"
+        label={t.fourier.label}
+        variant="project"
+        skip={reducedMotion}
+      >
+        <h3 className="section__title">
+          <Mask>{t.fourier.title}</Mask>
+        </h3>
+      </SectionHead>
 
       <div className="section__body section__split fourier__layout">
         <div className="section__intro">
           <div className="section__copy">
-            <h3 className="section__title">{t.fourier.title}</h3>
             <p className="section__lede">{t.fourier.lede}</p>
           </div>
 

@@ -2,6 +2,7 @@ import { type CSSProperties, useRef } from 'react';
 import { experience } from '../data/experience';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
+import { SectionHead } from './SectionHead';
 import './Experience.css';
 
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
@@ -15,9 +16,11 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame experience"
       aria-labelledby="experience-label"
     >
-      <h2 id="experience-label" className="section__label micro">
-        {t.experience.label}
-      </h2>
+      <SectionHead
+        id="experience-label"
+        label={t.experience.label}
+        skip={reducedMotion}
+      />
       <div
         ref={listRef}
         className={`section__body experience__list${inView ? ' is-in' : ''}`}

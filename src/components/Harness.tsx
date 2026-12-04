@@ -1,6 +1,7 @@
 import { HARNESS, HARNESS_SESSION } from '../data/harness';
 import { useSeekParam } from '../hooks/useSeekParam';
 import { useI18n } from '../i18n/I18nProvider';
+import { Mask, SectionHead } from './SectionHead';
 import { TerminalReplay } from './TerminalReplay';
 import './Harness.css';
 
@@ -15,20 +16,26 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame harness"
       aria-labelledby="harness-label"
     >
-      <h2 id="harness-label" className="section__label micro">
-        {t.harness.label}
-      </h2>
+      <SectionHead
+        id="harness-label"
+        label={t.harness.label}
+        variant="project"
+        skip={reducedMotion}
+      >
+        <div className="harness__heading">
+          <h3 className="section__title">
+            <Mask>{HARNESS.name}</Mask>
+          </h3>
+          <span className="status-badge micro">
+            <span className="status-badge__dot" aria-hidden="true" />
+            {t.harness.status}
+          </span>
+        </div>
+      </SectionHead>
 
       <div className="section__body section__split harness__layout">
         <div className="section__intro">
           <div className="section__copy">
-            <div className="harness__heading">
-              <h3 className="section__title">{HARNESS.name}</h3>
-              <span className="status-badge micro">
-                <span className="status-badge__dot" aria-hidden="true" />
-                {t.harness.status}
-              </span>
-            </div>
             <p className="section__lede">{t.harness.lede}</p>
             <span className="section__note">{t.harness.note}</span>
           </div>
