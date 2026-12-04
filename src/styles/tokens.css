@@ -119,7 +119,7 @@ a {
 }
 
 :focus-visible {
-  outline: 1px solid var(--cream);
+  outline: 2px solid var(--cream);
   outline-offset: 3px;
 }
 
