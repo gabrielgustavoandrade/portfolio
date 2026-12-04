@@ -103,10 +103,10 @@
 
 .section__split {
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 640px);
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
   gap: var(--space-64);
+  column-gap: calc(var(--gutter) * 3);
 }
 
 .section__intro {
@@ -123,7 +123,7 @@
 
 .section__lede {
   font-size: var(--text-lead);
-  line-height: 1.55;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .section__facts li {
-  padding: var(--space-16) 0;
+  padding: 20px 0;
   border-top: 1px solid var(--hairline);
 }
 
