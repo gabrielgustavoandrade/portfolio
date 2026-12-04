@@ -99,6 +99,12 @@
   animation: terminal-caret 1s steps(1) infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .terminal__caret {
+    animation: none;
+  }
+}
+
 .terminal__output {
   margin: 0;
   font: inherit;
