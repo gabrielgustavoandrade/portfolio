@@ -25,10 +25,10 @@ export function useStaggerReveal(
   {
     selector,
     skip = false,
-    stagger = 100,
-    duration = 900,
-    fromScale = 0.92,
-    threshold = 0.2,
+    stagger = 60,
+    duration = 600,
+    fromScale = 0.97,
+    threshold = 0.1,
   }: StaggerRevealOptions,
 ) {
   useIsomorphicLayoutEffect(() => {

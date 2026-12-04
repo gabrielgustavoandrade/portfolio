@@ -71,12 +71,12 @@
   .js .experience__head,
   .js .experience__points {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 
   .js .experience__list.is-in .experience__item::before {
     transform: none;
-    transition: transform 700ms var(--ease-enter);
+    transition: transform 600ms var(--ease-enter);
   }
 
   .js .experience__list.is-in .experience__head,
@@ -84,9 +84,9 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 700ms var(--ease-enter),
-      transform 900ms var(--ease-enter);
-    transition-delay: calc(300ms + var(--i, 0) * 100ms);
+      opacity 600ms var(--ease-enter),
+      transform 600ms var(--ease-enter);
+    transition-delay: calc(var(--i, 0) * 60ms);
   }
 }
 

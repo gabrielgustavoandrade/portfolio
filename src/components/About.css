@@ -7,16 +7,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .js .about__text {
-    opacity: 0.3;
-    transform: scale(0.96);
-    transform-origin: left top;
+    opacity: 0;
+    transform: translateY(12px);
   }
 
   .js .about__text.is-in {
     opacity: 1;
     transform: none;
     transition:
-      opacity 900ms var(--ease-enter),
-      transform 1100ms var(--ease-enter);
+      opacity 600ms var(--ease-enter),
+      transform 600ms var(--ease-enter);
   }
 }

@@ -11,7 +11,7 @@ export function Work({ reducedMotion }: { reducedMotion: boolean }) {
   useStaggerReveal(gridRef, {
     selector: '.work-card',
     skip: reducedMotion,
-    stagger: 100,
+    stagger: 60,
   });
 
   return (

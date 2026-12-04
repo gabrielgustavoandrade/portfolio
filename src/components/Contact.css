@@ -72,32 +72,23 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .js .contact__email {
-    opacity: 0;
-    transform: scale(0.9);
-    transform-origin: left center;
-  }
-
+  .js .contact__email,
   .js .contact__links li {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 
-  .js .contact__body.is-in .contact__email {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 700ms var(--ease-enter),
-      transform 1000ms var(--ease-enter);
-  }
-
+  .js .contact__body.is-in .contact__email,
   .js .contact__body.is-in .contact__links li {
     opacity: 1;
     transform: none;
     transition:
-      opacity 700ms var(--ease-enter),
-      transform 900ms var(--ease-enter);
-    transition-delay: calc(300ms + var(--i, 0) * 100ms);
+      opacity 600ms var(--ease-enter),
+      transform 600ms var(--ease-enter);
+  }
+
+  .js .contact__body.is-in .contact__links li {
+    transition-delay: calc(var(--i, 0) * 60ms);
   }
 }
 
