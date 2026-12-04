@@ -17,7 +17,7 @@ console.log(
 // stays readable without it.
 document.documentElement.classList.add('js');
 
-const rootElement =document.getElementById('root');
+const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element not found');
 
 const app = (
