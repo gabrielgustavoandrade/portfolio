@@ -24,6 +24,13 @@
   transform-origin: left center;
 }
 
+/* Desktop layer draws the rule by tweening --rule from 0 to 1. */
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  .experience__item::before {
+    transform: scaleX(var(--rule, 1));
+  }
+}
+
 .experience__head {
   display: flex;
   flex-direction: column;

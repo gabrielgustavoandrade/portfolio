@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { About } from '../components/About';
 import { Contact } from '../components/Contact';
@@ -11,11 +11,14 @@ import { Hero } from '../components/Hero';
 import { Work } from '../components/Work';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
+import { useRichMotion } from '../motion/useRichMotion';
 
 export function HomePage() {
   const { hash } = useLocation();
   const reducedMotion = usePrefersReducedMotion();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const homeRef = useRef<HTMLDivElement>(null);
+  useRichMotion(homeRef, lang, reducedMotion);
 
   useEffect(() => {
     if (!hash) return;
@@ -31,7 +34,7 @@ export function HomePage() {
   }, [hash, reducedMotion]);
 
   return (
-    <div className="home">
+    <div className="home" ref={homeRef}>
       <a href="#main-content" className="skip-link">
         {t.skipLink}
       </a>
