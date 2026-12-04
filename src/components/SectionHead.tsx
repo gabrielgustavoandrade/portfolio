@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from 'react';
 import { useInView } from '../hooks/useInView';
+import { useRevealSkip } from '../hooks/useRevealSkip';
 
 interface SectionHeadProps {
   /** Id of the h2; the section points at it with aria-labelledby. */
@@ -33,10 +34,11 @@ export function SectionHead({
   id,
   label,
   variant = 'chapter',
-  skip = false,
+  skip: reducedMotion = false,
   children,
 }: SectionHeadProps) {
   const ref = useRef<HTMLElement>(null);
+  const skip = useRevealSkip(reducedMotion);
   const inView = useInView(ref, { skip, threshold: 0.4 });
 
   return (

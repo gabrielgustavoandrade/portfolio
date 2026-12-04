@@ -74,7 +74,11 @@
   opacity: 0.38;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Phones, touch and no-GSAP: one-shot fade. Fine-pointer desktop leaves the
+   content visible and lets the lazy GSAP layer animate it. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 768px),
+  (prefers-reduced-motion: no-preference) and (hover: none),
+  (prefers-reduced-motion: no-preference) and (pointer: coarse) {
   .js .experience__item::before {
     transform: scaleX(0);
   }

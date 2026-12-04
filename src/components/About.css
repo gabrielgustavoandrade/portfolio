@@ -13,7 +13,11 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Phones, touch and no-GSAP: one-shot fade. Fine-pointer desktop leaves the
+   content visible and lets the lazy GSAP layer animate it. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 768px),
+  (prefers-reduced-motion: no-preference) and (hover: none),
+  (prefers-reduced-motion: no-preference) and (pointer: coarse) {
   .js .about__text {
     opacity: 0;
     transform: translateY(12px);

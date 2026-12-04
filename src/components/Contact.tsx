@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useInView } from '../hooks/useInView';
+import { useRevealSkip } from '../hooks/useRevealSkip';
 import { useI18n } from '../i18n/I18nProvider';
 import { Mask, SectionHead } from './SectionHead';
 import './Contact.css';
@@ -10,7 +11,8 @@ const [emailUser, emailDomain] = EMAIL.split('@');
 export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const bodyRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(bodyRef, { skip: reducedMotion });
+  const skip = useRevealSkip(reducedMotion);
+  const inView = useInView(bodyRef, { skip });
 
   return (
     <section
@@ -19,11 +21,7 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
       aria-labelledby="contact-label"
     >
       <div className="contact__backdrop" aria-hidden="true" />
-      <SectionHead
-        id="contact-label"
-        label={t.contact.label}
-        skip={reducedMotion}
-      />
+      <SectionHead id="contact-label" label={t.contact.label} skip={skip} />
       <div
         ref={bodyRef}
         className={`section__body contact__body${inView ? ' is-in' : ''}`}

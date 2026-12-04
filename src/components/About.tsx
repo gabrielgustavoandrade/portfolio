@@ -1,5 +1,6 @@
 import { Fragment, useRef } from 'react';
 import { useInView } from '../hooks/useInView';
+import { useRevealSkip } from '../hooks/useRevealSkip';
 import { useI18n } from '../i18n/I18nProvider';
 import { SectionHead } from './SectionHead';
 import './About.css';
@@ -7,7 +8,8 @@ import './About.css';
 export function About({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const textRef = useRef<HTMLParagraphElement>(null);
-  const inView = useInView(textRef, { skip: reducedMotion });
+  const skip = useRevealSkip(reducedMotion);
+  const inView = useInView(textRef, { skip });
   const words = t.about.text.split(' ');
 
   return (
@@ -16,11 +18,7 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame about"
       aria-labelledby="about-label"
     >
-      <SectionHead
-        id="about-label"
-        label={t.about.label}
-        skip={reducedMotion}
-      />
+      <SectionHead id="about-label" label={t.about.label} skip={skip} />
       <p
         ref={textRef}
         className={`section__body about__text${inView ? ' is-in' : ''}`}

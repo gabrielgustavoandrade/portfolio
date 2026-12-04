@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef } from 'react';
 import { experience } from '../data/experience';
 import { useInView } from '../hooks/useInView';
+import { useRevealSkip } from '../hooks/useRevealSkip';
 import { useI18n } from '../i18n/I18nProvider';
 import { Mask, SectionHead } from './SectionHead';
 import './Experience.css';
@@ -8,7 +9,8 @@ import './Experience.css';
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(listRef, { skip: reducedMotion });
+  const skip = useRevealSkip(reducedMotion);
+  const inView = useInView(listRef, { skip });
 
   return (
     <section
@@ -19,7 +21,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
       <SectionHead
         id="experience-label"
         label={t.experience.label}
-        skip={reducedMotion}
+        skip={skip}
       />
       <div
         ref={listRef}
