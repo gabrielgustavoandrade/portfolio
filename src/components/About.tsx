@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
 import { SectionHead } from './SectionHead';
@@ -8,6 +8,7 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const textRef = useRef<HTMLParagraphElement>(null);
   const inView = useInView(textRef, { skip: reducedMotion });
+  const words = t.about.text.split(' ');
 
   return (
     <section
@@ -24,7 +25,15 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
         ref={textRef}
         className={`section__body about__text${inView ? ' is-in' : ''}`}
       >
-        {t.about.text}
+        {/* One span per word (text content is unchanged) so the desktop
+            layer can light the statement up as it scrolls. */}
+        {words.map((word, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static, ordered text
+          <Fragment key={index}>
+            {index > 0 ? ' ' : null}
+            <span className="about__word">{word}</span>
+          </Fragment>
+        ))}
       </p>
     </section>
   );

@@ -23,19 +23,69 @@
 }
 
 .contact__lead {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
 }
 
+/* Phones and tablets up to 768: two lines (name, then @domain). */
 .contact__email {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  font-size: var(--text-heading);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 1.05;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 100%;
+  font: 600 min(var(--text-title), 9.2cqi) / 1.05 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: var(--track-display);
   color: var(--cream);
+  transition: transform 160ms var(--ease-out);
+}
+
+/* Underline draws in from the left on hover or keyboard focus and leaves
+   to the right. Colour stays cream. */
+.contact__email::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.04em;
+  height: 2px;
+  background: var(--cream);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 500ms var(--ease-out);
+}
+
+.contact__email:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.contact__email:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact__email:hover {
+    color: var(--cream);
+  }
+
+  .contact__email:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+/* 769+: the whole address on one line, sized to fill ~95% of the column
+   (the address is 16.0em wide in Bricolage 600). */
+@media (min-width: 769px) {
+  .contact__email {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: clamp(28px, 5.95cqi, 104px);
+    line-height: 1;
+  }
 }
 
 .contact__links {
@@ -63,6 +113,19 @@
   letter-spacing: 0;
   color: var(--mute);
   transition: color var(--hover-ms) ease;
+}
+
+/* Two columns once there is room; each row keeps both hairlines. */
+@media (min-width: 1101px) {
+  .contact__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--gutter) * 3);
+  }
+
+  .contact__links a {
+    border-bottom: 1px solid var(--hairline);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -99,10 +162,6 @@
 
   .contact__body {
     gap: var(--space-40);
-  }
-
-  .contact__email {
-    flex-direction: column;
   }
 
   .contact__links a {

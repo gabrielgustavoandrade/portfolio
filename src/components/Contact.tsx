@@ -2,7 +2,7 @@ import { type CSSProperties, useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
-import { SectionHead } from './SectionHead';
+import { Mask, SectionHead } from './SectionHead';
 import './Contact.css';
 
 const [emailUser, emailDomain] = EMAIL.split('@');
@@ -35,8 +35,12 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
             href={`mailto:${EMAIL}`}
             aria-label={EMAIL}
           >
-            <span>{emailUser}</span>
-            <span>@{emailDomain}</span>
+            <span>
+              <Mask>{emailUser}</Mask>
+            </span>
+            <span>
+              <Mask>@{emailDomain}</Mask>
+            </span>
           </a>
         </div>
         <ul className="contact__links">

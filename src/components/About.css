@@ -1,8 +1,16 @@
+/* The statement: one large paragraph, full width on phones and in
+   columns 4–12 on desktop. */
 .about__text {
-  max-width: 720px;
-  font-size: var(--text-lead);
-  line-height: 1.55;
+  font: 500 var(--text-statement) / var(--lh-statement) var(--font);
+  letter-spacing: var(--track-tight);
   text-wrap: pretty;
+}
+
+@media (min-width: 769px) {
+  .about__text {
+    /* Starts at the fourth of twelve columns. */
+    margin-inline-start: calc(25% + var(--gutter) / 4);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

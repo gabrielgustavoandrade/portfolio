@@ -42,11 +42,8 @@ export function HomePage() {
         <CraftProof reducedMotion={reducedMotion} />
         <Fourier reducedMotion={reducedMotion} />
         <Experience reducedMotion={reducedMotion} />
-        {/* About and Contact share one band on wide screens. */}
-        <div className="closing">
-          <About reducedMotion={reducedMotion} />
-          <Contact reducedMotion={reducedMotion} />
-        </div>
+        <About reducedMotion={reducedMotion} />
+        <Contact reducedMotion={reducedMotion} />
       </main>
       <Footer />
     </div>

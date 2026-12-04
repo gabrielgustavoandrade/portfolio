@@ -5,7 +5,14 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-24);
-  padding: 0 var(--pad) var(--space-40);
+  padding: var(--space-24) var(--pad) var(--space-40);
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+.footer__id {
+  display: flex;
+  gap: var(--space-16);
 }
 
 .footer__links {

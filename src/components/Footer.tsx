@@ -7,8 +7,9 @@ export function Footer() {
   return (
     <footer className="footer micro">
       {/* The prerender bakes in the build year; the client may be newer. */}
-      <span suppressHydrationWarning>
-        Gabriel Andrade · {new Date().getFullYear()}
+      <span className="footer__id">
+        <span>Gabriel Andrade</span>{' '}
+        <span suppressHydrationWarning>{new Date().getFullYear()}</span>
       </span>
       <nav className="footer__links" aria-label={t.footer.label}>
         <a href={`mailto:${EMAIL}`}>{t.footer.email}</a>
