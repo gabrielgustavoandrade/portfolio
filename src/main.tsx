@@ -13,7 +13,11 @@ console.log(
   'color: #8b93a7;',
 );
 
-const rootElement = document.getElementById('root');
+// Reveal styles only hide content once JS runs, so the prerendered page
+// stays readable without it.
+document.documentElement.classList.add('js');
+
+const rootElement =document.getElementById('root');
 if (!rootElement) throw new Error('Root element not found');
 
 const app = (

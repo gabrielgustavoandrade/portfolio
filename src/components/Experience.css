@@ -59,29 +59,29 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .experience__item::before {
+  .js .experience__item::before {
     transform: scaleX(0);
+  }
+
+  .js .experience__head,
+  .js .experience__points {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .js .experience__list.is-in .experience__item::before {
+    transform: none;
     transition: transform 700ms var(--ease-enter);
   }
 
-  .experience__head,
-  .experience__points {
-    opacity: 0;
-    transform: translateY(16px);
+  .js .experience__list.is-in .experience__head,
+  .js .experience__list.is-in .experience__points {
+    opacity: 1;
+    transform: none;
     transition:
       opacity 700ms var(--ease-enter),
       transform 900ms var(--ease-enter);
     transition-delay: calc(300ms + var(--i, 0) * 100ms);
-  }
-
-  .experience__list.is-in .experience__item::before {
-    transform: none;
-  }
-
-  .experience__list.is-in .experience__head,
-  .experience__list.is-in .experience__points {
-    opacity: 1;
-    transform: none;
   }
 }
 

@@ -6,17 +6,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .about__text {
+  .js .about__text {
     opacity: 0.3;
     transform: scale(0.96);
     transform-origin: left top;
+  }
+
+  .js .about__text.is-in {
+    opacity: 1;
+    transform: none;
     transition:
       opacity 900ms var(--ease-enter),
       transform 1100ms var(--ease-enter);
-  }
-
-  .about__text.is-in {
-    opacity: 1;
-    transform: none;
   }
 }
