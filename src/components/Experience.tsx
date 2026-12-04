@@ -38,7 +38,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
                 <p className="experience__engagement micro">
                   {item.engagement}
                   <span aria-hidden="true"> · </span>
-                  {item.period}
+                  <span className="experience__period">{item.period}</span>
                 </p>
               </div>
               <ul className="experience__points">

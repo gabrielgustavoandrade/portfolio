@@ -45,6 +45,11 @@
   color: var(--mute);
 }
 
+/* Keep the date range on one line; the line may break before it instead. */
+.experience__period {
+  white-space: nowrap;
+}
+
 .experience__points {
   display: flex;
   flex-direction: column;
