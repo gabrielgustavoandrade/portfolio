@@ -2,7 +2,7 @@ import { type CSSProperties, useRef } from 'react';
 import { experience } from '../data/experience';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
-import { SectionHead } from './SectionHead';
+import { Mask, SectionHead } from './SectionHead';
 import './Experience.css';
 
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
@@ -34,7 +34,9 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
               style={{ '--i': order } as CSSProperties}
             >
               <div className="experience__head">
-                <h3 className="experience__company">{item.company}</h3>
+                <h3 className="experience__company">
+                  <Mask>{item.company}</Mask>
+                </h3>
                 {item.clients ? (
                   <p className="experience__clients">{item.clients}</p>
                 ) : null}
