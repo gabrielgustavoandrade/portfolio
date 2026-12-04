@@ -1,4 +1,12 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useEarthDock } from '../hooks/useEarthDock';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useI18n } from '../i18n/I18nProvider';
@@ -126,7 +134,7 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
         ) : null}
 
         <div className="hero__chrome">
-          <nav className="hero__nav micro" aria-label={t.nav.label}>
+          <nav className="hero__nav" aria-label={t.nav.label}>
             <a href="#work">{t.nav.work}</a>
             <a className="hero__nav-wide" href="#harness">
               {t.nav.harness}
@@ -141,13 +149,25 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
         </div>
 
         <div className="hero__copy">
-          <h1 className="hero__name hero__rise">Gabriel Andrade</h1>
+          <h1 className="hero__name hero__rise">
+            <span className="hero__word">
+              <span>Gabriel</span>
+            </span>{' '}
+            <span className="hero__word">
+              <span>Andrade</span>
+            </span>
+          </h1>
           {/* One segment per line; the pipes stay in the text for copy/paste. */}
           <p className="hero__headline hero__rise">
             {t.hero.headline.map((segment, index) => (
               <Fragment key={segment}>
                 {index > 0 ? <span className="hero__sep"> | </span> : null}
-                <span className="hero__segment">{segment}</span>
+                <span
+                  className="hero__segment"
+                  style={{ '--i': index } as CSSProperties}
+                >
+                  {segment}
+                </span>
               </Fragment>
             ))}
           </p>

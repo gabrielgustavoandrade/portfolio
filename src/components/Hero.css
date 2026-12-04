@@ -47,6 +47,36 @@
 .hero__nav {
   display: flex;
   gap: var(--space-40);
+  font: 500 14px / 1.5 var(--font);
+}
+
+.hero__nav a {
+  position: relative;
+  color: var(--cream);
+  opacity: 0.72;
+  transition: opacity var(--hover-ms) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__nav a:hover {
+    color: var(--cream);
+    opacity: 1;
+  }
+
+  .hero__nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .hero__nav a:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 .hero__copy {
@@ -66,12 +96,17 @@
 }
 
 .hero__name {
-  font-size: var(--text-name);
-  font-weight: 600;
-  letter-spacing: var(--track-display);
-  line-height: 0.9;
+  font: 650 var(--text-name) / var(--lh-name) var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: var(--track-name);
   white-space: nowrap;
   color: var(--cream);
+}
+
+/* Phones: both words share one line. Desktop stacks them (below). */
+.hero__word,
+.hero__word > span {
+  display: inline;
 }
 
 .hero__headline {
@@ -85,6 +120,33 @@
 /* Each headline segment gets its own line, so a pipe never dangles. */
 .hero__segment {
   display: block;
+}
+
+.hero__segment:not(:first-of-type) {
+  color: var(--mute);
+}
+
+/* Desktop: stacked name beside the Earth, lead line in cream, the rest
+   muted. Each word is its own mask so it can rise into place. */
+@media (min-width: 769px) {
+  .hero__copy {
+    top: max(112px, 16svh);
+  }
+
+  .hero__word {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em 0.1em;
+    margin-block: -0.06em -0.1em;
+  }
+
+  .hero__word > span {
+    display: block;
+  }
+
+  .hero__segment:first-of-type {
+    font-weight: 500;
+  }
 }
 
 .hero__sep {
@@ -174,6 +236,37 @@
   }
 }
 
+/* Desktop entrance: each name word slides up out of its mask, then the
+   headline lines rise one by one. Phones keep the single hero-rise above. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 769px) {
+  .hero__name.hero__rise,
+  .hero__headline.hero__rise {
+    animation: none;
+  }
+
+  .hero__word > span {
+    animation: hero-line 1100ms var(--ease-out) both;
+  }
+
+  .hero__word:nth-child(2) > span {
+    animation-delay: 90ms;
+  }
+
+  .hero__segment {
+    animation: hero-rise 800ms var(--ease-out) both;
+    animation-delay: calc(260ms + var(--i, 0) * 70ms);
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes earth-intro {
   from {
     opacity: 0;
@@ -242,9 +335,12 @@
     top: var(--space-96);
     gap: var(--space-24);
   }
+}
 
-  .hero__name {
-    line-height: 0.95;
+/* Phone headline keeps today's size even though the shared lead scale grew. */
+@media (max-width: 768px) {
+  .hero__headline {
+    font-size: clamp(17px, 0.3vw + 15.8px, 20px);
   }
 }
 
