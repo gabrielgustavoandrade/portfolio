@@ -16,12 +16,8 @@ export function ProjectCard({ project }: { project: Project }) {
       className={`work-card card${project.lead ? ' work-card--lead' : ''}`}
       aria-labelledby={`work-${project.slug}`}
     >
+      <span className="work-card__glow" aria-hidden="true" />
       <div className="work-card__frame">
-        <div className="work-card__chrome" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
         <div
           className={`work-card__shot work-card__shot--${image.fit}`}
           style={imageStyle}

@@ -1,51 +1,60 @@
+/* 12-column grid: the lead project spans the row, the other two share it. */
 .work__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-24);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter);
   flex: 1;
 }
 
 .work-card {
+  position: relative;
+  grid-column: span 6;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
   padding: var(--space-16);
+  overflow: clip;
+  isolation: isolate;
+  transition: border-color 200ms ease;
+}
+
+.work-card--lead {
+  grid-column: 1 / -1;
+}
+
+/* Pointer light, moved by GSAP on desktop; sits behind the card content. */
+.work-card__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+  will-change: transform;
 }
 
 .work-card__frame {
-  display: flex;
-  flex-direction: column;
-  height: 180px;
+  position: relative;
+  aspect-ratio: 16 / 10;
   border-radius: var(--radius-frame);
-  border: 1px solid rgba(242, 235, 224, 0.12);
+  border: 1px solid var(--hairline);
   background: var(--night);
   overflow: hidden;
-  box-shadow: var(--shadow-frame);
-}
-
-.work-card__chrome {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 10px;
-  background: var(--chrome);
-  border-bottom: 1px solid rgba(242, 235, 224, 0.08);
-}
-
-.work-card__chrome span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(242, 235, 224, 0.2);
+  box-shadow:
+    var(--shadow-frame),
+    inset 0 1px 0 var(--hairline);
 }
 
 .work-card__shot {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
@@ -56,6 +65,7 @@
 .work-card__shot img {
   width: 100%;
   height: 100%;
+  transition: transform 700ms var(--ease-out);
 }
 
 .work-card__shot--cover img {
@@ -68,23 +78,22 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 11, 18, 0) 60%,
-    rgba(9, 11, 18, 0.35)
-  );
+  background: linear-gradient(180deg, transparent 55%, var(--shade));
   pointer-events: none;
+  transition: opacity 300ms ease;
 }
 
 .work-card__shot--contain {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8);
   background: var(--mat);
 }
 
 .work-card__shot--contain img {
+  width: 86%;
+  height: auto;
+  max-height: 100%;
   object-fit: contain;
 }
 
@@ -100,26 +109,35 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
 }
 
 .work-card__title {
-  font-size: var(--text-heading);
-  font-weight: 600;
+  font: 600 var(--text-heading) / 1.02 var(--font-display);
+  font-optical-sizing: auto;
   letter-spacing: var(--track-title);
-  line-height: 1.02;
   color: var(--cream);
   text-wrap: balance;
 }
 
+.work-card--lead .work-card__title {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+}
+
 /* Single-token names (smart-date-input) stay on one line; the size tracks
-   the card width (~8em of text at most) so it never overflows. */
+   the card width (the name is ~7.8em wide) so it never overflows. */
 .work-card__title--nowrap {
-  font-size: min(var(--text-heading), calc((100cqi - 2 * var(--space-8)) / 8));
+  font-size: min(
+    var(--text-heading),
+    calc((100cqi - 2 * var(--space-8)) / 8.2)
+  );
   white-space: nowrap;
 }
 
 .work-card__descriptor {
-  margin-top: calc(var(--space-8) - var(--space-16));
   font-size: var(--text-lead);
   font-weight: 500;
   letter-spacing: var(--track-tight);
@@ -154,6 +172,17 @@
   font-weight: 500;
 }
 
+.work-card__links a {
+  display: inline-block;
+  transition:
+    color var(--hover-ms) ease,
+    transform 160ms var(--ease-out);
+}
+
+.work-card__links a:active {
+  transform: scale(0.97);
+}
+
 .work-card__metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -181,28 +210,41 @@
   color: var(--mute);
 }
 
-@media (max-width: 1100px) and (min-width: 721px) {
-  .work__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Hover is for real pointers only, so iOS never sticks a hover state. */
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover {
+    border-color: var(--hairline-strong);
   }
 
+  .work-card:hover .work-card__glow {
+    opacity: 1;
+  }
+
+  .work-card:hover .work-card__shot img {
+    transform: scale(1.035);
+  }
+
+  .work-card:hover .work-card__shot--cover::after {
+    opacity: 0.4;
+  }
+}
+
+/* Lead card: picture left, copy right. */
+@media (min-width: 1101px) {
   .work-card--lead {
-    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
   }
 
-  .work-card--lead .work-card__frame {
-    height: 240px;
+  .work-card--lead .work-card__body {
+    padding: 24px 32px;
   }
 }
 
 @media (max-width: 720px) {
-  .work__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-16);
-  }
-
-  .work-card__frame {
-    height: 120px;
+  .work-card {
+    grid-column: 1 / -1;
   }
 
   .work-card__shot--cover img {
