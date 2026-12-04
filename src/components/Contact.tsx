@@ -42,7 +42,9 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
               <a href={link.url} target="_blank" rel="noreferrer">
                 <span className="contact__link-label">{link.label}</span>
                 <span className="contact__link-url">{link.display}</span>
-                <span aria-hidden="true">↗</span>
+                <span className="link-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             </li>
           ))}

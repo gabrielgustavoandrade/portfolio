@@ -76,7 +76,10 @@ export function ProjectCard({ project }: { project: Project }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {link.label} ↗
+                  {link.label}{' '}
+                  <span className="link-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </a>
               ))}
             </div>

@@ -44,7 +44,10 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
               target="_blank"
               rel="noreferrer"
             >
-              npm ↗
+              npm{' '}
+              <span className="link-arrow" aria-hidden="true">
+                ↗
+              </span>
             </a>
             <a
               className="pill"
@@ -52,7 +55,10 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
               target="_blank"
               rel="noreferrer"
             >
-              GitHub ↗
+              GitHub{' '}
+              <span className="link-arrow" aria-hidden="true">
+                ↗
+              </span>
             </a>
           </div>
         </div>

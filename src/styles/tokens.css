@@ -207,6 +207,17 @@ a {
   cursor: default;
 }
 
+.link-arrow {
+  display: inline-block;
+  transition: transform var(--hover-ms) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .link-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
 .tag {
   padding: var(--space-8) 14px;
   border-radius: var(--radius-pill);
