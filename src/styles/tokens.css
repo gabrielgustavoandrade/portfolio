@@ -68,17 +68,33 @@
   --font: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
   /* One-line revert: set to var(--font). */
   --font-display: "Bricolage Grotesque", "Display Fallback", var(--font);
-  --track-display: -0.055em;
-  --track-title: -0.045em;
-  --track-micro: 0.18em;
-  --track-tight: -0.02em;
+  --track-name: -0.045em;
+  --track-display: -0.035em;
+  --track-title: -0.03em;
+  --track-tight: -0.015em;
+  --track-micro: 0;
 
-  /* Type scale: five sizes, fluid between 390 and 1440 wide */
-  --text-sm: clamp(12px, 0.1vw + 11.6px, 13px);
-  --text-body: clamp(15px, 0.1vw + 14.6px, 16px);
-  --text-lead: clamp(17px, 0.3vw + 15.8px, 20px);
-  --text-heading: clamp(30px, 1.3vw + 25px, 44px);
-  --text-display: clamp(40px, calc((100vw - 2 * var(--inset)) / 7.4), 136px);
+  /* Type scale: fluid between 390 and 1440 wide */
+  --text-sm: clamp(13px, 0.1vw + 12.6px, 14px);
+  --text-body: clamp(16px, 0.1vw + 15.6px, 17px);
+  --text-lead: clamp(18px, 0.38vw + 16.5px, 22px);
+  --text-statement: clamp(24px, 1.9vw + 16.6px, 44px); /* About */
+  --text-heading: clamp(30px, 1.3vw + 25px, 44px); /* card titles */
+  --text-title: clamp(32px, 3.43vw + 18.6px, 68px); /* companies, lead card */
+  --text-section: clamp(40px, 5.6vw + 18.2px, 104px); /* section heads */
+  /* Fitted to Bricolage Grotesque 650 at -0.045em: "Gabriel Andrade" is
+     7.2em wide, so the one-line phone name lands within 1px of the old
+     Inter width at 390 and 375. */
+  --name-fit: 7.65;
+  --text-name: clamp(
+    40px,
+    calc((100vw - 2 * var(--inset)) / var(--name-fit)),
+    136px
+  );
+  --lh-name: 0.95;
+  --lh-section: 0.92;
+  --lh-title: 0.96;
+  --lh-statement: 1.22;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Space */
@@ -89,10 +105,17 @@
   --space-64: 64px;
   --space-96: 96px;
   --inset: clamp(24px, 6.67vw, 96px);
-  /* Section frame: top padding, label → body offset, bottom padding */
-  --section-top: clamp(32px, 1.5vw + 26px, 48px);
-  --section-head-gap: clamp(24px, 1.5vw + 18px, 40px);
-  --section-bottom: clamp(40px, 1.5vw + 34px, 56px);
+  /* Content is capped at 1248px: 1440 keeps its 96px gutters, wider
+     screens grow the gutters instead of the measure. */
+  --page-max: 1248px;
+  --pad: max(var(--inset), calc(50% - var(--page-max) / 2));
+  --gutter: clamp(16px, 1.67vw, 24px);
+  /* Section frame: top padding, head → body offset, bottom padding */
+  --section-top: clamp(72px, 8.4vw + 39px, 160px);
+  --section-head-gap: clamp(32px, 3vw + 20.3px, 64px);
+  --section-bottom: clamp(40px, 3.8vw + 25px, 80px);
+  --glow: rgba(215, 228, 255, 0.09);
+  --shade: rgba(5, 6, 10, 0.45);
 
   /* Radius */
   --radius-card: 16px;
@@ -113,6 +136,13 @@
   --hover-ms: 200ms;
 
   color-scheme: dark;
+}
+
+@media (min-width: 769px) {
+  :root {
+    --text-name: clamp(96px, min(15vw, 30svh), 240px);
+    --lh-name: 0.84;
+  }
 }
 
 *,
@@ -175,12 +205,10 @@ a {
   color: var(--cream);
 }
 
-/* Micro-tracked label used across sections */
+/* Small sentence-case label used across sections */
 .micro {
   font-size: var(--text-sm);
   font-weight: 500;
-  letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   color: var(--mute);
 }
 
@@ -272,12 +300,6 @@ a {
   font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
-}
-
-@media (max-width: 720px) {
-  .micro {
-    letter-spacing: 0.16em;
-  }
 }
 
 /* Held until useStaggerReveal plays the entrance. */

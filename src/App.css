@@ -16,7 +16,7 @@
 */
 .section {
   position: relative;
-  padding: var(--section-top) var(--inset) var(--section-bottom);
+  padding: var(--section-top) var(--pad) var(--section-bottom);
   scroll-margin-top: 0;
 }
 

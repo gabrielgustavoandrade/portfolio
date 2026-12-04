@@ -40,8 +40,6 @@
   background: none;
   color: var(--mute);
   font: 500 var(--text-sm) / 1 var(--font);
-  letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   cursor: pointer;
   transition:
     color var(--hover-ms) ease,
