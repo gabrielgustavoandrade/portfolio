@@ -80,10 +80,13 @@ export function getDockPose(viewportWidth: number): EarthPose {
     return { centerX: viewportWidth - 44, centerY: 44, diameter: 38 };
   }
 
+  // Desktop: the mark lives in the right gutter, so it never covers the
+  // terminal's Replay button or the experience column.
+  const inset = getInset(viewportWidth);
   return {
-    centerX: viewportWidth - getInset(viewportWidth) - 32,
+    centerX: viewportWidth - inset / 2,
     centerY: 76,
-    diameter: 60,
+    diameter: clamp(inset - 24, 28, 60),
   };
 }
 
