@@ -43,6 +43,7 @@ export function HomePage() {
         <Work reducedMotion={reducedMotion} />
         <SpaceDecor at="harness" />
         <Harness reducedMotion={reducedMotion} />
+        <SpaceDecor at="proof" />
         <CraftProof reducedMotion={reducedMotion} />
         <SpaceDecor at="craft" />
         <Fourier reducedMotion={reducedMotion} />

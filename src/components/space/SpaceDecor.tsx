@@ -1,7 +1,7 @@
 import { GasGiant, IceMoon, RustWorld } from './Planets';
 import './SpaceDecor.css';
 
-export type DecorSpot = 'harness' | 'craft' | 'experience';
+export type DecorSpot = 'harness' | 'proof' | 'craft' | 'experience';
 
 /**
  * Zero-height, aria-hidden wrapper dropped between sections. Its art is
@@ -24,10 +24,15 @@ export function SpaceDecor({ at }: { at: DecorSpot }) {
             loading="lazy"
             decoding="async"
           />
-          <div className="space-decor__body space-decor__body--gas">
-            <GasGiant />
+          <div className="space-decor__body space-decor__body--gas space-decor__body--phone">
+            <GasGiant uid="ggp" />
           </div>
         </>
+      )}
+      {at === 'proof' && (
+        <div className="space-decor__body space-decor__body--gas space-decor__body--desk">
+          <GasGiant uid="ggd" />
+        </div>
       )}
       {at === 'craft' && (
         <div className="space-decor__body space-decor__body--rust">

@@ -103,6 +103,7 @@ html {
 html,
 body {
   overflow-x: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: hidden is the fallback */
   overflow-x: clip;
 }
 

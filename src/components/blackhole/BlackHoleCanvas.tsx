@@ -15,7 +15,22 @@ const FRAMING = JSON.parse(BLACK_HOLE_FRAMING_JSON) as {
 /** The wide poster is 2:1 and is shown object-fit: cover, centered. */
 const POSTER_ASPECT = 2;
 const MAX_PIXEL_RATIO = 1.5;
-const MIN_PIXEL_RATIO = 0.6;
+/** Poster height in px: star kernels are sized in poster pixels. */
+const POSTER_H = 1200;
+const SCROLL_RESUME_MS = 150;
+/**
+ * Quality ladder, walked down when frames are slow. Pixel ratio never drops
+ * below 1; after that the march budget shrinks, then every other frame is
+ * skipped.
+ */
+const LEVELS = [
+  { pr: 1.5, steps: 150, skip: 1 },
+  { pr: 1.25, steps: 150, skip: 1 },
+  { pr: 1, steps: 150, skip: 1 },
+  { pr: 1, steps: 110, skip: 1 },
+  { pr: 1, steps: 80, skip: 1 },
+  { pr: 1, steps: 80, skip: 2 },
+] as const;
 const SLOW_FRAME_MS = 24;
 const SAMPLE_FRAMES = 20;
 const GRAIN = 0.03;
@@ -73,6 +88,7 @@ export function BlackHoleCanvas({
       console.error(gl.getProgramInfoLog(program));
       return;
     }
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a hook
     gl.useProgram(program);
 
     // One oversized triangle covers the viewport.
@@ -94,10 +110,23 @@ export function BlackHoleCanvas({
     const uScale = u('uScale');
     const uInc = u('uInc');
     const uGrain = u('uGrain');
+    const uSteps = u('uSteps');
+    const uStarScale = u('uStarScale');
     gl.uniform1f(uInc, FRAMING.inc);
     gl.uniform1f(uGrain, GRAIN);
 
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const startPr = Math.max(
+      1,
+      Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
+    let level = Math.max(
+      0,
+      LEVELS.findIndex((l) => l.pr <= startPr),
+    );
+    let pixelRatio = LEVELS[level].pr;
+    let frameCount = 0;
+    let animTime = 0;
+    let lastScrollAt = Number.NEGATIVE_INFINITY;
     let boxW = 0;
     let boxH = 0;
     let visible = false;
@@ -105,7 +134,6 @@ export function BlackHoleCanvas({
     let running = false;
     let announced = false;
     let disposed = false;
-    let startAt = 0;
     let lastFrameAt = 0;
     let sampleSum = 0;
     let sampleCount = 0;
@@ -133,6 +161,9 @@ export function BlackHoleCanvas({
         0.5 + ((cyGL - 0.5) * frameH) / boxH,
       );
       gl.uniform1f(uScale, (FRAMING.wide.scale * frameH) / boxH);
+      // Buffer px per poster px, so star size matches the poster.
+      gl.uniform1f(uStarScale, (pixelRatio * frameH) / POSTER_H);
+      gl.uniform1f(uSteps, LEVELS[level].steps);
       return true;
     };
 
@@ -160,8 +191,9 @@ export function BlackHoleCanvas({
       const avg = sampleSum / sampleCount;
       sampleSum = 0;
       sampleCount = 0;
-      if (avg > SLOW_FRAME_MS && pixelRatio > MIN_PIXEL_RATIO) {
-        pixelRatio = Math.max(MIN_PIXEL_RATIO, pixelRatio - 0.25);
+      if (avg > SLOW_FRAME_MS && level < LEVELS.length - 1) {
+        level += 1;
+        pixelRatio = LEVELS[level].pr;
         skipSamples = 8;
         applySize();
       }
@@ -170,10 +202,18 @@ export function BlackHoleCanvas({
     const tick = (now: number) => {
       if (!running) return;
       raf = requestAnimationFrame(tick);
-      if (startAt === 0) startAt = now;
+      // Hold the last frame while the page scrolls; resume shortly after.
+      if (now - lastScrollAt < SCROLL_RESUME_MS) {
+        lastFrameAt = 0;
+        return;
+      }
+      frameCount += 1;
+      const dt = lastFrameAt ? Math.min(0.1, (now - lastFrameAt) / 1000) : 0;
       if (lastFrameAt) adapt(now - lastFrameAt);
       lastFrameAt = now;
-      draw((now - startAt) / 1000);
+      if (frameCount % LEVELS[level].skip !== 0) return;
+      animTime += dt * LEVELS[level].skip;
+      draw(animTime);
     };
 
     const stop = () => {
@@ -195,7 +235,6 @@ export function BlackHoleCanvas({
         skipSamples = 8;
         sampleSum = 0;
         sampleCount = 0;
-        startAt = 0;
         raf = requestAnimationFrame(tick);
       } else if (!shouldRun && running) {
         stop();
@@ -221,6 +260,10 @@ export function BlackHoleCanvas({
           });
     resizeObserver?.observe(canvas);
 
+    const onScroll = () => {
+      lastScrollAt = performance.now();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     const onVisibility = () => sync();
     const onContextLost = (event: Event) => {
       event.preventDefault();
@@ -236,6 +279,7 @@ export function BlackHoleCanvas({
       stop();
       observer?.disconnect();
       resizeObserver?.disconnect();
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       gl.deleteBuffer(buffer);
@@ -251,7 +295,6 @@ export function BlackHoleCanvas({
       ref={canvasRef}
       className={className}
       style={{ display: 'block', width: '100%', height: '100%' }}
-      aria-hidden="true"
     />
   );
 }

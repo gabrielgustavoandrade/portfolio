@@ -38,6 +38,8 @@ uniform vec2 uCenter;   // hole center, fraction of buffer (GL origin bottom-lef
 uniform float uScale;   // shadow radius as a fraction of buffer height
 uniform float uInc;     // inclination above the disk plane, degrees
 uniform float uGrain;   // grain amplitude
+uniform float uSteps;   // march step budget (<= STEPS), lowered when slow
+uniform float uStarScale; // buffer px per poster px (poster render: 2)
 
 #define STEPS 150
 #define PI 3.14159265
@@ -135,16 +137,20 @@ vec4 diskShade(vec3 P, vec3 vel) {
   return vec4(c, alpha);
 }
 
-vec3 starLayer(vec3 d, float K, float dens, float sigmaPx, float bright) {
+// sigmaP: kernel radius in cell units. Capped and windowed so a star never
+// reaches its cell edge (no square clipped fragments at any resolution).
+vec3 starLayer(vec3 d, float K, float dens, float sigmaP, float bright) {
   vec3 p = d * K;
   vec3 c = floor(p);
   vec3 h = hash33(c);
   if (h.x > dens) return vec3(0.0);
   vec3 sp = c + 0.2 + 0.6 * hash33(c + 7.1);
+  vec3 fc3 = abs(p - c - 0.5);
+  float win = 1.0 - smoothstep(0.34, 0.5, max(fc3.x, max(fc3.y, fc3.z)));
   float dd = length(p - sp);
   float mag = hash13(c + 3.3);
-  float sg = sigmaPx * (0.8 + 1.2 * mag * mag);
-  float inten = bright * (0.2 + 3.0 * mag * mag * mag) * exp(-0.5 * dd * dd / (sg * sg));
+  float sg = min(sigmaP * (0.8 + 1.2 * mag * mag), 0.075);
+  float inten = bright * (0.2 + 3.0 * mag * mag * mag) * exp(-0.5 * dd * dd / (sg * sg)) * win;
   vec3 tint = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.82, 0.58), hash13(c + 5.5));
   return tint * inten;
 }
@@ -172,6 +178,7 @@ void main() {
   float rmin = 1000.0;
 
   for (int i = 0; i < STEPS; i++) {
+    if (float(i) >= uSteps) break;
     float r = length(pos);
     rmin = min(rmin, r);
     if (r < 1.0) break;
@@ -210,9 +217,14 @@ void main() {
 
   if (escaped) {
     float pixAng = SHADOW / (uRes.y * uScale) / CAMD; // radians per buffer px
-    vec3 s = starLayer(vel, 150.0, 0.12, 150.0 * pixAng * 1.5, 0.7)
-           + starLayer(vel, 90.0, 0.16, 90.0 * pixAng * 1.6, 1.4)
-           + starLayer(vel, 40.0, 0.09, 40.0 * pixAng * 1.8, 2.4);
+    // Kernel sizes are in poster pixels, so stars match the poster at any
+    // buffer resolution; never thinner than ~0.65 buffer px.
+    float s1 = max(0.65, 0.75 * uStarScale);
+    float s2 = max(0.65, 0.8 * uStarScale);
+    float s3 = max(0.65, 0.9 * uStarScale);
+    vec3 s = starLayer(vel, 150.0, 0.12, 150.0 * pixAng * s1, 0.7)
+           + starLayer(vel, 90.0, 0.16, 90.0 * pixAng * s2, 1.4)
+           + starLayer(vel, 40.0, 0.09, 40.0 * pixAng * s3, 2.4);
     col += trans * s * topFade;
 
     // Faint galactic haze band, lensed with the rays (blue-violet, dusty).

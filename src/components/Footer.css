@@ -59,7 +59,17 @@
 }
 
 .footer__lede {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 7;
+}
+
+.footer__meta-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-40);
+}
+
+.footer__meta-end a {
+  font-size: inherit;
 }
 
 .footer__email {
@@ -72,16 +82,11 @@
 }
 
 .footer__cols {
-  grid-column: 7 / -1;
+  grid-column: 8 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--space-24);
   align-items: start;
-}
-
-.footer__col--top {
-  text-align: end;
-  padding-block-start: calc(var(--text-sm) + var(--space-16) + 4px);
 }
 
 .footer__band {
@@ -287,10 +292,9 @@
     row-gap: var(--space-24);
   }
 
-  .footer__col--top {
-    grid-column: 1 / -1;
-    text-align: start;
-    padding-block-start: 0;
+  .footer__meta-end {
+    flex-direction: column;
+    gap: var(--space-16);
   }
 
   .footer__meta {
@@ -301,10 +305,14 @@
   .footer-scene {
     height: 122vw;
     min-height: 0;
-    margin-block-start: calc(-1 * var(--space-24));
+    margin-block-start: -64px;
   }
 
   /* Slice the planet so it stays tall enough on a narrow screen. */
+  .footer-scene__caption {
+    max-inline-size: 52%;
+  }
+
   .footer-scene__planet {
     height: 200px;
     aspect-ratio: auto;

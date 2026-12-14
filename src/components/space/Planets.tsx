@@ -1,10 +1,10 @@
 /** Small illustrated planets. Pure SVG, decorative, ids namespaced per body. */
 
-export function GasGiant() {
+export function GasGiant({ uid = 'gg' }: { uid?: string }) {
   return (
     <svg viewBox="0 0 400 300" className="planet planet--gas" focusable="false">
       <defs>
-        <linearGradient id="gg-bands" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-bands`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#d9b384" />
           <stop offset="0.18" stopColor="#b98a5c" />
           <stop offset="0.32" stopColor="#e6caa0" />
@@ -13,38 +13,38 @@ export function GasGiant() {
           <stop offset="0.8" stopColor="#8f6040" />
           <stop offset="1" stopColor="#6a4530" />
         </linearGradient>
-        <radialGradient id="gg-shade" cx="0.3" cy="0.28" r="0.95">
+        <radialGradient id={`${uid}-shade`} cx="0.3" cy="0.28" r="0.95">
           <stop offset="0" stopColor="#000" stopOpacity="0" />
           <stop offset="0.55" stopColor="#000" stopOpacity="0.25" />
           <stop offset="1" stopColor="#000" stopOpacity="0.92" />
         </radialGradient>
-        <linearGradient id="gg-ring" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`${uid}-ring`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#e9d3ae" stopOpacity="0" />
           <stop offset="0.12" stopColor="#e9d3ae" stopOpacity="0.8" />
           <stop offset="0.5" stopColor="#c9a877" stopOpacity="0.55" />
           <stop offset="0.88" stopColor="#e9d3ae" stopOpacity="0.8" />
           <stop offset="1" stopColor="#e9d3ae" stopOpacity="0" />
         </linearGradient>
-        <clipPath id="gg-disc">
+        <clipPath id={`${uid}-disc`}>
           <circle cx="200" cy="150" r="82" />
         </clipPath>
-        <clipPath id="gg-front">
+        <clipPath id={`${uid}-front`}>
           <rect x="0" y="150" width="400" height="150" />
         </clipPath>
       </defs>
       <g transform="rotate(-16 200 150)">
         {/* back half of the ring, hidden behind the disc */}
-        <ellipse cx="200" cy="150" rx="190" ry="40" fill="none" stroke="url(#gg-ring)" strokeWidth="14" />
-        <ellipse cx="200" cy="150" rx="150" ry="31" fill="none" stroke="url(#gg-ring)" strokeWidth="5" opacity="0.7" />
-        <g clipPath="url(#gg-disc)">
-          <rect x="110" y="60" width="180" height="180" fill="url(#gg-bands)" />
+        <ellipse cx="200" cy="150" rx="190" ry="40" fill="none" stroke={`url(#${uid}-ring)`} strokeWidth="14" />
+        <ellipse cx="200" cy="150" rx="150" ry="31" fill="none" stroke={`url(#${uid}-ring)`} strokeWidth="5" opacity="0.7" />
+        <g clipPath={`url(#${uid}-disc)`}>
+          <rect x="110" y="60" width="180" height="180" fill={`url(#${uid}-bands)`} />
           <ellipse cx="226" cy="168" rx="16" ry="8" fill="#b4543a" opacity="0.75" />
         </g>
-        <circle cx="200" cy="150" r="82" fill="url(#gg-shade)" />
+        <circle cx="200" cy="150" r="82" fill={`url(#${uid}-shade)`} />
         {/* front half of the ring crosses over the disc */}
-        <g clipPath="url(#gg-front)">
-          <ellipse cx="200" cy="150" rx="190" ry="40" fill="none" stroke="url(#gg-ring)" strokeWidth="14" />
-          <ellipse cx="200" cy="150" rx="150" ry="31" fill="none" stroke="url(#gg-ring)" strokeWidth="5" opacity="0.7" />
+        <g clipPath={`url(#${uid}-front)`}>
+          <ellipse cx="200" cy="150" rx="190" ry="40" fill="none" stroke={`url(#${uid}-ring)`} strokeWidth="14" />
+          <ellipse cx="200" cy="150" rx="150" ry="31" fill="none" stroke={`url(#${uid}-ring)`} strokeWidth="5" opacity="0.7" />
         </g>
       </g>
     </svg>

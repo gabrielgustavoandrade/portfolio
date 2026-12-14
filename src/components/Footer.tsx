@@ -125,21 +125,17 @@ export function Footer() {
               ))}
             </ul>
           </div>
-          <div className="footer__col footer__col--top">
-            <ul>
-              <li>
-                <a href="#">{t.footer.top} ↑</a>
-              </li>
-            </ul>
-          </div>
         </nav>
         </div>
 
         <div className="footer__meta micro">
           <span>{t.footer.built}</span>
-          {/* The prerender bakes in the build year; the client may be newer. */}
-          <span suppressHydrationWarning>
-            Gabriel Andrade © {new Date().getFullYear()}
+          <span className="footer__meta-end">
+            <a href="#main-content">{t.footer.top} ↑</a>
+            {/* The prerender bakes in the build year; the client may be newer. */}
+            <span suppressHydrationWarning>
+              Gabriel Andrade © {new Date().getFullYear()}
+            </span>
           </span>
         </div>
       </div>

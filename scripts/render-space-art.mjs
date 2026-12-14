@@ -1,196 +1,203 @@
 /**
  * Renders the decorative spiral galaxy (public/space/galaxy-{1600,800}.webp)
- * with canvas 2D in headless Chromium. Fully opaque black background (no
- * alpha) that fades to black inside the art; blend with mix-blend-mode: screen.
+ * from a GLSL fragment shader in headless Chromium (SwiftShader WebGL),
+ * in scissored strips like render-blackhole.mjs. Opaque black background that
+ * fades to black inside the art; blend with mix-blend-mode: screen.
  *
  *   flock /tmp/pw.lock node scripts/render-space-art.mjs
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './lib/captureEarth.mjs';
 
-const OUT = new URL('../public/space/', import.meta.url);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = path.join(root, 'public/space');
 
-function draw({ size, stars }) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, size, size);
-  let s = 90210;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const k0 = size / 1600;
-  const cx = size / 2;
-  const cy = size / 2;
-  const R = size * 0.43;
-  const tilt = 0.54; // ~57 degrees inclination
-  const rot = -0.5;
-  const proj = (x, y) => {
-    const yy = y * tilt;
-    return [
-      cx + x * Math.cos(rot) - yy * Math.sin(rot),
-      cy + x * Math.sin(rot) + yy * Math.cos(rot),
-    ];
-  };
-  // Soft round sprite, pre-rendered once per colour.
-  const sprite = (rgb) => {
-    const n = 64;
-    const sc = document.createElement('canvas');
-    sc.width = sc.height = n;
-    const sg = sc.getContext('2d');
-    const gr = sg.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
-    gr.addColorStop(0, `rgba(${rgb},1)`);
-    gr.addColorStop(0.4, `rgba(${rgb},0.35)`);
-    gr.addColorStop(1, `rgba(${rgb},0)`);
-    sg.fillStyle = gr;
-    sg.fillRect(0, 0, n, n);
-    return sc;
-  };
-  const SP = {
-    haze: sprite('80,120,255'),
-    hazeLilac: sprite('130,110,255'),
-    warm: sprite('255,190,110'),
-    white: sprite('225,235,255'),
-    pink: sprite('255,130,180'),
-    dust: sprite('0,0,0'),
-  };
-  const put = (img, x, y, r, a) => {
-    g.globalAlpha = a;
-    g.drawImage(img, x - r, y - r, r * 2, r * 2);
-  };
-  const armAngle = (arm, r, arms) =>
-    (arm / arms) * Math.PI * 2 + Math.log(1 + r * 7) * 2.9;
+const VERT = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
-  g.globalCompositeOperation = 'lighter';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
 
-  // 1. Big diffuse disk glow.
-  g.save();
-  g.translate(cx, cy);
-  g.rotate(rot);
-  g.scale(1, tilt);
-  const disk = g.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
-  disk.addColorStop(0, 'rgba(120,130,200,0.30)');
-  disk.addColorStop(0.45, 'rgba(70,90,190,0.16)');
-  disk.addColorStop(1, 'rgba(30,40,120,0)');
-  g.fillStyle = disk;
-  g.fillRect(-size, -size, size * 2, size * 2);
-  g.restore();
-  g.globalAlpha = 1;
-  for (let i = 0; i < 5000; i++) {
-    const r = Math.sqrt(rnd()) * 0.95;
-    const a = rnd() * Math.PI * 2;
-    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    put(SP.haze, px, py, (30 + rnd() * 60) * k0 * 1.5, 0.018);
-  }
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+vec2 hash22(vec2 p) {
+  float n = hash21(p);
+  return vec2(n, hash21(p + n * 17.17));
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x),
+             mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float s = 0.0, a = 0.5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = m * p; a *= 0.5; }
+  return s;
+}
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
 
-  // 2. Arm haze: 2 grand-design arms + 2 weaker spurs.
-  const layers = [
-    { arms: 2, n: 14000, w: 0.2, a: 0.03, sz: [18, 46] },
-    { arms: 2, n: 5000, w: 0.28, a: 0.02, sz: [24, 60], off: Math.PI / 2 },
-  ];
-  for (const L of layers) {
-    for (let i = 0; i < L.n; i++) {
-      const r = 0.06 + rnd() ** 1.35 * 0.94;
-      const arm = Math.floor(rnd() * L.arms);
-      const a = armAngle(arm, r, L.arms) + (L.off ?? 0) + gauss() * L.w * (0.6 + r * 0.6);
-      const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-      const fall = 1 - r * 0.55;
-      put(rnd() < 0.18 ? SP.hazeLilac : SP.haze, px, py, lerp(L.sz[0], L.sz[1], rnd()) * k0 * 1.5, L.a * fall);
+void main() {
+  vec2 uv = (gl_FragCoord.xy / uRes - 0.5) * 2.0;
+  float inc = radians(57.0);
+  float pa = radians(-30.0);
+  mat2 rot = mat2(cos(pa), -sin(pa), sin(pa), cos(pa));
+  vec2 p = rot * uv;
+  vec2 q = vec2(p.x, p.y / cos(inc));
+  float r = length(q);
+  float th = atan(q.y, q.x);
+
+  float pitch = 0.32;
+  float warp = fbm(q * 3.0 + 7.0);
+  float ph = 2.0 * (th - log(max(r, 1e-3)) / tan(pitch)) + warp * 0.8;
+  float armsT = pow(0.5 + 0.5 * cos(ph), 3.0) * smoothstep(0.04, 0.22, r);
+
+  float disk = exp(-r / 0.28);
+  float tex = 0.75 + 0.5 * fbm(q * 6.0);
+  float bright = disk * (0.22 + 1.7 * armsT) * tex;
+
+  // Dust: phase-shifted arm term on the inner edge, patchy, only on bright arms.
+  float dph = ph + 0.9;
+  float lane = smoothstep(0.72, 0.98, 0.5 + 0.5 * cos(dph));
+  float dust = lane * smoothstep(0.35, 0.7, fbm(q * 14.0)) * smoothstep(0.08, 0.2, r);
+  bright *= 1.0 - 0.55 * dust * smoothstep(0.1, 0.5, armsT + 0.25);
+
+  vec3 warm = vec3(1.0, 0.886, 0.69);
+  vec3 armC = vec3(0.81, 0.88, 1.0);
+  vec3 outerC = vec3(0.56, 0.69, 1.0);
+  vec3 col = mix(armC, outerC, smoothstep(0.3, 0.9, r));
+  // Bluer crests (#a9c4ff), warmer inter-arm.
+  col = mix(col, vec3(0.663, 0.769, 1.0), 0.6 * armsT);
+  col = mix(col, vec3(1.0, 0.9, 0.76), 0.35 * (1.0 - armsT) * exp(-r / 0.5));
+  col = mix(col, warm, 0.7 * exp(-r / 0.12));
+  vec3 c = col * bright * 0.95;
+
+  // Bulge: rounder than the disk, plus a soft halo.
+  vec2 qb = vec2(p.x, p.y / mix(cos(inc), 1.0, 0.55));
+  float rb = length(qb);
+  c += warm * (1.6 * exp(-pow(rb / 0.06, 1.2)) + 0.32 * exp(-rb / 0.15));
+
+  // Resolved-star grain: ~1px hashed points, denser where the arms are bright.
+  vec2 gc = gl_FragCoord.xy / 1.15;
+  vec2 gid = floor(gc);
+  float gh = hash21(gid + 41.7);
+  float gdens = clamp(bright * 2.2, 0.0, 1.0);
+  float gp = step(1.0 - 0.32 * gdens, gh);
+  float gI = pow(hash21(gid + 8.3), 2.0);
+  vec3 gcol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.92, 0.8), hash21(gid + 2.9) * (1.0 - armsT));
+  c += gcol * gp * gI * (0.35 + 0.9 * armsT) * (0.5 + gdens);
+
+  // HII knots (pinkish) and blue-white clusters on arm crests.
+  vec2 cell = q * 60.0;
+  vec2 id = floor(cell);
+  vec2 hp = hash22(id);
+  float chance = hash21(id + 3.7);
+  float on = step(chance, 0.12 * smoothstep(0.5, 0.9, armsT) * smoothstep(0.1, 0.3, r) * disk * 3.0);
+  float dk = length(fract(cell) - hp);
+  float knot = on * exp(-dk * dk * 90.0);
+  vec3 kc = hash21(id + 9.1) < 0.35 ? vec3(1.0, 0.55, 0.72) : vec3(0.8, 0.9, 1.0);
+  c += kc * knot * 0.9;
+
+  // Sparse foreground stars (screen space).
+  vec2 sc = uv * 140.0;
+  vec2 sid = floor(sc);
+  float sh = hash21(sid + 21.3);
+  float star = step(0.992, sh) * exp(-pow(length(fract(sc) - hash22(sid + 5.5)), 2.0) * 160.0);
+  c += mix(vec3(0.85, 0.9, 1.0), vec3(1.0, 0.9, 0.75), hash21(sid)) * star * pow(hash21(sid + 2.2), 3.0) * 1.2;
+
+  c = aces(c * 1.1);
+  c = pow(c, vec3(1.0 / 1.05));
+  float vig = 1.0 - smoothstep(0.55, 0.97, length(uv));
+  c *= vig * vig * (3.0 - 2.0 * vig) ;
+  c += (hash21(gl_FragCoord.xy) - 0.5) * 0.006 * vig;
+  gl_FragColor = vec4(max(c, 0.0), 1.0);
+}
+`;
+
+/** Runs inside the page. */
+async function renderInPage({ vert, frag, size, outs }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, alpha: false });
+  if (!gl) throw new Error('WebGL unavailable');
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(`Shader compile failed:\n${gl.getShaderInfoLog(s)}`);
     }
-  }
-
-  // 3. Star dust: fine points along the arms (bulk of the particle count).
-  const dot = (x, y, r, rgb, a) => {
-    g.globalAlpha = a;
-    g.fillStyle = `rgb(${rgb})`;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
+    return s;
   };
-  for (let i = 0; i < stars; i++) {
-    const r = 0.04 + rnd() ** 1.5 * 0.96;
-    const strong = rnd() < 0.78;
-    const arm = Math.floor(rnd() * 2);
-    const a = strong
-      ? armAngle(arm, r, 2) + gauss() * 0.32 * (0.6 + r * 0.6)
-      : rnd() * Math.PI * 2; // inter-arm disk
-    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    const warm = r < 0.25 ? 1 - r / 0.25 : 0;
-    const rgb = rnd() < warm ? '255,215,160' : rnd() < 0.5 ? '190,210,255' : '150,180,255';
-    dot(px, py, (0.4 + rnd() * rnd() * 1.5) * k0 * 1.3, rgb, (0.15 + rnd() * 0.6) * (1 - r * 0.4));
+  const program = gl.createProgram();
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, vert));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, frag));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(`Link failed: ${gl.getProgramInfoLog(program)}`);
+  }
+  gl.useProgram(program);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(program, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, size, size);
+  gl.uniform2f(gl.getUniformLocation(program, 'uRes'), size, size);
+
+  gl.enable(gl.SCISSOR_TEST);
+  const STRIP = 48;
+  const px = new Uint8Array(4);
+  for (let y = 0; y < size; y += STRIP) {
+    gl.scissor(0, y, size, Math.min(STRIP, size - y));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   }
 
-  // 4. Bright blue-white knots on the arms, sparse pink HII dots.
-  for (let i = 0; i < 700; i++) {
-    const r = 0.18 + rnd() * 0.78;
-    const arm = Math.floor(rnd() * 2);
-    const a = armAngle(arm, r, 2) + gauss() * 0.22;
-    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    const k = (3 + rnd() * 9) * k0 * 1.4;
-    put(SP.white, px, py, k, 0.35 + rnd() * 0.4);
-    dot(px, py, 0.8 * k0 + 0.3, '255,255,255', 0.9);
+  const results = [];
+  for (const out of outs) {
+    let src = canvas;
+    let w = size;
+    while (w > out) {
+      const next = Math.max(out, Math.round(w / 2));
+      const c = document.createElement('canvas');
+      c.width = c.height = next;
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, next, next);
+      src = c;
+      w = next;
+    }
+    results.push({ size: out, data: src.toDataURL('image/webp', 0.82).split(',')[1] });
   }
-  for (let i = 0; i < 90; i++) {
-    const r = 0.3 + rnd() * 0.65;
-    const a = armAngle(Math.floor(rnd() * 2), r, 2) + gauss() * 0.2;
-    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    put(SP.pink, px, py, (4 + rnd() * 6) * k0 * 1.3, 0.45);
-  }
-
-  // 5. Warm yellow bulge with a soft halo.
-  g.globalAlpha = 1;
-  g.save();
-  g.translate(cx, cy);
-  g.rotate(rot);
-  g.scale(1, tilt * 1.25);
-  const halo = g.createRadialGradient(0, 0, 0, 0, 0, R * 0.42);
-  halo.addColorStop(0, 'rgba(255,205,140,0.55)');
-  halo.addColorStop(0.3, 'rgba(255,170,100,0.22)');
-  halo.addColorStop(1, 'rgba(255,150,90,0)');
-  g.fillStyle = halo;
-  g.fillRect(-R, -R, R * 2, R * 2);
-  g.restore();
-  for (let i = 0; i < stars * 0.12; i++) {
-    const r = Math.abs(gauss()) * R * 0.2;
-    const a = rnd() * Math.PI * 2;
-    const [px, py] = proj(Math.cos(a) * r, Math.sin(a) * r * 1.3);
-    dot(px, py, (0.5 + rnd()) * k0 * 1.2, `255,${200 + ((rnd() * 40) | 0)},${140 + ((rnd() * 70) | 0)}`, 0.2 + rnd() * 0.5);
-  }
-  put(SP.warm, cx, cy, R * 0.16, 0.9);
-  put(SP.white, cx, cy, R * 0.06, 0.9);
-
-  // 6. Dark dust lanes along the inner edge of each arm.
-  g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 9000; i++) {
-    const r = 0.14 + rnd() ** 1.2 * 0.8;
-    const arm = Math.floor(rnd() * 2);
-    const a = armAngle(arm, r, 2) - 0.2 * (0.7 + r * 0.5) + gauss() * 0.05;
-    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    put(SP.dust, px, py, (6 + rnd() * 16) * k0 * 1.4, 0.07 + rnd() * 0.09);
-  }
-
-  // 7. Smooth fade to opaque black at the edges, in the art itself.
-  g.globalAlpha = 1;
-  const m = g.createRadialGradient(cx, cy, size * 0.3, cx, cy, size * 0.5);
-  m.addColorStop(0, 'rgba(0,0,0,0)');
-  m.addColorStop(0.55, 'rgba(0,0,0,0.55)');
-  m.addColorStop(1, 'rgba(0,0,0,1)');
-  g.fillStyle = m;
-  g.fillRect(0, 0, size, size);
-  return c.toDataURL('image/webp', 0.82);
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return results;
 }
 
 const browser = await launchBrowser();
 try {
-  await mkdir(OUT, { recursive: true });
+  await mkdir(outDir, { recursive: true });
   const page = await browser.newPage();
-  for (const [size, stars] of [
-    [1600, 120000],
-    [800, 60000],
-  ]) {
-    const url = await page.evaluate(`(${draw.toString()})(${JSON.stringify({ size, stars })})`);
-    const buf = Buffer.from(url.split(',')[1], 'base64');
-    await writeFile(new URL(`galaxy-${size}.webp`, OUT), buf);
-    console.log(`galaxy-${size}.webp`, buf.length, 'bytes');
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') console.log(`[page ${m.type()}] ${m.text()}`);
+  });
+  page.on('pageerror', (e) => console.log(`[page error] ${e.message}`));
+  await page.setContent('<!doctype html><body style="margin:0"></body>');
+  const results = await page.evaluate(renderInPage, { vert: VERT, frag: FRAG, size: 1600, outs: [1600, 800] });
+  for (const r of results) {
+    const buf = Buffer.from(r.data, 'base64');
+    await writeFile(path.join(outDir, `galaxy-${r.size}.webp`), buf);
+    console.log(`galaxy-${r.size}.webp`, buf.length, 'bytes');
   }
 } finally {
   await browser.close();

@@ -153,6 +153,24 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
           </svg>
         </div>
 
+        {/* Phones: static linework around the framed globe (1 unit = 1px at 390). */}
+        <div className="hero__orbits hero__orbits--phone" aria-hidden="true">
+          <svg
+            className="hero__orbits-svg"
+            viewBox="-1000 -1000 2000 2000"
+            fill="none"
+            focusable="false"
+          >
+            <g transform="rotate(-40)">
+              <ellipse className="hero__orbit hero__orbit--a" rx="560" ry="150" pathLength="1" />
+              <circle className="hero__dot" cx="355" cy="-116" r="5" />
+            </g>
+            <g transform="rotate(-28)">
+              <ellipse className="hero__orbit hero__orbit--b" rx="640" ry="120" pathLength="1" />
+            </g>
+          </svg>
+        </div>
+
         <div className="hero__chrome">
           <nav className="hero__nav micro" aria-label={t.nav.label}>
             <a href="#work">{t.nav.work}</a>

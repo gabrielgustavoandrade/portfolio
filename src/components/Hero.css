@@ -124,6 +124,16 @@
   filter: drop-shadow(0 0 5px rgba(255, 176, 74, 0.8));
 }
 
+.hero__orbits--phone {
+  display: none;
+}
+
+.hero__dot {
+  fill: var(--cream);
+  filter: drop-shadow(0 0 4px rgba(159, 192, 255, 0.9))
+    drop-shadow(0 0 12px rgba(159, 192, 255, 0.5));
+}
+
 .hero__chrome {
   position: absolute;
   top: var(--space-40);
@@ -369,6 +379,17 @@
   }
 }
 
+/* Phones: one 1.2s draw on load, then everything holds still. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  .hero:not(.hero--reduced) .hero__orbit {
+    animation-duration: 1200ms;
+  }
+
+  .hero:not(.hero--reduced) .hero__dot {
+    animation: orbit-fade 800ms ease 900ms both;
+  }
+}
+
 @keyframes cue-slide {
   0%,
   100% {
@@ -447,19 +468,45 @@
 }
 
 @media (max-width: 720px) {
-  .hero__backdrop {
-    background:
-      radial-gradient(
-        90% 40% at 35% 78%,
-        rgba(70, 110, 220, 0.18) 0%,
-        transparent 100%
-      ),
-      var(--void);
+  .hero {
+    --u: calc(100vw / 390);
   }
 
-  /* Orbits are desktop linework. */
-  .hero__orbits {
+  /* Transparent so the page starfield shows through. Static atmosphere rim
+     hugging the Earth's limb (sphere r = 72.5vw, centre 35vw / 72%). */
+  .hero__backdrop {
+    background: radial-gradient(
+      circle at 35vw 72%,
+      transparent 0,
+      transparent 69vw,
+      rgba(120, 170, 255, 0.34) 72.5vw,
+      rgba(70, 110, 220, 0.16) 77vw,
+      rgba(70, 110, 220, 0.05) 88vw,
+      transparent 100vw
+    );
+  }
+
+  /* Static linework centred on the framed globe. */
+  .hero__orbits--phone {
+    display: block;
+    left: 35vw;
+    top: 72%;
+  }
+
+  .hero__orbits:not(.hero__orbits--phone) {
     display: none;
+  }
+
+  .hero__orbit {
+    stroke-width: 1.2;
+  }
+
+  .hero__orbit--a {
+    stroke: rgba(236, 238, 246, 0.3);
+  }
+
+  .hero__orbit--b {
+    stroke: rgba(255, 176, 74, 0.5);
   }
 
   /* Links own the first row; the language toggle sits right-aligned
@@ -496,13 +543,18 @@
   }
 
   .hero__copy {
-    top: calc(var(--space-96) + var(--space-8));
+    top: calc(var(--space-96) - var(--space-8));
     gap: var(--space-16);
   }
 
-  /* 7 expanded black caps must fit 342px at 390. */
+  /* ANDRADE sets the measure (about 338px at 390); GABRIEL is scaled up so
+     both lines run edge to edge across the 342px column. */
   .hero__name {
-    font-size: 13.4vw;
+    font-size: 13.8vw;
+  }
+
+  .hero__word:first-of-type {
+    font-size: 1.125em;
   }
 
   .hero__headline {

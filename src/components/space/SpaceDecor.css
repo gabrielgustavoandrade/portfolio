@@ -26,6 +26,9 @@
 .space-decor__body {
   position: absolute;
 }
+.space-decor__body--desk {
+  display: none;
+}
 .space-decor__body .planet {
   display: block;
   width: 100%;
@@ -53,19 +56,25 @@
 }
 
 @media (min-width: 900px) {
+  /* Centered on the Agent harness title row, right of the title. */
   .space-decor__galaxy {
-    top: 2vw;
-    right: -16vw;
-    width: 70vw;
-    height: 70vw;
+    top: -18vw;
+    right: -12vw;
+    width: 50vw;
+    height: 50vw;
     transform: rotate(-12deg);
-    opacity: 0.8;
+    opacity: 0.85;
   }
-  .space-decor__body--gas {
-    right: 4vw;
-    width: 22vw;
-    max-width: 380px;
-    transform: translateY(-120%);
+  .space-decor__body--phone {
+    display: none;
+  }
+  .space-decor__body--desk {
+    display: block;
+    top: -2vw;
+    right: -3vw;
+    width: 15vw;
+    max-width: 280px;
+    transform: none;
   }
   .space-decor__body--rust {
     right: 6vw;

@@ -101,6 +101,8 @@ async function renderInPage({ vert, frag, job, framing, ss, maxBytes }) {
   gl.uniform1f(gl.getUniformLocation(program, 'uInc'), framing.inc);
   // Grain is applied at supersampled res, so it softens on downscale: push it.
   gl.uniform1f(gl.getUniformLocation(program, 'uGrain'), 0.05);
+  gl.uniform1f(gl.getUniformLocation(program, 'uSteps'), 150);
+  gl.uniform1f(gl.getUniformLocation(program, 'uStarScale'), ss);
 
   gl.enable(gl.SCISSOR_TEST);
   const STRIP = 48;
