@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Gabriel Andrade — Infall (sketch 2)</title>
+<style>
+:root{--cream:#f4ead6;--amber:#ffb04a;--ice:#9fc7ff;--sun0:#ffb04a;--sun1:#fff2d0;--sun2:#9fc7ff;
+--ease:cubic-bezier(.23,1,.32,1);
+--sans:"Archivo","Arial Black","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;background:#000;color:var(--cream);font-family:var(--sans);overflow-x:hidden;overflow-x:clip;
+touch-action:pan-y;-webkit-tap-highlight-color:transparent;max-width:100vw}
+#gl,#poster{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:block;background:#000}
+#poster{display:none;background:radial-gradient(circle at 50% 73%,#000 0 5.5%,#ffd9a0 6%,#ffb04a 7%,rgba(255,176,74,.28) 11%,rgba(255,120,40,.08) 22%,transparent 40%),#000}
+.nogl #gl{display:none}.nogl #poster{display:block}.nogl .sun{display:none}
+#pg{position:relative;z-index:1;padding:0 max(22px,env(safe-area-inset-left)) 0 max(22px,env(safe-area-inset-right));transition:opacity .18s linear}
+.top{padding-top:calc(env(safe-area-inset-top) + 18px)}
+nav{display:flex;gap:6px 20px;flex-wrap:wrap}
+nav a{color:var(--cream);text-decoration:none;font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 0;opacity:.85}
+nav a:active{color:var(--amber)}
+.hero{min-height:calc(100svh - 70px);padding-top:30px}
+h1{margin:0;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:min(15.2vw,128px);line-height:.88;letter-spacing:-.025em;
+transform-origin:0 0;will-change:transform;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.roles{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:5px;transform-origin:0 0}
+.roles li{font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:clamp(12px,3.7vw,20px);letter-spacing:.06em;line-height:1.15}
+.roles li:first-child{color:var(--amber)}
+.roles li:nth-child(n+2){color:rgba(244,234,214,.8);font-size:clamp(11px,3.2vw,17px)}
+.win{height:70vh;height:70svh}
+h2.mask{margin:0 0 18px;overflow:hidden;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:clamp(34px,11.5vw,84px);line-height:.95;letter-spacing:-.02em;text-shadow:0 2px 24px #000}
+h2.mask span{display:block;transform:translateY(108%);transition:transform .8s var(--ease)}
+h2.in span{transform:none}
+.blk{position:relative;background:rgba(6,5,4,.62);border:1px solid rgba(255,236,200,.15);border-radius:6px;padding:20px 18px 22px;margin:0 0 16px}
+.chip{position:absolute;right:16px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+h3{margin:0 0 10px;padding-right:30px;font-weight:900;font-stretch:125%;font-size:clamp(22px,6.8vw,38px);line-height:1;letter-spacing:-.015em}
+.blk p{margin:0 0 8px;font-size:15.5px;line-height:1.42;font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:rgba(244,234,214,.92);font-weight:500}
+.blk p.sub{font-size:13.5px;color:rgba(244,234,214,.66)}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#1a1005;background:var(--amber);padding:6px 10px;border-radius:99px;margin-bottom:12px}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#1a1005}
+.end{padding-bottom:calc(150px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end}
+.lede{font-family:system-ui,-apple-system,Arial,sans-serif;font-size:17px;line-height:1.35;margin:0 0 14px;text-shadow:0 1px 14px #000}
+a.mail{display:inline-block;color:var(--cream);font-weight:900;font-size:min(5.5vw,40px);letter-spacing:-.02em;line-height:1.1;text-decoration:none;
+border-bottom:3px solid var(--amber);padding:12px 0 6px;margin:0 0 26px;max-width:100%;overflow-wrap:anywhere;text-shadow:0 2px 20px #000}
+a.mail:active{color:var(--amber)}
+.cap{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:0}
+.sun{position:fixed;left:0;top:0;z-index:5;width:56px;height:56px;margin:0;padding:0;border:0;background:none;border-radius:50%;
+touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;visibility:hidden;will-change:transform;outline:none}
+.sun::before{content:"";position:absolute;inset:13px;border-radius:50%;border:1px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 8px rgba(255,255,255,.12);opacity:.85;transition:transform .14s var(--ease)}
+.sun:active::before,.sun.on::before{transform:scale(.9)}
+.sun:focus-visible::before{outline:2px solid #fff;outline-offset:3px}
+.bar{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+#ro{font-family:var(--mono);font-size:10px;line-height:1.3;letter-spacing:.04em;color:rgba(244,234,214,.62);margin:0 0 6px;text-shadow:0 0 6px #000,0 0 3px #000;white-space:pre-wrap}
+.btns{display:flex;gap:8px;align-items:center;pointer-events:auto;flex-wrap:wrap}
+.btns button,.lang button{font:900 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cream);background:rgba(8,6,4,.78);border:1px solid rgba(255,236,200,.28);
+border-radius:99px;min-height:40px;padding:0 14px;touch-action:manipulation;transition:transform .14s var(--ease)}
+.btns button:active,.lang button:active{transform:scale(.97)}
+.btns button[aria-pressed=true]{color:#1a1005;background:var(--amber)}
+.lang{display:flex;border:1px solid rgba(255,236,200,.28);border-radius:99px;overflow:hidden;background:rgba(8,6,4,.78)}
+.lang button{border:0;border-radius:0;min-width:44px;padding:0 10px;background:none}
+.lang button[aria-pressed=true]{background:var(--cream);color:#000}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.reduce h2.mask span,.reduce .sun::before{transition:none;transform:none}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><div id="poster" aria-hidden="true"></div>
+<main id="pg">
+<header class="top"><nav data-label="Primary" id="nav"><a href="#work" data-k="nav_work">Work</a><a href="#holdout" data-k="nav_harness">Harness</a><a href="#contact" data-k="nav_contact">Contact</a></nav></header>
+<section class="hero">
+<h1 id="name">Gabriel<br>Andrade</h1>
+<ul class="roles" id="roles"><li data-k="r0">Senior Full Stack Engineer</li><li data-k="r1">AI agents in production</li><li data-k="r2">React, TypeScript, Next.js, Python</li></ul>
+</section>
+<div class="win" aria-hidden="true"></div>
+<section id="work">
+<h2 class="mask"><span data-k="work">Work</span></h2>
+<article class="blk card" style="--c:var(--sun0)"><i class="chip"></i><span class="tag" data-k="c0_tag">Current</span><h3>InteractiveAI</h3><p data-k="c0_desc">Agent platform: React/Next.js and Python</p><p class="sub" data-k="c0_hl">Agent observability · AI workflows · In-product copilot</p></article>
+<article class="blk card" style="--c:var(--sun1)"><i class="chip"></i><span class="tag" data-k="c1_tag">Open source</span><h3>smart-date-input</h3><p data-k="c1_desc">Date and time input with natural-language parsing</p><p class="sub" data-k="c1_sum">React and TypeScript component with keyboard navigation.</p></article>
+<article class="blk card" style="--c:var(--sun2)"><i class="chip"></i><span class="tag" data-k="c2_tag">via Valtech</span><h3>M&amp;M’s Design Your Own</h3><p data-k="c2_desc">Frontend for the product configurator used to personalize M&amp;M’s in 12 countries.</p></article>
+</section>
+<div class="win" aria-hidden="true"></div>
+<section id="holdout">
+<h2 class="mask"><span data-k="hlabel">Agent harness</span></h2>
+<article class="blk"><span class="badge" data-k="status">Still in progress</span><h3>Holdout</h3><p data-k="hlede">A factory-style harness for coding agents. An orchestration system routes work between a lead agent and worker agents, and hidden evals grade what they ship.</p><p class="sub" data-k="hnote">Private repository while the project is still in progress.</p></article>
+</section>
+<div class="win" aria-hidden="true"></div>
+<section id="contact" class="end">
+<h2 class="mask"><span data-k="contact">Contact</span></h2>
+<p class="lede" data-k="clede">Email is the best way to reach me.</p>
+<a class="mail" href="mailto:gabrielgustavoandrade@gmail.com">gabrielgustavoandrade<wbr>@gmail.com</a>
+<p class="cap" data-k="caption">Event horizon. End of page.</p>
+</section>
+</main>
+<button class="sun" style="--c:var(--sun0)" data-i="0"></button>
+<button class="sun" style="--c:var(--sun1)" data-i="1"></button>
+<button class="sun" style="--c:var(--sun2)" data-i="2"></button>
+<aside class="bar">
+<p id="ro" aria-hidden="true"></p>
+<div class="btns"><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="pt" aria-pressed="false">PT</button></div>
+<button type="button" id="rst" data-k="reset">Reset</button><button type="button" id="pz" aria-pressed="false" data-k="pause">Pause motion</button></div>
+</aside>
+
+<script>
+(function () {
+'use strict';
+var Q = new URLSearchParams(location.search);
+var REDUCE = Q.get('reduce') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (REDUCE) document.documentElement.classList.add('reduce');
+
+/* ---------- strings (from src/i18n/messages.ts; pause/reset/sun are the only new copy) ---------- */
+var T = {
+en: {nav_work:'Work',nav_harness:'Harness',nav_contact:'Contact',r0:'Senior Full Stack Engineer',r1:'AI agents in production',r2:'React, TypeScript, Next.js, Python',
+work:'Work',c0_tag:'Current',c0_desc:'Agent platform: React/Next.js and Python',c0_hl:'Agent observability · AI workflows · In-product copilot',
+c1_tag:'Open source',c1_desc:'Date and time input with natural-language parsing',c1_sum:'React and TypeScript component with keyboard navigation.',
+c2_tag:'via Valtech',c2_desc:'Frontend for the product configurator used to personalize M&M’s in 12 countries.',
+hlabel:'Agent harness',status:'Still in progress',hlede:'A factory-style harness for coding agents. An orchestration system routes work between a lead agent and worker agents, and hidden evals grade what they ship.',hnote:'Private repository while the project is still in progress.',
+contact:'Contact',clede:'Email is the best way to reach me.',caption:'Event horizon. End of page.',
+pause:'Pause motion',play:'Play motion',reset:'Reset',sun:'Sun {n} of 3. Drag, or use arrow keys. Escape resets.',lang:'en'},
+pt: {nav_work:'Trabalhos',nav_harness:'Harness',nav_contact:'Contato',r0:'Engenheiro Full Stack Sênior',r1:'Agentes de IA em produção',r2:'React, TypeScript, Next.js, Python',
+work:'Trabalhos',c0_tag:'Atual',c0_desc:'Plataforma de agentes: React/Next.js e Python',c0_hl:'Observabilidade de agentes · Fluxos de IA · Copiloto no produto',
+c1_tag:'Open source',c1_desc:'Campo de data e hora que entende linguagem natural',c1_sum:'Componente React e TypeScript com navegação por teclado.',
+c2_tag:'via Valtech',c2_desc:'Frontend do configurador usado para personalizar M&M’s em 12 países.',
+hlabel:'Harness de agentes',status:'Em andamento',hlede:'Um harness no estilo fábrica para agentes de código. Um sistema de orquestração distribui o trabalho entre um agente líder e agentes workers, e evals ocultos avaliam o que eles entregam.',hnote:'Repositório privado enquanto o projeto está em andamento.',
+contact:'Contato',clede:'O melhor jeito de falar comigo é por e-mail.',caption:'Horizonte de eventos. Fim da página.',
+pause:'Pausar movimento',play:'Retomar movimento',reset:'Reiniciar',sun:'Sol {n} de 3. Arraste, ou use as setas. Escape reinicia.',lang:'pt-BR'}
+};
+var lang = 'en';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var suns = $$('.sun'), cards = $$('.card'), blks = $$('.blk');
+var pzBtn = $('#pz'), pgEl = $('#pg');
+var paused = REDUCE;
+function applyLang() {
+  var d = T[lang];
+  $$('[data-k]').forEach(function (e) { if (e.id === 'pz') return; if (d[e.dataset.k] != null) e.textContent = d[e.dataset.k]; });
+  pzBtn.textContent = paused ? d.play : d.pause;
+  document.documentElement.lang = d.lang;
+  $('#nav').setAttribute('aria-label', lang === 'en' ? 'Primary' : 'Principal');
+  suns.forEach(function (s, i) { s.setAttribute('aria-label', d.sun.replace('{n}', i + 1)); });
+  $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
+}
+$$('.lang button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (b.dataset.l === lang) return;
+    pgEl.style.opacity = '0';
+    setTimeout(function () { lang = b.dataset.l; applyLang(); pgEl.style.opacity = '1'; dirty = true; }, REDUCE ? 0 : 180);
+  });
+});
+applyLang();
+
+/* ---------- section titles: one masked rise ---------- */
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.4 });
+  $$('h2.mask').forEach(function (h) { io.observe(h); });
+} else $$('h2.mask').forEach(function (h) { h.classList.add('in'); });
+
+/* ---------- GL ---------- */
+var cv = $('#gl');
+var probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+document.body.appendChild(probe);
+var W = document.documentElement.clientWidth || innerWidth;
+var HC = Math.max(probe.offsetHeight, innerHeight);   // 100lvh, measured once
+var DPR0 = window.devicePixelRatio || 1;
+
+var VERT = 'attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.0,1.0);}';
+var FRAG = [
+'precision highp float;',
+'uniform vec2 uRes;uniform float uTime;uniform vec2 uCenter;uniform float uScale;uniform float uInc;uniform float uSteps;uniform float uSimple;uniform float uDim;uniform float uGrain;',
+'uniform vec4 uS0;uniform vec4 uS1;uniform vec4 uS2;',
+'#define STEPS 150',
+'#define RIN 3.0',
+'#define ROUT 22.0',
+'#define CAMD 60.0',
+'#define SHADOW 2.598',
+'#define OMEGA 0.5',
+'#define PERIOD 80.0',
+'#define MARCHR 9.0',
+'float hash13(vec3 p3){p3=fract(p3*0.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}',
+'vec3 hash33(vec3 p3){p3=fract(p3*vec3(0.1031,0.1030,0.0973));p3+=dot(p3,p3.yxz+33.33);return fract((p3.xxy+p3.yxx)*p3.zyx);}',
+'float vnoise(vec3 p){vec3 i=floor(p);vec3 f=fract(p);f=f*f*(3.0-2.0*f);',
+' float a=hash13(i),b=hash13(i+vec3(1.,0.,0.)),c=hash13(i+vec3(0.,1.,0.)),d=hash13(i+vec3(1.,1.,0.));',
+' float e=hash13(i+vec3(0.,0.,1.)),g=hash13(i+vec3(1.,0.,1.)),h=hash13(i+vec3(0.,1.,1.)),k=hash13(i+vec3(1.,1.,1.));',
+' return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,k,f.x),f.y),f.z);}',
+'float fbm(vec3 p){float a=0.5;float s=0.0;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}',
+'vec3 ramp(float t){vec3 c=vec3(0.02,0.0,0.0);',
+' c=mix(c,vec3(0.5,0.09,0.02),smoothstep(0.05,0.25,t));c=mix(c,vec3(1.0,0.42,0.17),smoothstep(0.25,0.45,t));',
+' c=mix(c,vec3(1.0,0.69,0.29),smoothstep(0.45,0.65,t));c=mix(c,vec3(1.0,0.92,0.76),smoothstep(0.65,0.95,t));',
+' c=mix(c,vec3(0.85,0.92,1.0),smoothstep(1.0,1.5,t));return c;}',
+'float diskNoise(float rd,float ang,float t){float a=ang+OMEGA*pow(rd,-1.5)*t;return fbm(vec3(cos(a)*2.4,sin(a)*2.4,rd*4.5));}',
+'vec4 diskShade(vec3 P,vec3 vel){',
+' float rd=length(P.xz);',
+' float edge=smoothstep(RIN,RIN+0.12,rd)*(1.0-smoothstep(11.0,ROUT,rd));',
+' if(edge<0.002)return vec4(0.0);',
+' float ang=atan(P.z,P.x);float t1=mod(uTime,PERIOD);float n;',
+' if(uSimple>0.5){n=diskNoise(rd,ang,t1);}else{',
+'  float t2=mod(uTime+PERIOD*0.5,PERIOD);float w1=1.0-abs(2.0*t1/PERIOD-1.0);',
+'  n=w1*diskNoise(rd,ang,t1)+(1.0-w1)*diskNoise(rd,ang,t2);}',
+' float streak=smoothstep(0.28,0.72,n);',
+' vec3 tang=normalize(vec3(P.z,0.0,-P.x));float beta=1.2*sqrt(0.5/rd);float bn=beta*dot(tang,-vel);',
+' float dop=sqrt(1.0-beta*beta)/(1.0-bn);float g=dop*sqrt(max(1.0-1.0/rd,0.1));',
+' float t=pow(RIN/rd,0.75);float teff=1.15*t*g;',
+' float inten=1.8*pow(t,2.0)*pow(g,1.8)*mix(0.3,1.7,streak);inten*=1.0+2.4*exp(-(rd-RIN)*2.5);',
+' return vec4(ramp(teff)*inten,edge*mix(0.5,0.95,streak));}',
+'vec3 starLayer(vec3 d,float K,float dens,float sigmaP,float bright){',
+' vec3 p=d*K;vec3 c=floor(p);vec3 h=hash33(c);if(h.x>dens)return vec3(0.0);',
+' vec3 sp=c+0.2+0.6*hash33(c+7.1);vec3 fc3=abs(p-c-0.5);',
+' float win=1.0-smoothstep(0.34,0.5,max(fc3.x,max(fc3.y,fc3.z)));',
+' float dd=length(p-sp);float mag=hash13(c+3.3);float sg=min(sigmaP*(0.8+1.2*mag*mag),0.075);',
+' float inten=bright*(0.2+3.0*mag*mag*mag)*exp(-0.5*dd*dd/(sg*sg))*win;',
+' return mix(vec3(0.72,0.82,1.0),vec3(1.0,0.82,0.58),hash13(c+5.5))*inten;}',
+/* a sun is a soft glowing disc at a fixed sky direction; s = (x,y in shadow radii, radius, intensity) */
+'vec3 sunGlow(vec3 vel,vec4 s,vec3 tint,vec3 cam,vec3 rt,vec3 up){',
+' vec3 sd=normalize(-cam*CAMD+rt*(s.x*SHADOW)+up*(s.y*SHADOW));',
+' float x=length(vel-sd)/(s.z*SHADOW/CAMD);',
+' float g=exp(-0.5*x*x)*1.6+exp(-0.55*x)*0.22;',
+' return tint*g*s.w;}',
+'void main(){',
+' vec2 fc=gl_FragCoord.xy;vec2 uv=fc/uRes;',
+' vec2 q=(uv-uCenter)*vec2(uRes.x/uRes.y,1.0)/uScale;vec2 qs=q*SHADOW;float rl=length(q);',
+' float inc=radians(uInc);vec3 camdir=vec3(0.0,sin(inc),cos(inc));vec3 right=vec3(1.0,0.0,0.0);vec3 up=vec3(0.0,cos(inc),-sin(inc));',
+' vec3 pos=camdir*CAMD;vec3 target=right*qs.x+up*qs.y;vec3 vel=normalize(target-pos);',
+' vec3 col=vec3(0.0);float trans=1.0;bool escaped=false;bool opaque=false;float rmin=1000.0;',
+' if(rl<MARCHR){',
+'  for(int i=0;i<STEPS;i++){',
+'   if(float(i)>=uSteps)break;',
+'   float r=length(pos);rmin=min(rmin,r);if(r<1.0)break;',
+'   if(r>45.0&&dot(pos,vel)>0.0){escaped=true;break;}',
+'   float dt=clamp(0.05*r,0.03,1.2)+max(0.0,r-25.0)*0.08;',
+'   vec3 hv=cross(pos,vel);float h2=dot(hv,hv);vec3 acc=-1.5*h2*pos/(r*r*r*r*r);',
+'   vec3 nv=normalize(vel+acc*dt);vec3 np=pos+nv*dt;',
+'   if(pos.y*np.y<0.0){float f=pos.y/(pos.y-np.y);vec3 P=mix(pos,np,f);vec4 d=diskShade(P,nv);',
+'    col+=trans*d.rgb*d.a;trans*=1.0-d.a;if(trans<0.02){opaque=true;break;}}',
+'   pos=np;vel=nv;}',
+' }else{',
+'  float b=length(qs);vec3 outv=target/b;     /* analytic far field: alpha = 2 rs / b toward the hole */',
+'  vel=normalize(vel-outv*(2.0/b));escaped=true;}',
+' bool dead=!escaped&&!opaque;',
+' if(escaped){',
+'  float pixAng=SHADOW/(uRes.y*uScale)/CAMD;',
+'  float s1=max(0.65,0.75*uRes.y/1700.0);float s2=max(0.65,0.8*uRes.y/1700.0);float s3=max(0.65,0.9*uRes.y/1700.0);',
+'  vec3 s=starLayer(vel,150.0,0.12,150.0*pixAng*s1,0.8)+starLayer(vel,90.0,0.16,90.0*pixAng*s2,1.6)+starLayer(vel,40.0,0.09,40.0*pixAng*s3,2.8);',
+'  s+=sunGlow(vel,uS0,vec3(1.0,0.69,0.29),camdir,right,up)+sunGlow(vel,uS1,vec3(1.0,0.95,0.8),camdir,right,up)+sunGlow(vel,uS2,vec3(0.6,0.78,1.0),camdir,right,up);',
+'  col+=trans*s;',
+'  if(uSimple<0.5){vec3 bandN=normalize(vec3(0.35,0.85,-0.2));float bs=dot(vel,bandN);col+=trans*vec3(0.34,0.36,0.62)*0.07*exp(-0.5*bs*bs/(0.075*0.075))*(0.35+1.3*fbm(vel*14.0+3.0));}',
+' }',
+' float gr=(rmin-1.5)/0.17;float gw=(rmin-1.5)/0.7;float ring=(exp(-gr*gr)+0.22*exp(-gw*gw))*step(1.2,rmin);',
+' float side=1.0-0.3*q.x/max(rl,0.01);',
+' col+=vec3(1.0,0.9,0.7)*ring*side*(0.4+0.6*trans)*1.5;',
+' float aboveHole=exp(-max(rl-1.0,0.0)*1.6);vec2 e=vec2(q.x/6.0,(q.y+0.3)/0.9);float plane=exp(-pow(length(e),1.4)*2.2);',
+' col+=vec3(1.0,0.58,0.22)*(0.13*aboveHole+0.12*plane)*(dead?0.0:1.0);',
+' col=1.0-exp(-col*1.25);',
+' vec2 v=uv-0.5;col*=(1.0-0.45*dot(v,v))*uDim;',
+' float grain=hash13(vec3(fc,uTime*37.0))-0.5;col+=grain*uGrain*(0.35+col.r+col.g);',
+' gl_FragColor=vec4(max(col,0.0),1.0);}'
+].join('\n');
+
+var gl = null, prog = null, U = {}, glOK = false, lost = false;
+function compile(type, src) {
+  var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function initGL() {
+  if (!gl) {
+    gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }) ||
+         cv.getContext('experimental-webgl');
+  }
+  if (!gl) throw new Error('no webgl');
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uRes', 'uTime', 'uCenter', 'uScale', 'uInc', 'uSteps', 'uSimple', 'uDim', 'uGrain', 'uS0', 'uS1', 'uS2'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  glOK = true; bufW = bufH = 0;
+}
+
+/* quality ladder: dprRest, dprScroll, steps, scrollSteps, simple, 30fps */
+var LV = [[1.5, 1, 150, 80, 0], [1.25, 1, 110, 70, 0], [1, 1, 90, 60, 1], [1, 1, 70, 50, 1]];
+var level = 0, bufW = 0, bufH = 0, curDpr = 1;
+var qp = Q.get('q'); if (qp != null && +qp >= 0 && +qp <= 4) level = +qp | 0;
+function setFallback(on) {
+  document.body.classList.toggle('nogl', on);
+  if (on) { glOK = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+}
+function sizeBuffer(dpr) {
+  var w = Math.round(W * dpr), h = Math.round(HC * dpr);
+  if (w === bufW && h === bufH) return;
+  cv.width = bufW = w; cv.height = bufH = h; curDpr = dpr;
+  cv.style.width = W + 'px'; cv.style.height = HC + 'px';
+}
+
+/* ---------- three-body sim (planar, G=1, equal masses, velocity Verlet) ---------- */
+var H = 1 / 240, EPS2 = 0.0004, LK = 8, LR = 1.7, WD = 22;
+var X0 = [0.97000436, -0.24308753, -0.97000436, 0.24308753, 0, 0];
+var V0 = [0.466203685, 0.43236573, 0.466203685, 0.43236573, -0.93240737, -0.86473146];
+var X = new Float64Array(X0), V = new Float64Array(V0), A = new Float64Array(6);
+var drag = null, samples = [], disturbed = false, easeT = 0, easeDur = 1.4, lastTouch = 0, lastRel = -1e9, acc = 0;
+function accel() {
+  for (var i = 0; i < 3; i++) {
+    var ax = 0, ay = 0, xi = X[2 * i], yi = X[2 * i + 1];
+    for (var j = 0; j < 3; j++) {
+      if (j === i) continue;
+      var dx = X[2 * j] - xi, dy = X[2 * j + 1] - yi, d2 = dx * dx + dy * dy + EPS2, inv = 1 / (d2 * Math.sqrt(d2));
+      ax += dx * inv; ay += dy * inv;
+    }
+    var r = Math.sqrt(xi * xi + yi * yi);
+    if (r > LR) { var f = LK * (r - LR) / r; ax -= xi * f; ay -= yi * f; }
+    if (drag && drag.i === i) { ax += WD * WD * (drag.tx - xi) - 2 * WD * V[2 * i]; ay += WD * WD * (drag.ty - yi) - 2 * WD * V[2 * i + 1]; }
+    A[2 * i] = ax; A[2 * i + 1] = ay;
+  }
+}
+function step() {
+  var k, hh = H * 0.5;
+  for (k = 0; k < 6; k++) V[k] += A[k] * hh;
+  for (k = 0; k < 6; k++) X[k] += V[k] * H;
+  accel();
+  for (k = 0; k < 6; k++) V[k] += A[k] * hh;
+}
+function energy() {
+  var ke = 0, pe = 0, i, j;
+  for (i = 0; i < 6; i++) ke += 0.5 * V[i] * V[i];
+  for (i = 0; i < 3; i++) for (j = i + 1; j < 3; j++) {
+    var dx = X[2 * i] - X[2 * j], dy = X[2 * i + 1] - X[2 * j + 1]; pe -= 1 / Math.sqrt(dx * dx + dy * dy + EPS2);
+  }
+  return ke + pe;
+}
+function resetSim(dur) { drag = null; easeT = easeDur = dur || 1.2; disturbed = false; }
+accel();
+
+/* ---------- camera / mapping ---------- */
+var TE = Math.sqrt(2 * 60) / 2.598;           // Einstein radius in shadow radii (4.215)
+var ps = REDUCE ? 0.25 : 0, pv = 0, tilt = 0, tiltS = 0, tiltV = 0;
+var scale = 0.034, ppq = 28, cxPx = W / 2, cyPx = HC * 0.7, kq = 1;
+function smooth01(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+function imageOf(bx, by) {                      // visible image of a source at offset beta (shadow radii)
+  var b = Math.sqrt(bx * bx + by * by), ux = 1, uy = 0;
+  if (b > 1e-5) { ux = bx / b; uy = by / b; }
+  var s = Math.sqrt(b * b + 4 * TE * TE), tp = 0.5 * (b + s), tm = 0.5 * (b - s);
+  var t = (tp * ppq < 0.5 * W) ? tp : tm;
+  return [ux * t, uy * t];
+}
+function pointerToSim(px, py) {
+  var tx = (px - cxPx) / ppq, ty = -(py - cyPx) / ppq, t2 = tx * tx + ty * ty + 1e-4, f = 1 - TE * TE / t2;
+  var sx = tx * f / kq, sy = ty * f / kq, r = Math.sqrt(sx * sx + sy * sy);
+  if (r > 2.2) { sx *= 2.2 / r; sy *= 2.2 / r; }
+  return [sx, sy];
+}
+
+/* ---------- input ---------- */
+suns.forEach(function (el, i) {
+  el.addEventListener('pointerdown', function (e) {
+    if (drag) return;                                   // extra fingers ignored
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    var p = pointerToSim(e.clientX, e.clientY);
+    drag = { i: i, id: e.pointerId, tx: p[0], ty: p[1], el: el };
+    samples = [{ t: performance.now(), x: p[0], y: p[1] }];
+    el.classList.add('on'); disturbed = true; easeT = 0; lastTouch = performance.now(); dirty = true;
+  });
+  el.addEventListener('pointermove', function (e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    var p = pointerToSim(e.clientX, e.clientY), now = performance.now();
+    drag.tx = p[0]; drag.ty = p[1]; samples.push({ t: now, x: p[0], y: p[1] });
+    while (samples.length > 2 && now - samples[0].t > 120) samples.shift();
+    dirty = true;
+  });
+  function end(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    var now = performance.now(), vx = 0, vy = 0, a = null, b = samples[samples.length - 1];
+    for (var k = 0; k < samples.length; k++) if (now - samples[k].t <= 80) { a = samples[k]; break; }
+    if (a && b && b.t - a.t > 16) {
+      var dt = (b.t - a.t) / 1000; vx = (b.x - a.x) / dt * 0.4; vy = (b.y - a.y) / dt * 0.4;
+      var sp = Math.sqrt(vx * vx + vy * vy); if (sp > 6) { vx *= 6 / sp; vy *= 6 / sp; }
+    }
+    V[2 * drag.i] = vx; V[2 * drag.i + 1] = vy;
+    drag.el.classList.remove('on'); drag = null; lastTouch = lastRel = now; dirty = true;
+  }
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  el.addEventListener('keydown', function (e) {
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { e.preventDefault(); V[2 * i] += d[0] * 0.9; V[2 * i + 1] += d[1] * 0.9; disturbed = true; easeT = 0; lastTouch = lastRel = performance.now(); dirty = true; }
+    else if (e.key === 'Escape') resetAll();
+  });
+});
+function resetAll() { resetSim(0.7); tilt = 0; lastRel = performance.now(); dirty = true; }
+$('#rst').addEventListener('click', resetAll);
+pzBtn.addEventListener('click', function () {
+  paused = !paused; pzBtn.setAttribute('aria-pressed', String(paused)); pzBtn.textContent = T[lang][paused ? 'play' : 'pause'];
+  last = performance.now(); dirty = true;
+});
+pzBtn.setAttribute('aria-pressed', String(paused)); pzBtn.textContent = T[lang][paused ? 'play' : 'pause'];
+
+// horizontal swipe on the page tilts the view (touch-action: pan-y leaves vertical to the browser)
+var tdrag = null;
+addEventListener('pointerdown', function (e) {
+  if (tdrag || drag || e.target.closest('.sun,button,a')) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  tdrag = { id: e.pointerId, x: e.clientX, t0: tilt };
+}, { passive: true });
+addEventListener('pointermove', function (e) {
+  if (!tdrag || tdrag.id !== e.pointerId) return;
+  tilt = tdrag.t0 + (e.clientX - tdrag.x) * 0.22; dirty = true;
+}, { passive: true });
+function tend(e) { if (tdrag && tdrag.id === e.pointerId) tdrag = null; }
+addEventListener('pointerup', tend); addEventListener('pointercancel', tend);
+
+var lastScroll = -1e9, dirty = true;
+addEventListener('scroll', function () { lastScroll = performance.now(); dirty = true; }, { passive: true });
+addEventListener('resize', function () {
+  var w = document.documentElement.clientWidth || innerWidth;
+  if (Math.abs(w - W) > 1) { W = w; HC = Math.max(probe.offsetHeight, innerHeight); bufW = bufH = 0; dirty = true; } // width change only; address-bar height changes are ignored
+});
+cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; setFallback(true); });
+cv.addEventListener('webglcontextrestored', function () {
+  lost = false;
+  try { gl = null; initGL(); setFallback(false); last = performance.now(); dirty = true; if (!raf) raf = requestAnimationFrame(frame); } catch (_) { setFallback(true); }
+});
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  else if (glOK && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+});
+
+/* ---------- loop ---------- */
+var raf = 0, last = performance.now(), lastDraw = 0, tDisk = 0, dimS = 1, nameT = -1;
+var sw = [0, 0, 0], sbx = [0, 0, 0], sby = [0, 0, 0], hid = [1, 1, 1];
+var ema = 16, emaN = 0, frames = 0, fpsT = performance.now(), fps = 0, worst = 0, lastWorst = 0, wasScroll = false, roT = 0, nameEl = $('#name'), rolesEl = $('#roles');
+var ro = $('#ro');
+
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  var lv = LV[Math.min(level, 3)];
+  if (level >= 3 && now - lastDraw < 30) return;
+  var dt = Math.min((now - last) / 1000, 0.1); last = now;
+  var scrolling = now - lastScroll < 170;
+  var still = paused;
+  var simOn = !still || !!drag || now - lastRel < 6000;
+
+  // reads first
+  var vh = innerHeight, sy = window.scrollY || 0, maxS = Math.max(1, document.documentElement.scrollHeight - vh);
+  var crect = cards.map(function (c) { return c.getBoundingClientRect(); });
+  var dimT = 1;
+  for (var b = 0; b < blks.length; b++) {
+    var r = blks[b].getBoundingClientRect();
+    var ov = (Math.min(r.bottom, vh * 0.85) - Math.max(r.top, vh * 0.15)) / (vh * 0.7);
+    if (ov > 0) dimT = Math.min(dimT, 1 - 0.4 * Math.min(1, ov * 1.6));
+  }
+  var cw = [0, 0, 0], wmax = 0;
+  for (var c = 0; c < 3; c++) {
+    cw[c] = Math.max(0, 1 - Math.abs((crect[c].top + crect[c].bottom) / 2 - vh / 2) / (vh * 0.42)); wmax = Math.max(wmax, cw[c]);
+  }
+
+  // scroll progress: critically damped follow (omega 9)
+  var pt = REDUCE ? 0.25 : Math.min(1, Math.max(0, sy / maxS));
+  if (!still || scrolling) { var om = 9; pv += (om * om * (pt - ps) - 2 * om * pv) * dt; ps += pv * dt; } else { ps = pt; pv = 0; }
+  if (Math.abs(pt - ps) > 1e-4 || Math.abs(pv) > 1e-4) dirty = true;
+  var psc = Math.min(1, Math.max(0, ps));
+  var tiltOm = 14; tiltV += (tiltOm * tiltOm * (tilt - tiltS) - 2 * tiltOm * tiltV) * dt; tiltS += tiltV * dt;
+  if (Math.abs(tilt - tiltS) > 1e-3) dirty = true;
+
+  scale = 0.034 * Math.pow(0.9 / 0.034, Math.pow(psc, 1.3));
+  var cyGL = 0.27 + 0.23 * smooth01(psc);
+  var inc = Math.max(-25, Math.min(35, 11 - 7 * psc + tiltS));
+  ppq = scale * HC; cxPx = W / 2; cyPx = (1 - cyGL) * HC;
+  var Rt = 0.34 * W / ppq; kq = Math.min(14, Math.max(0.9, Math.abs(Rt - TE * TE / Rt) / 1.3));
+
+  // sim
+  if (simOn) {
+    dirty = true;
+    if (easeT > 0) {
+      var f = 1 - Math.exp(-dt * (easeDur > 1 ? 3.2 : 6)); easeT -= dt;
+      for (var k = 0; k < 6; k++) { X[k] += (X0[k] - X[k]) * f; V[k] += (V0[k] - V[k]) * f; }
+      if (easeT <= 0) { X.set(X0); V.set(V0); disturbed = false; accel(); }
+    } else {
+      acc += dt * 1.3; var n = 0;
+      while (acc >= H && n++ < 12) step();
+      if (acc > H) acc = 0;
+      var E = energy();
+      if (E > 2.5) { var dmp = Math.exp(-0.7 * dt); for (var q2 = 0; q2 < 6; q2++) V[q2] *= dmp; }
+      if (disturbed && !drag && now - lastTouch > 20000) resetSim(1.4);
+    }
+  }
+  if (!still) tDisk += dt;
+
+  // suns: weight by centred card
+  var uS = [];
+  for (var i = 0; i < 3; i++) {
+    sw[i] += ((wmax > 0.02 ? cw[i] / Math.max(wmax, 0.05) : 0) * wmax - sw[i]) * (1 - Math.exp(-dt * 6));
+    var rel = wmax > 0.02 ? cw[i] / wmax : 0;
+    var focus = wmax;
+    var inten = 1 - 0.45 * focus * (1 - rel), rad = 1 + 0.8 * focus * rel * rel;
+    uS.push([X[2 * i] * kq, X[2 * i + 1] * kq, 0.3 * rad, 2.2 * inten]);
+  }
+  dimS += (dimT - dimS) * (1 - Math.exp(-dt * 5));
+
+  // draw
+  if (glOK && (!still || dirty || scrolling)) {
+    var dpr = Math.min(DPR0, scrolling ? lv[1] : lv[0]);
+    sizeBuffer(dpr);
+    gl.viewport(0, 0, bufW, bufH);
+    gl.uniform2f(U.uRes, bufW, bufH); gl.uniform1f(U.uTime, tDisk);
+    gl.uniform2f(U.uCenter, 0.5, cyGL); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uInc, inc);
+    gl.uniform1f(U.uSteps, scrolling ? lv[3] : lv[2]); gl.uniform1f(U.uSimple, lv[4]);
+    gl.uniform1f(U.uDim, dimS); gl.uniform1f(U.uGrain, 0.03);
+    gl.uniform4f(U.uS0, uS[0][0], uS[0][1], uS[0][2], uS[0][3]);
+    gl.uniform4f(U.uS1, uS[1][0], uS[1][1], uS[1][2], uS[1][3]);
+    gl.uniform4f(U.uS2, uS[2][0], uS[2][1], uS[2][2], uS[2][3]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    dirty = false; lastDraw = now;
+  }
+
+  // handles follow the visible image of each sun
+  for (var h = 0; h < 3; h++) {
+    var im = imageOf(X[2 * h] * kq, X[2 * h + 1] * kq);
+    var hx = cxPx + im[0] * ppq, hy = cyPx - im[1] * ppq;
+    var off = hx < 14 || hx > W - 14 || hy < 14 || hy > vh - 14 || !glOK;
+    if (off !== !!hid[h]) { suns[h].style.visibility = off ? 'hidden' : 'visible'; hid[h] = off ? 1 : 0; }
+    if (!off) suns[h].style.transform = 'translate3d(' + (hx - 28).toFixed(1) + 'px,' + (hy - 28).toFixed(1) + 'px,0)';
+  }
+
+  // name is left behind: scales toward the top edge and cools
+  var nt = REDUCE ? 0 : Math.min(1, sy / (0.8 * vh));
+  if (Math.abs(nt - nameT) > 0.004) {
+    nameT = nt;
+    nameEl.style.transform = 'scale(' + (1 - 0.45 * nt).toFixed(3) + ')';
+    nameEl.style.color = 'rgb(' + Math.round(244 - 100 * nt) + ',' + Math.round(234 - 62 * nt) + ',' + Math.round(214 + 6 * nt) + ')';
+    rolesEl.style.opacity = (1 - 0.7 * nt).toFixed(2);
+  }
+
+  // perf bookkeeping
+  var ms = dt * 1000;
+  frames++;
+  if (scrolling) { wasScroll = true; if (frames > 3) worst = Math.max(worst, ms); }
+  else if (wasScroll) { wasScroll = false; lastWorst = worst; worst = 0; }
+  if (now - fpsT > 500) {
+    fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now;
+    ro.textContent = fps + ' fps · q' + Math.min(level, 3) + (level >= 3 ? ' (30fps)' : '') + ' · 3 bodies\n' +
+      (scrolling ? lv[3] : lv[2]) + ' steps · dpr ' + curDpr.toFixed(2) + ' · scroll worst ' + lastWorst.toFixed(0) + ' ms' + (paused ? ' · paused' : '') + (REDUCE ? ' · reduced' : '');
+  }
+  if (!still || drag) {
+    emaN++; ema += (ms - ema) * 0.04;
+    if (emaN > 90 && ema > (level >= 3 ? 45 : 24) && !drag) {
+      emaN = 0; ema = 16; level++;
+      if (level >= 4) { level = 3; setFallback(true); } else bufW = bufH = 0;
+    }
+  }
+}
+
+function boot() {
+  try { initGL(); } catch (err) { setFallback(true); ro.textContent = 'no webgl · static fallback'; return; }
+  cv.style.width = W + 'px'; cv.style.height = HC + 'px';
+  if (!document.hidden) raf = requestAnimationFrame(frame);
+}
+// start after first paint over the static first frame
+requestAnimationFrame(function () { requestAnimationFrame(boot); });
+})();
+</script>
+</body>
+</html>
