@@ -21,13 +21,17 @@
   transform: translateY(0%) rotate(14deg);
   mix-blend-mode: screen;
   opacity: 0.55;
+  /* The art sits on a near-black square that screen-blends into a visible
+     slanted wedge; fade the square's edges to nothing. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
 }
 
 .space-decor__body {
   position: absolute;
 }
 .space-decor__body--desk {
-  display: none;
+  display: none; /* phones: no ringed planet, it only crowded the cards */
 }
 .space-decor__body .planet {
   display: block;
@@ -65,15 +69,12 @@
     transform: rotate(-12deg);
     opacity: 0.85;
   }
-  .space-decor__body--phone {
-    display: none;
-  }
   .space-decor__body--desk {
     display: block;
     top: -2vw;
-    right: -3vw;
-    width: 15vw;
-    max-width: 280px;
+    right: 3vw;
+    width: 12vw;
+    max-width: 230px;
     transform: none;
   }
   .space-decor__body--rust {

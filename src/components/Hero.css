@@ -498,15 +498,27 @@
   }
 
   .hero__orbit {
-    stroke-width: 1.2;
+    stroke-width: 1.8;
   }
 
   .hero__orbit--a {
-    stroke: rgba(236, 238, 246, 0.3);
+    stroke: rgba(236, 238, 246, 0.5);
   }
 
   .hero__orbit--b {
-    stroke: rgba(255, 176, 74, 0.5);
+    stroke: rgba(255, 176, 74, 0.7);
+  }
+
+  /* Both rings clear the globe (radius ~283 units) so whole arcs show.
+     Mask (union): hide everything above the copy's bottom edge unless it
+     is in the free right-hand strip. The svg is 2000 units, centre 50%. */
+  .hero__orbits--phone .hero__orbits-svg {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0 34%, #000 37%),
+      linear-gradient(to right, transparent 0 56%, #000 58.5%);
+    mask-image:
+      linear-gradient(to bottom, transparent 0 34%, #000 37%),
+      linear-gradient(to right, transparent 0 56%, #000 58.5%);
   }
 
   /* Links own the first row; the language toggle sits right-aligned
