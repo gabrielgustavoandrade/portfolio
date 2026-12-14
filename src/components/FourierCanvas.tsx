@@ -20,9 +20,10 @@ const XCY = 330;
 const YCX = 230;
 const TRACE_STEPS = 600;
 
-const CREAM = '#f2ebe0';
-const DUST = '#d7e4ff';
-const MUTE = '#8b93a7';
+const CREAM = '#eceef6';
+const DUST = '#9fc0ff';
+const MUTE = '#7d86d9';
+const AMBER = '#ffb04a';
 
 type Trace = Float32Array;
 
@@ -111,7 +112,7 @@ function drawFrame(
   const [px, py] = evaluate(series, terms, angle);
   const last = Math.floor((angle / (2 * Math.PI)) * TRACE_STEPS);
   g.save();
-  g.strokeStyle = CREAM;
+  g.strokeStyle = DUST;
   g.lineWidth = 4;
   g.lineJoin = 'round';
   g.lineCap = 'round';
@@ -168,7 +169,7 @@ function drawFrame(
   for (const [x, y, color] of [
     [ex, ey, DUST],
     [fx, fy, MUTE],
-    [sx, sy, CREAM],
+    [sx, sy, AMBER],
   ] as const) {
     g.fillStyle = color;
     g.beginPath();

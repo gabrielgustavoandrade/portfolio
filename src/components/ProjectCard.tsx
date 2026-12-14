@@ -13,15 +13,26 @@ export function ProjectCard({ project }: { project: Project }) {
 
   return (
     <article
-      className={`work-card card${project.lead ? ' work-card--lead' : ''}`}
+      className={`work-card card${project.lead ? ' work-card--lead' : ''} work-card--${project.slug}`}
       aria-labelledby={`work-${project.slug}`}
     >
       <div className="work-card__frame">
-        <div className="work-card__chrome" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
+        <span
+          className="work-card__tick work-card__tick--tl"
+          aria-hidden="true"
+        />
+        <span
+          className="work-card__tick work-card__tick--tr"
+          aria-hidden="true"
+        />
+        <span
+          className="work-card__tick work-card__tick--bl"
+          aria-hidden="true"
+        />
+        <span
+          className="work-card__tick work-card__tick--br"
+          aria-hidden="true"
+        />
         <div
           className={`work-card__shot work-card__shot--${image.fit}`}
           style={imageStyle}
@@ -41,16 +52,15 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
 
       <div className="work-card__body">
-        <div className="work-card__meta micro">
-          <span>{project.index}</span>
-          <span>{copy.tag}</span>
+        <div className="work-card__head">
+          <span className="work-card__tag micro">{copy.tag}</span>
+          <h3
+            className={`work-card__title${project.nowrapTitle ? ' work-card__title--nowrap' : ''}`}
+            id={`work-${project.slug}`}
+          >
+            {project.name}
+          </h3>
         </div>
-        <h3
-          className={`work-card__title${project.nowrapTitle ? ' work-card__title--nowrap' : ''}`}
-          id={`work-${project.slug}`}
-        >
-          {project.name}
-        </h3>
         <p className="work-card__descriptor">{copy.descriptor}</p>
         {copy.summary ? (
           <p className="work-card__summary">{copy.summary}</p>
@@ -76,7 +86,7 @@ export function ProjectCard({ project }: { project: Project }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {link.label} ↗
+                  {link.label}
                 </a>
               ))}
             </div>

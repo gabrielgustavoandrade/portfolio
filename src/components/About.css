@@ -1,15 +1,23 @@
+/* About: one quiet, large statement. */
+.about {
+  padding-top: clamp(72px, 9vw, 168px);
+}
+
 .about__text {
-  max-width: 720px;
-  font-size: var(--text-lead);
-  line-height: 1.55;
+  max-width: 30ch;
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 300;
+  font-stretch: 100%;
+  letter-spacing: var(--track-tight);
+  line-height: 1.25;
+  color: rgba(236, 238, 246, 0.9);
   text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .about__text {
     opacity: 0.3;
-    transform: scale(0.96);
-    transform-origin: left top;
+    transform: translateY(24px);
     transition:
       opacity 900ms var(--ease-enter),
       transform 1100ms var(--ease-enter);

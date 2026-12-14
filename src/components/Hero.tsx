@@ -1,4 +1,11 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  Fragment,
+  lazy, Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useEarthDock } from '../hooks/useEarthDock';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useI18n } from '../i18n/I18nProvider';
@@ -25,6 +32,8 @@ export const EARTH_POSTER = {
   srcSet: '/earth/poster-800.webp 800w, /earth/poster-1600.webp 1600w',
   sizes: '(max-width: 720px) 184vw, 1030px',
 } as const;
+
+const NAME_WORDS = ['Gabriel', 'Andrade'] as const;
 
 const SCENE_IDLE_TIMEOUT_MS = 1200;
 /** Matches the `.earth__canvas` opacity transition in Hero.css. */
@@ -125,6 +134,23 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
           </Suspense>
         ) : null}
 
+        <div className="hero__orbits" aria-hidden="true">
+          <svg
+            className="hero__orbits-svg"
+            viewBox="-1000 -1000 2000 2000"
+            fill="none"
+            focusable="false"
+          >
+            <g transform="rotate(-20)">
+              <ellipse className="hero__orbit hero__orbit--a" rx="540" ry="190" pathLength="1" />
+              <ellipse className="hero__orbit hero__orbit--b" rx="780" ry="290" pathLength="1" />
+              <ellipse className="hero__orbit hero__orbit--c" rx="1080" ry="420" pathLength="1" />
+              <circle className="hero__moon" r="7" />
+              <circle className="hero__moon hero__moon--b" r="4" />
+            </g>
+          </svg>
+        </div>
+
         <div className="hero__chrome">
           <nav className="hero__nav micro" aria-label={t.nav.label}>
             <a href="#work">{t.nav.work}</a>
@@ -141,7 +167,29 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
         </div>
 
         <div className="hero__copy">
-          <h1 className="hero__name hero__rise">Gabriel Andrade</h1>
+          <h1 className="hero__name" aria-label="Gabriel Andrade">
+            {NAME_WORDS.map((word, wordIndex) => (
+              <Fragment key={word}>
+                {wordIndex > 0 ? ' ' : null}
+                <span className="hero__word" aria-hidden="true">
+                  {Array.from(word, (letter, index) => (
+                    <span
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static letters
+                      key={index}
+                      className="hero__letter"
+                      style={
+                        {
+                          '--i': wordIndex * 7 + index,
+                        } as CSSProperties
+                      }
+                    >
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+              </Fragment>
+            ))}
+          </h1>
           {/* One segment per line; the pipes stay in the text for copy/paste. */}
           <p className="hero__headline hero__rise">
             {t.hero.headline.map((segment, index) => (

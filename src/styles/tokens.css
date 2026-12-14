@@ -6,25 +6,36 @@
 */
 
 :root {
-  /* Color */
-  --void: #05060a;
-  --night: #090b12;
-  --cream: #f2ebe0;
-  --dust: #d7e4ff;
-  --mute: #8b93a7;
-  --hairline: rgba(242, 235, 224, 0.14);
-  --hairline-strong: rgba(242, 235, 224, 0.24);
-  --card-top: #0d0e12;
-  --card-bottom: #08090d;
-  --chrome: #0c0f17;
+  /* Color: "deep field". Pure black space, cool starlight type, Earth's
+     atmosphere blue, and one hot accent taken from the black hole's
+     accretion disk (used sparingly: the footer scene, status, focus). */
+  --void: #000000;
+  --night: #04050b;
+  --cream: #eceef6; /* starlight: primary text */
+  --dust: #9fc0ff; /* atmosphere blue: hover, links */
+  --mute: #8a8fa3;
+  --accretion: #ffb04a;
+  --accretion-hot: #ff6a2b;
+  --nebula: #5b4bff;
+  --hairline: rgba(236, 238, 246, 0.12);
+  --hairline-strong: rgba(236, 238, 246, 0.22);
+  --card-top: #07080f;
+  --card-bottom: #030308;
+  --chrome: #0a0c16;
   --mat: #f4f0ea;
 
-  /* Type */
-  --font: "Inter", system-ui, -apple-system, sans-serif;
-  --track-display: -0.055em;
-  --track-title: -0.045em;
-  --track-micro: 0.18em;
-  --track-tight: -0.02em;
+  /* Type: one family, Archivo, with width as the expressive axis.
+     Expanded black for display, normal for body, semi-condensed for
+     small labels (sentence case, no tracked caps). */
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --stretch-display: 125%;
+  --stretch-body: 100%;
+  --stretch-label: 82%;
+  --weight-display: 800;
+  --track-display: -0.035em;
+  --track-title: -0.03em;
+  --track-micro: 0.02em;
+  --track-tight: -0.015em;
 
   /* Type scale: five sizes, fluid between 390 and 1440 wide */
   --text-sm: clamp(12px, 0.1vw + 11.6px, 13px);
@@ -32,7 +43,7 @@
   --text-lead: clamp(17px, 0.3vw + 15.8px, 20px);
   --text-heading: clamp(30px, 1.3vw + 25px, 44px);
   --text-display: clamp(40px, calc((100vw - 2 * var(--inset)) / 7.4), 136px);
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Space */
   --space-8: 8px;
@@ -129,8 +140,8 @@ a:hover {
 .micro {
   font-size: var(--text-sm);
   font-weight: 500;
+  font-stretch: var(--stretch-label);
   letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   color: var(--mute);
 }
 
@@ -206,11 +217,7 @@ a:hover {
   white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-  .micro {
-    letter-spacing: 0.16em;
-  }
-}
+
 
 /* Held until useStaggerReveal plays the entrance. */
 [data-reveal="pending"] {

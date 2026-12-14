@@ -13,7 +13,7 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame craft"
       aria-labelledby="craft-label"
     >
-      <h2 id="craft-label" className="section__label micro">
+      <h2 id="craft-label" className="section__label">
         {t.craft.label}
       </h2>
 
@@ -44,7 +44,7 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
               target="_blank"
               rel="noreferrer"
             >
-              npm ↗
+              npm
             </a>
             <a
               className="pill"
@@ -52,7 +52,7 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
               target="_blank"
               rel="noreferrer"
             >
-              GitHub ↗
+              GitHub
             </a>
           </div>
         </div>

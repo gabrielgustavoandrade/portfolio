@@ -17,7 +17,6 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
       className="section contact"
       aria-labelledby="contact-label"
     >
-      <div className="contact__backdrop" aria-hidden="true" />
       <h2 id="contact-label" className="section__label micro">
         {t.contact.label}
       </h2>

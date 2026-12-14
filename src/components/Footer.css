@@ -1,35 +1,320 @@
+/* Footer: link band on black, then the black-hole scene (the page's finale). */
 .footer {
   position: relative;
   z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-24);
-  padding: 0 var(--inset) var(--space-40);
+  overflow-x: clip;
+  background: linear-gradient(to bottom, transparent, var(--void) 220px);
 }
 
-.footer__links {
+.footer__band {
+  padding: var(--space-96) var(--inset) var(--space-64);
+}
+
+/* Wordmark: letters are spread edge to edge; font-size is tuned so the two
+   words nearly fill the content width and space-between takes up the slack. */
+.footer__wordmark {
   display: flex;
-  gap: var(--space-40);
+  justify-content: space-between;
+  gap: 0.28em;
+  font-size: calc((100vw - 2 * var(--inset)) / 11.8);
+  font-stretch: var(--stretch-display);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  color: var(--cream);
+  user-select: none;
+}
+
+.footer__word {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+
+.footer__mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em;
+}
+
+.footer__ch {
+  display: block;
+  transition:
+    transform 900ms var(--ease-enter),
+    opacity 900ms var(--ease-enter);
+  transition-delay: calc(var(--i, 0) * 38ms);
+}
+
+.footer.is-armed:not(.is-band-in) .footer__ch {
+  transform: translateY(108%);
+}
+
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-24);
+  align-items: end;
+  margin-block-start: var(--space-64);
+}
+
+.footer__col {
+  grid-column: span 3;
+}
+
+.footer__col:first-child {
+  grid-column: 7 / span 2;
+}
+
+.footer__col:nth-child(2) {
+  grid-column: span 3;
+}
+
+.footer__col--top {
+  grid-column: span 2;
+  text-align: end;
+}
+
+.footer__cols ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__h {
+  margin: 0 0 var(--space-16);
+  color: var(--mute);
 }
 
 .footer a {
-  color: var(--mute);
+  color: var(--cream);
+  font-size: var(--text-body);
+  transition: color var(--hover-ms) var(--ease-out);
 }
 
 .footer a:hover {
   color: var(--dust);
 }
 
+.footer__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-64);
+  padding-block-start: var(--space-16);
+  border-block-start: 1px solid var(--hairline);
+  color: var(--mute);
+}
+
+/* ---------- Scene ---------- */
+
+.footer-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(420px, 66vh, 760px);
+  background: var(--void);
+}
+
+.footer-scene__art,
+.footer-scene__live {
+  position: absolute;
+  inset: 0;
+}
+
+.footer-scene__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Hole sits at 50% x / 58% y of the poster; this keeps it at 58% of the scene. */
+  object-position: 50% 58%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+}
+
+.footer-scene__live {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+}
+
+.footer-scene__live.is-ready {
+  opacity: 1;
+}
+
+.footer-scene__live canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft wash: atmosphere blue and accretion amber bleeding up from the limb. */
+.footer-scene__wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70% 26% at 50% 100%,
+      rgba(255, 176, 74, 0.2),
+      transparent 70%
+    ),
+    radial-gradient(
+      110% 34% at 50% 100%,
+      rgba(159, 192, 255, 0.14),
+      transparent 72%
+    );
+  transition: opacity 1400ms var(--ease-enter);
+}
+
+.footer.is-armed:not(.is-in) .footer-scene__wash {
+  opacity: 0;
+}
+
+.footer-scene__lens {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(120%, 1500px);
+  translate: -50% -50%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.footer-scene__planet {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 400;
+  pointer-events: none;
+}
+
+.fs-ink path,
+.footer-scene__lens path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.footer-scene__lens path {
+  stroke: var(--dust);
+}
+
+/* Draw-in: pathLength is 1, so a single dash of 1 animates every path. */
+.fs-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1200ms var(--ease-enter);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 45ms);
+}
+
+.footer.is-armed:not(.is-in) .fs-draw path {
+  stroke-dashoffset: 1;
+}
+
+.fs-glow,
+.fs-dome {
+  transition: opacity 1200ms var(--ease-enter);
+  transition-delay: var(--d, 0ms);
+}
+
+.footer.is-armed:not(.is-in) .fs-glow,
+.footer.is-armed:not(.is-in) .fs-dome {
+  opacity: 0;
+}
+
+.footer-scene__caption {
+  position: absolute;
+  inset-inline-start: var(--inset);
+  inset-block-end: var(--space-24);
+  margin: 0;
+  color: var(--mute);
+  text-shadow: 0 0 12px #000;
+}
+
+/* ---------- Phones ---------- */
+
 @media (max-width: 720px) {
-  .footer {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: var(--space-16);
-    padding-bottom: 32px;
+  .footer__band {
+    padding-block: var(--space-64) var(--space-40);
   }
 
-  .footer__links {
-    gap: var(--space-24);
+  .footer__wordmark {
+    flex-direction: column;
+    gap: 0.04em;
+    font-size: calc((100vw - 2 * var(--inset)) / 5.7);
+  }
+
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-40);
+    margin-block-start: var(--space-40);
+    align-items: start;
+  }
+
+  .footer__col,
+  .footer__col:first-child,
+  .footer__col:nth-child(2),
+  .footer__col--top {
+    grid-column: auto;
+    text-align: start;
+  }
+
+  .footer__col--top {
+    grid-column: 1 / -1;
+  }
+
+  .footer__meta {
+    margin-block-start: var(--space-40);
+    flex-direction: column;
+  }
+
+  .footer-scene {
+    height: 122vw;
+    min-height: 0;
+  }
+
+  .footer-scene__lens {
+    width: 170%;
+  }
+
+  /* Slice the planet so it stays tall enough on a narrow screen. */
+  .footer-scene__planet {
+    height: 200px;
+    aspect-ratio: auto;
+  }
+
+  /* No per-path dash animation on phones: fade and lift whole groups. */
+  .fs-draw path {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .fs-g {
+    transition:
+      opacity 1000ms var(--ease-enter),
+      transform 1000ms var(--ease-enter);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .footer.is-armed:not(.is-in) .fs-g {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer *,
+  .footer-scene__wash {
+    transition: none !important;
   }
 }

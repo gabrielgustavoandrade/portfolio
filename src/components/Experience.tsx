@@ -30,6 +30,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
               className="experience__item"
               style={{ '--i': order } as CSSProperties}
             >
+              <span className="experience__node" aria-hidden="true" />
               <div className="experience__head">
                 <h3 className="experience__company">{item.company}</h3>
                 {item.clients ? (

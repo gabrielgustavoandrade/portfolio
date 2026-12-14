@@ -20,7 +20,7 @@ export function Work({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame work"
       aria-labelledby="work-label"
     >
-      <h2 id="work-label" className="section__label micro">
+      <h2 id="work-label" className="section__label">
         {t.work.label}
       </h2>
       <div ref={gridRef} className="section__body work__grid">

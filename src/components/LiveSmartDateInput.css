@@ -33,8 +33,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-stretch: var(--stretch-label);
   color: var(--sdi-soft);
 }
 

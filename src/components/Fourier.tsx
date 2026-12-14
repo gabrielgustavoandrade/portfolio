@@ -15,7 +15,7 @@ export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame fourier"
       aria-labelledby="fourier-label"
     >
-      <h2 id="fourier-label" className="section__label micro">
+      <h2 id="fourier-label" className="section__label">
         {t.fourier.label}
       </h2>
 

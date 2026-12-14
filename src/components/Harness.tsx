@@ -15,7 +15,7 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
       className="section section--frame harness"
       aria-labelledby="harness-label"
     >
-      <h2 id="harness-label" className="section__label micro">
+      <h2 id="harness-label" className="section__label">
         {t.harness.label}
       </h2>
 

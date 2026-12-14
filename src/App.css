@@ -16,14 +16,27 @@
 */
 .section {
   position: relative;
-  padding: var(--section-top) var(--inset) var(--section-bottom);
+  /* Transparent: the fixed starfield/galaxy backdrop shows through. */
+  background: transparent;
+  /* Sections breathe like distances in space. */
+  padding: clamp(72px, 9vw, 168px) var(--inset) clamp(24px, 3vw, 56px);
   scroll-margin-top: 0;
 }
 
-.section__label {
+/* Section title: large expanded word. Doubled class beats .micro
+   regardless of stylesheet order. */
+.section__label.section__label {
   display: block;
   position: relative;
   z-index: 2;
+  font-size: clamp(40px, 8.4vw, 112px);
+  font-weight: var(--weight-display);
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.95;
+  text-align: left;
+  text-wrap: balance;
+  color: var(--cream);
 }
 
 .section__body {
@@ -101,16 +114,16 @@
   color: var(--mute);
 }
 
-/* About is one paragraph: on wide screens it shares a band with Contact. */
-@media (min-width: 1101px) {
-  .closing {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
+/* Closing band: About statement, then Contact, stacked so the email can
+   run the full width on one line. Contact reads as the end of the trip. */
+.closing {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: clamp(48px, 8vw, 128px);
+}
 
-  .closing .about {
-    padding-right: 0;
-  }
+.closing .contact {
+  padding-top: clamp(64px, 8vw, 144px);
 }
 
 @media (max-width: 1100px) {

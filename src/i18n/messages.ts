@@ -179,6 +179,12 @@ const en = {
   footer: {
     label: 'Footer',
     email: 'Email',
+    sections: 'On this page',
+    contact: 'Contact',
+    language: 'Language',
+    top: 'Back to top',
+    built: 'Built with React, TypeScript and Three.js.',
+    caption: 'Event horizon. End of page.',
   },
 };
 
@@ -338,6 +344,12 @@ const pt: Messages = {
   footer: {
     label: 'Rodapé',
     email: 'E-mail',
+    sections: 'Nesta página',
+    contact: 'Contato',
+    language: 'Idioma',
+    top: 'Voltar ao topo',
+    built: 'Feito com React, TypeScript e Three.js.',
+    caption: 'Horizonte de eventos. Fim da página.',
   },
 };
 

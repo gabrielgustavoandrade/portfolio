@@ -1,18 +1,58 @@
+/* Display titles for the three project sections share one voice. */
+.harness .section__title,
+.craft .section__title,
+.fourier .section__title {
+  font-size: clamp(28px, 3.2vw, 52px);
+  font-weight: var(--weight-display);
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+
+/* Cinematic slab: copy sits in two columns above a full-width terminal. */
+.harness__layout.section__split {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-40);
+}
+
+.harness .section__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-64);
+}
+
+.harness .section__figure {
+  max-width: none;
+}
+
 .terminal {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: var(--shadow-frame);
+  border-radius: 14px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(0, 0, 0, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 40px 120px rgba(0, 0, 0, 0.7),
+    0 0 90px rgba(91, 75, 255, 0.1);
+}
+
+@media (min-width: 1101px) {
+  .terminal {
+    backdrop-filter: blur(8px);
+  }
 }
 
 .terminal__chrome {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  height: 36px;
+  height: 40px;
   padding: 0 var(--space-16);
-  background: var(--chrome);
-  border-bottom: 1px solid rgba(242, 235, 224, 0.08);
+  background: rgba(10, 12, 22, 0.7);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .terminal__dots {
@@ -24,12 +64,11 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(242, 235, 224, 0.2);
+  background: rgba(236, 238, 246, 0.2);
 }
 
 .terminal__title {
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
+  font: 400 var(--text-sm) / 1 var(--mono);
   color: var(--mute);
 }
 
@@ -40,8 +79,7 @@
   background: none;
   color: var(--mute);
   font: 500 var(--text-sm) / 1 var(--font);
-  letter-spacing: var(--track-micro);
-  text-transform: uppercase;
+  font-stretch: var(--stretch-label);
   cursor: pointer;
   transition: color var(--hover-ms) ease;
 }
@@ -59,11 +97,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  height: 480px;
-  padding: var(--space-16) var(--space-24) var(--space-24);
+  height: clamp(420px, 38vw, 560px);
+  padding: var(--space-24) var(--space-40) var(--space-40);
   overflow: auto;
   overscroll-behavior: contain;
-  font: 400 var(--text-sm) / 1.55 var(--mono);
+  font: 400 var(--text-sm) / 1.6 var(--mono);
   color: var(--cream);
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-strong) transparent;
@@ -79,7 +117,7 @@
 }
 
 .terminal__prompt {
-  color: var(--mute);
+  color: var(--accretion);
 }
 
 .terminal__caret {
@@ -107,11 +145,23 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .terminal__caret {
+    animation: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .harness .section__intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+}
+
 @media (max-width: 720px) {
   .terminal__screen {
     height: 380px;
     padding: var(--space-16);
-    font-size: var(--text-sm);
   }
 }
 
@@ -122,23 +172,25 @@
   gap: var(--space-16);
 }
 
-/* Status chip: same hairline pill as .tag, with a slow pulse. */
+/* Status: accretion amber with a slow pulse dot. */
 .status-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(215, 228, 255, 0.32);
-  color: var(--dust);
+  border: 1px solid rgba(255, 176, 74, 0.45);
+  background: rgba(255, 176, 74, 0.08);
+  color: var(--accretion);
   white-space: nowrap;
 }
 
 .status-badge__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--dust);
+  background: var(--accretion);
+  box-shadow: 0 0 10px var(--accretion-hot);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -149,6 +201,7 @@
 
 @keyframes status-pulse {
   50% {
-    opacity: 0.3;
+    opacity: 0.25;
+    box-shadow: 0 0 0 var(--accretion-hot);
   }
 }

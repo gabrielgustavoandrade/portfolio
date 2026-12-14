@@ -9,6 +9,8 @@ import { Fourier } from '../components/Fourier';
 import { Harness } from '../components/Harness';
 import { Hero } from '../components/Hero';
 import { Work } from '../components/Work';
+import { CosmicBackdrop } from '../components/space/CosmicBackdrop';
+import { SpaceDecor } from '../components/space/SpaceDecor';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
 
@@ -35,12 +37,16 @@ export function HomePage() {
       <a href="#main-content" className="skip-link">
         {t.skipLink}
       </a>
+      <CosmicBackdrop />
       <Hero reducedMotion={reducedMotion} />
       <main id="main-content">
         <Work reducedMotion={reducedMotion} />
+        <SpaceDecor at="harness" />
         <Harness reducedMotion={reducedMotion} />
         <CraftProof reducedMotion={reducedMotion} />
+        <SpaceDecor at="craft" />
         <Fourier reducedMotion={reducedMotion} />
+        <SpaceDecor at="experience" />
         <Experience reducedMotion={reducedMotion} />
         {/* About and Contact share one band on wide screens. */}
         <div className="closing">

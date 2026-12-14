@@ -1,7 +1,9 @@
+/* Observatory plates: framed, registration ticks, cool until hover. */
 .work__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-24);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-24);
+  row-gap: var(--space-64);
   flex: 1;
 }
 
@@ -10,42 +12,76 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  padding: var(--space-16);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  grid-column: span 12;
+}
+
+/* Asymmetric pair under the full-bleed lead. */
+.work-card--smart-date-input {
+  grid-column: 1 / span 5;
+}
+
+.work-card--mms-design-your-own {
+  grid-column: 7 / span 6;
+  margin-top: var(--space-96);
 }
 
 .work-card__frame {
-  display: flex;
-  flex-direction: column;
-  height: 180px;
-  border-radius: var(--radius-frame);
-  border: 1px solid rgba(242, 235, 224, 0.12);
-  background: var(--night);
-  overflow: hidden;
-  box-shadow: var(--shadow-frame);
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 6px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(0, 0, 0, 0.55);
 }
 
-.work-card__chrome {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 10px;
-  background: var(--chrome);
-  border-bottom: 1px solid rgba(242, 235, 224, 0.08);
+.work-card--lead .work-card__frame {
+  aspect-ratio: 21 / 9;
 }
 
-.work-card__chrome span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(242, 235, 224, 0.2);
+.work-card--smart-date-input .work-card__frame {
+  aspect-ratio: 16 / 10;
+}
+
+.work-card__tick {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--dust);
+  pointer-events: none;
+}
+
+.work-card__tick--tl {
+  top: -5px;
+  left: -5px;
+  border-width: 1px 0 0 1px;
+}
+
+.work-card__tick--tr {
+  top: -5px;
+  right: -5px;
+  border-width: 1px 1px 0 0;
+}
+
+.work-card__tick--bl {
+  bottom: -5px;
+  left: -5px;
+  border-width: 0 0 1px 1px;
+}
+
+.work-card__tick--br {
+  right: -5px;
+  bottom: -5px;
+  border-width: 0 1px 1px 0;
 }
 
 .work-card__shot {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -56,12 +92,15 @@
 .work-card__shot img {
   width: 100%;
   height: 100%;
+  filter: saturate(0.55) brightness(0.82) hue-rotate(-8deg);
+  transition:
+    filter 500ms var(--ease-out),
+    transform 700ms var(--ease-out);
 }
 
 .work-card__shot--cover img {
   object-fit: cover;
   object-position: var(--pos);
-  filter: brightness(0.92) saturate(0.92);
 }
 
 .work-card__shot--cover::after {
@@ -70,8 +109,8 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(9, 11, 18, 0) 60%,
-    rgba(9, 11, 18, 0.35)
+    rgba(4, 5, 11, 0) 45%,
+    rgba(0, 0, 0, 0.8)
   );
   pointer-events: none;
 }
@@ -80,7 +119,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8);
+  padding: var(--space-16);
   background: var(--mat);
 }
 
@@ -88,56 +127,119 @@
   object-fit: contain;
 }
 
+@media (hover: hover) {
+  .work-card:hover .work-card__shot img {
+    filter: none;
+  }
+
+  .work-card:hover .work-card__shot--cover img {
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card__shot img {
+    transition: none;
+  }
+
+  .work-card:hover .work-card__shot--cover img {
+    transform: none;
+  }
+}
+
 .work-card__body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--space-16);
-  padding: 0 var(--space-8) var(--space-8);
+  max-width: 62ch;
 }
 
-.work-card__meta {
+.work-card__head {
+  position: relative;
+  z-index: 3;
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-16);
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.work-card__tag {
+  color: var(--dust);
 }
 
 .work-card__title {
-  font-size: var(--text-heading);
-  font-weight: 600;
-  letter-spacing: var(--track-title);
-  line-height: 1.02;
+  font-size: clamp(26px, 8.5cqi, var(--text-heading));
+  font-weight: var(--weight-display);
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
   color: var(--cream);
   text-wrap: balance;
 }
 
-/* Single-token names (smart-date-input) stay on one line; the size tracks
-   the card width (~8em of text at most) so it never overflows. */
+/* Single-token names stay on one line; the size tracks the card width. */
 .work-card__title--nowrap {
-  font-size: min(var(--text-heading), calc((100cqi - 2 * var(--space-8)) / 8));
+  font-size: min(var(--text-heading), calc(100cqi / 13));
   white-space: nowrap;
 }
 
+/* Lead: the name is huge and overlaps the bottom edge of the plate. */
+.work-card--lead {
+  --lead-size: min(calc(100cqi / 10.5), 120px);
+  gap: 0;
+}
+
+.work-card--lead .work-card__head {
+  grid-column: 1 / -1;
+  margin-top: calc(-0.62 * var(--lead-size));
+  padding-inline: clamp(0px, 2.5cqi, 32px);
+}
+
+.work-card--lead .work-card__title {
+  font-size: var(--lead-size);
+  line-height: 0.9;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.9);
+}
+
+.work-card--lead .work-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-64);
+  max-width: none;
+}
+
+.work-card--lead .work-card__descriptor {
+  padding-inline-start: clamp(0px, 2.5cqi, 32px);
+}
+
 .work-card__descriptor {
-  margin-top: calc(var(--space-8) - var(--space-16));
   font-size: var(--text-lead);
   font-weight: 500;
+  font-stretch: 92%;
   letter-spacing: var(--track-tight);
   line-height: 1.3;
   color: var(--cream);
-  opacity: 0.82;
   text-wrap: pretty;
 }
 
 .work-card__summary {
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--mute);
   text-wrap: pretty;
 }
 
 .work-card__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
   margin-top: auto;
+}
+
+.work-card--lead .work-card__foot {
+  grid-column: 1 / -1;
+  padding-inline-start: clamp(0px, 2.5cqi, 32px);
 }
 
 .work-card__pills {
@@ -152,6 +254,21 @@
   gap: var(--space-24);
   font-size: var(--text-body);
   font-weight: 500;
+}
+
+.work-card__links a {
+  color: var(--dust);
+  text-decoration: underline;
+  text-decoration-color: rgba(159, 192, 255, 0.35);
+  text-underline-offset: 5px;
+  transition:
+    color var(--hover-ms) ease,
+    text-decoration-color var(--hover-ms) ease;
+}
+
+.work-card__links a:hover {
+  color: var(--cream);
+  text-decoration-color: var(--cream);
 }
 
 .work-card__metrics {
@@ -171,41 +288,73 @@
 
 .work-card__metrics dd {
   font-size: var(--text-lead);
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: 112%;
   letter-spacing: var(--track-tight);
   font-variant-numeric: tabular-nums;
 }
 
 .work-card__metrics dt {
   font-size: var(--text-sm);
+  font-stretch: var(--stretch-label);
   color: var(--mute);
 }
 
-@media (max-width: 1100px) and (min-width: 721px) {
-  .work__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 1101px) {
+  .work-card__frame {
+    backdrop-filter: blur(6px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .work-card--smart-date-input {
+    grid-column: 1 / span 6;
   }
 
-  .work-card--lead {
-    grid-column: 1 / -1;
-  }
-
-  .work-card--lead .work-card__frame {
-    height: 240px;
+  .work-card--mms-design-your-own {
+    grid-column: 7 / span 6;
+    margin-top: var(--space-64);
   }
 }
 
 @media (max-width: 720px) {
-  .work__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-16);
+  .work-card--smart-date-input,
+  .work-card--mms-design-your-own {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
-  .work-card__frame {
-    height: 120px;
+  .work-card--mms-design-your-own {
+    padding-inline-start: var(--space-24);
+  }
+
+  .work-card--lead {
+    --lead-size: calc(100cqi / 9.5);
+  }
+
+  .work-card--lead .work-card__frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .work-card--lead .work-card__body {
+    display: flex;
+  }
+
+  .work-card--lead .work-card__head,
+  .work-card--lead .work-card__descriptor,
+  .work-card--lead .work-card__foot {
+    padding-inline: 0;
   }
 
   .work-card__shot--cover img {
     object-position: var(--pos-mobile);
+  }
+
+  .work-card__title {
+    font-size: clamp(26px, 9cqi, 34px);
+  }
+
+  .work-card__title--nowrap {
+    font-size: min(34px, calc(100cqi / 13));
   }
 }

@@ -9,11 +9,33 @@
 .fourier__stage {
   position: relative;
   padding: var(--space-16);
-  border-radius: var(--radius-card);
-  border: var(--card-border);
+  border: 1px solid var(--hairline-strong);
   background:
-    radial-gradient(70% 60% at 65% 70%, var(--night) 0%, transparent 70%),
-    var(--card-bg);
+    radial-gradient(70% 60% at 65% 70%, rgba(91, 75, 255, 0.12) 0%, transparent 70%),
+    rgba(0, 0, 0, 0.6);
+}
+
+/* Registration ticks on the corners, like the Work plates. */
+.fourier__stage::before,
+.fourier__stage::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--dust);
+  pointer-events: none;
+}
+
+.fourier__stage::before {
+  top: -5px;
+  left: -5px;
+  border-width: 1px 0 0 1px;
+}
+
+.fourier__stage::after {
+  right: -5px;
+  bottom: -5px;
+  border-width: 0 1px 1px 0;
 }
 
 .fourier__canvas {
@@ -32,14 +54,17 @@
 
 .fourier__count {
   font-size: var(--text-lead);
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: 112%;
   letter-spacing: var(--track-tight);
   font-variant-numeric: tabular-nums;
+  color: var(--accretion);
 }
 
 .fourier__count-unit {
   font-size: var(--text-sm);
   font-weight: 400;
+  font-stretch: var(--stretch-label);
   letter-spacing: 0;
   color: var(--mute);
 }

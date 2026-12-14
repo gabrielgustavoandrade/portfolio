@@ -1,30 +1,47 @@
 /*
-  Stacking (root context): hero backdrop 0 → dust 0 → Earth 1 → copy 2.
-  Once docked, the Earth mark rises above section content.
+  Stacking (root context): hero backdrop 0 → orbits 0 → dust 0 → Earth 1 →
+  copy 2. Once docked, the Earth mark rises above section content.
+  --u mirrors getHeroPose: min(vw/1440, vh/900).
 */
 
 .hero {
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
   position: relative;
   height: 100vh;
   min-height: 560px;
   overflow: hidden;
+  background: transparent;
 }
 
 @supports (height: 100svh) {
   .hero {
     height: 100svh;
+    --u: min(calc(100vw / 1440), calc(100svh / 900));
   }
 }
 
+/* Cool atmosphere glow around the Earth, fading out at the bottom edge so
+   the page starfield shows through. */
 .hero__backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(
-    110% 90% at 72% 42%,
-    var(--night) 0%,
-    var(--void) 62%
-  );
+  background:
+    radial-gradient(
+      calc(620 * var(--u)) calc(620 * var(--u)) at calc(100% - 260 * var(--u))
+        50%,
+      rgba(70, 110, 220, 0.2) 0%,
+      rgba(70, 110, 220, 0.07) 55%,
+      transparent 100%
+    ),
+    radial-gradient(
+      60% 50% at 10% 90%,
+      rgba(91, 75, 255, 0.07) 0%,
+      transparent 100%
+    ),
+    var(--void);
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
 }
 
 .hero__dust {
@@ -32,6 +49,59 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+
+/* Orbit linework, centered on the Earth's hero pose. */
+.hero__orbits {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 260 * var(--u));
+  width: 0;
+  height: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__orbits-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(2000 * var(--u));
+  height: calc(2000 * var(--u));
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.hero__orbit {
+  stroke: rgba(236, 238, 246, 0.2);
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.hero__orbit--b {
+  stroke: rgba(255, 176, 74, 0.34);
+}
+
+.hero__orbit--c {
+  stroke: rgba(236, 238, 246, 0.1);
+}
+
+.hero__moon {
+  fill: var(--cream);
+  offset-path: path(
+    "M 780 0 A 780 290 0 1 1 -780 0 A 780 290 0 1 1 780 0"
+  );
+  offset-rotate: 0deg;
+  filter: drop-shadow(0 0 6px rgba(159, 192, 255, 0.8));
+}
+
+.hero__moon--b {
+  fill: var(--accretion);
+  offset-path: path(
+    "M -1080 0 A 1080 420 0 1 0 1080 0 A 1080 420 0 1 0 -1080 0"
+  );
+  filter: drop-shadow(0 0 5px rgba(255, 176, 74, 0.8));
 }
 
 .hero__chrome {
@@ -48,17 +118,50 @@
   display: flex;
   gap: var(--space-40);
   color: var(--cream);
+  font-size: var(--text-body);
+}
+
+.hero__nav a {
+  position: relative;
+  padding-block: 4px;
+}
+
+.hero__nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accretion);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms var(--ease-out);
+}
+
+.hero__nav a:hover {
+  color: var(--cream);
+}
+
+.hero__nav a:hover::after,
+.hero__nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.hero__nav a:focus-visible,
+.hero__cue:focus-visible {
+  outline: 2px solid var(--accretion);
+  outline-offset: 4px;
 }
 
 .hero__copy {
   position: absolute;
   left: var(--inset);
   right: var(--inset);
-  top: max(140px, 33.3vh);
+  top: max(112px, 17vh);
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--space-40);
+  gap: var(--space-24);
   pointer-events: none;
 }
 
@@ -66,26 +169,60 @@
   pointer-events: auto;
 }
 
+/* The name: expanded black caps, two stacked lines, words masked. */
 .hero__name {
-  font-size: var(--text-display);
-  font-weight: 600;
-  letter-spacing: var(--track-display);
-  line-height: 0.9;
-  white-space: nowrap;
+  font-size: min(11.2vw, 21vh);
+  font-weight: 900;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
   color: var(--cream);
 }
 
+.hero__word {
+  display: block;
+  white-space: nowrap;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding-block: 0.05em 0.02em;
+}
+
+.hero__letter {
+  display: inline-block;
+}
+
+/* Quiet, refined block under the name. */
 .hero__headline {
+  position: relative;
+  padding-top: var(--space-16);
+  max-width: 34ch;
   font-size: var(--text-lead);
   font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  color: var(--cream);
+  font-stretch: var(--stretch-body);
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: rgba(236, 238, 246, 0.82);
 }
 
-/* Each headline segment gets its own line, so a pipe never dangles. */
+/* The one amber detail in the hero. */
+.hero__headline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 2px;
+  background: var(--accretion);
+}
+
 .hero__segment {
   display: block;
+}
+
+.hero__segment:first-of-type {
+  color: var(--cream);
+  font-weight: 500;
 }
 
 .hero__sep {
@@ -105,7 +242,7 @@
 .hero__cue-line {
   width: 40px;
   height: 1px;
-  background: var(--hairline);
+  background: var(--hairline-strong);
 }
 
 /* Fixed Earth, positioned by useEarthDock. */
@@ -161,17 +298,86 @@
   }
 }
 
+/* One load sequence (CSS only, so it plays from SSR before hydration):
+   orbits draw 0-1.6s, name letters rise 150ms+, Earth scales in, headline
+   follows the name. */
 @media (prefers-reduced-motion: no-preference) {
+  .hero:not(.hero--reduced) .hero__orbit {
+    animation: orbit-draw 1800ms var(--ease-out) both;
+  }
+
+  .hero:not(.hero--reduced) .hero__orbit--b {
+    animation-delay: 150ms;
+  }
+
+  .hero:not(.hero--reduced) .hero__orbit--c {
+    animation-delay: 300ms;
+  }
+
+  .hero:not(.hero--reduced) .hero__moon {
+    animation:
+      orbit-fade 800ms ease 1400ms both,
+      orbit-travel 70s linear 1400ms infinite;
+  }
+
+  .hero:not(.hero--reduced) .hero__moon--b {
+    animation:
+      orbit-fade 800ms ease 1600ms both,
+      orbit-travel 150s linear 1600ms infinite reverse;
+  }
+
+  .hero:not(.hero--reduced) .hero__letter {
+    animation: letter-rise 900ms var(--ease-enter) both;
+    animation-delay: calc(150ms + var(--i, 0) * 40ms);
+  }
+
   .earth__intro {
-    animation: earth-intro 1200ms var(--ease-out) both;
+    animation: earth-intro 1200ms var(--ease-out) 200ms both;
   }
 
-  .hero__rise {
-    animation: hero-rise 900ms var(--ease-out) both;
+  .hero:not(.hero--reduced) .hero__headline {
+    animation: hero-rise 900ms var(--ease-out) 650ms both;
   }
 
-  .hero__headline.hero__rise {
-    animation-delay: 80ms;
+  .hero:not(.hero--reduced) .hero__chrome,
+  .hero:not(.hero--reduced) .hero__cue {
+    animation: orbit-fade 900ms ease 900ms both;
+  }
+}
+
+@keyframes orbit-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbit-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes orbit-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes letter-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -206,11 +412,18 @@
 
 @media (max-width: 720px) {
   .hero__backdrop {
-    background: radial-gradient(
-      120% 70% at 50% 85%,
-      var(--night) 0%,
-      var(--void) 65%
-    );
+    background:
+      radial-gradient(
+        90% 40% at 35% 78%,
+        rgba(70, 110, 220, 0.18) 0%,
+        transparent 100%
+      ),
+      var(--void);
+  }
+
+  /* Orbits are desktop linework. */
+  .hero__orbits {
+    display: none;
   }
 
   /* Links own the first row; the language toggle sits right-aligned
@@ -227,7 +440,7 @@
     flex: 1 0 100%;
     justify-content: space-between;
     gap: var(--space-16);
-    letter-spacing: 0.1em;
+    font-size: var(--text-sm);
   }
 
   /* Three links fit a 390px row in both languages; Harness and Projects
@@ -241,12 +454,18 @@
   }
 
   .hero__copy {
-    top: var(--space-96);
-    gap: var(--space-24);
+    top: calc(var(--space-96) + var(--space-8));
+    gap: var(--space-16);
   }
 
+  /* 7 expanded black caps must fit 342px at 390. */
   .hero__name {
-    line-height: 0.95;
+    font-size: 13.4vw;
+  }
+
+  .hero__headline {
+    font-size: var(--text-body);
+    max-width: none;
   }
 }
 
@@ -281,14 +500,13 @@
   }
 }
 
-/* ≤768px: the globe is plain hero content, framed like the original
-   phone design (getHeroPose): sphere 566/390 of the width, centered at
-   240/390 across and 86.5% down the hero. Percent top is relative to the
-   hero box (100svh), so WebKit's early layout can't misplace it. */
+/* ≤768px: static hero content, below the copy, hanging off the left and
+   bottom edges. Sphere is 145vw wide (box 183.6vw at EARTH_FILL), center
+   35vw across and 72% down the hero box. */
 .earth.earth--phone {
   position: absolute;
-  left: -30.26vw;
-  top: calc(86.5% - 91.8vw);
+  left: -56.8vw;
+  top: calc(72% - 91.8vw);
   width: 183.6vw;
   height: 183.6vw;
   transform: none;
