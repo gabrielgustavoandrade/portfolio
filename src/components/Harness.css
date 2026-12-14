@@ -97,7 +97,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  height: clamp(420px, 38vw, 560px);
+  height: 420px;
   padding: var(--space-24) var(--space-40) var(--space-40);
   overflow: auto;
   overscroll-behavior: contain;
@@ -160,7 +160,7 @@
 
 @media (max-width: 720px) {
   .terminal__screen {
-    height: 380px;
+    height: 320px;
     padding: var(--space-16);
   }
 }

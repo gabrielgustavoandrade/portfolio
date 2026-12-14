@@ -144,8 +144,10 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
             <g transform="rotate(-20)">
               <ellipse className="hero__orbit hero__orbit--a" rx="540" ry="190" pathLength="1" />
               <ellipse className="hero__orbit hero__orbit--b" rx="780" ry="290" pathLength="1" />
-              <ellipse className="hero__orbit hero__orbit--c" rx="1080" ry="420" pathLength="1" />
-              <circle className="hero__moon" r="7" />
+              <circle className="hero__moon" r="8" />
+            </g>
+            <g transform="rotate(8)">
+              <ellipse className="hero__orbit hero__orbit--c" rx="900" ry="320" pathLength="1" />
               <circle className="hero__moon hero__moon--b" r="4" />
             </g>
           </svg>

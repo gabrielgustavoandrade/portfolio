@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useInView } from '../hooks/useInView';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
 import './Footer.css';
@@ -15,6 +16,27 @@ export function Footer() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Live shader: desktop only, no reduced motion, once the footer is ~600px away.
+  const desktop = useMediaQuery('(min-width: 1025px)');
+  const [near, setNear] = useState(false);
+  const canLive = desktop && !reduced;
+  useEffect(() => {
+    if (!canLive || near) return;
+    const el = sceneRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px 600px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [canLive, near]);
 
   const bandIn = useInView(bandRef, {
     skip: reduced,
@@ -70,6 +92,13 @@ export function Footer() {
           ))}
         </div>
 
+        <div className="footer__grid">
+        <div className="footer__lede">
+          <p className="footer__h micro">{t.contact.lede}</p>
+          <a className="footer__email" href={`mailto:${EMAIL}`}>
+            {EMAIL}
+          </a>
+        </div>
         <nav className="footer__cols" aria-label={t.footer.label}>
           <div className="footer__col">
             <p className="footer__h micro">{t.footer.sections}</p>
@@ -104,6 +133,7 @@ export function Footer() {
             </ul>
           </div>
         </nav>
+        </div>
 
         <div className="footer__meta micro">
           <span>{t.footer.built}</span>
@@ -114,7 +144,11 @@ export function Footer() {
         </div>
       </div>
 
-      <FooterScene caption={t.footer.caption} sceneRef={sceneRef} />
+      <FooterScene
+        caption={t.footer.caption}
+        sceneRef={sceneRef}
+        live={canLive && near}
+      />
     </footer>
   );
 }

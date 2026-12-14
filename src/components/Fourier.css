@@ -2,6 +2,11 @@
   font-style: italic;
 }
 
+.fourier__facts li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .fourier__facts sub {
   font-size: 0.7em;
 }

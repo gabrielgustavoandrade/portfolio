@@ -50,29 +50,43 @@
   transform: translateY(108%);
 }
 
-.footer__cols {
+.footer__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--space-24);
-  align-items: end;
+  align-items: start;
   margin-block-start: var(--space-64);
 }
 
-.footer__col {
-  grid-column: span 3;
+.footer__lede {
+  grid-column: 1 / span 6;
 }
 
-.footer__col:first-child {
-  grid-column: 7 / span 2;
+.footer__email {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(18px, 2.1vw, 32px) !important;
+  font-stretch: var(--stretch-display);
+  font-weight: 700;
+  letter-spacing: var(--track-tight);
 }
 
-.footer__col:nth-child(2) {
-  grid-column: span 3;
+.footer__cols {
+  grid-column: 7 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-24);
+  align-items: start;
 }
 
 .footer__col--top {
-  grid-column: span 2;
   text-align: end;
+  padding-block-start: calc(var(--text-sm) + var(--space-16) + 4px);
+}
+
+.footer__band {
+  position: relative;
+  z-index: 1;
 }
 
 .footer__cols ul {
@@ -115,8 +129,22 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: clamp(420px, 66vh, 760px);
+  height: clamp(520px, 78vh, 860px);
+  /* Lift the scene under the meta row so the disk glow rises right below it. */
+  margin-block-start: calc(-1 * clamp(80px, 16vh, 170px));
   background: var(--void);
+}
+
+.footer-scene__art img {
+  background: #000;
+  color: transparent;
+  font-size: 0;
+}
+
+.footer-scene__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .footer-scene__art,
@@ -176,16 +204,6 @@
   opacity: 0;
 }
 
-.footer-scene__lens {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  width: min(120%, 1500px);
-  translate: -50% -50%;
-  pointer-events: none;
-  overflow: visible;
-}
-
 .footer-scene__planet {
   position: absolute;
   inset-inline: 0;
@@ -196,16 +214,11 @@
   pointer-events: none;
 }
 
-.fs-ink path,
-.footer-scene__lens path {
+.fs-ink path {
   fill: none;
   stroke: var(--cream);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-}
-
-.footer-scene__lens path {
-  stroke: var(--dust);
 }
 
 /* Draw-in: pathLength is 1, so a single dash of 1 animates every path. */
@@ -253,23 +266,31 @@
     font-size: calc((100vw - 2 * var(--inset)) / 5.7);
   }
 
-  .footer__cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .footer__grid {
+    grid-template-columns: 1fr;
     row-gap: var(--space-40);
     margin-block-start: var(--space-40);
-    align-items: start;
   }
 
-  .footer__col,
-  .footer__col:first-child,
-  .footer__col:nth-child(2),
-  .footer__col--top {
-    grid-column: auto;
-    text-align: start;
+  .footer__lede,
+  .footer__cols {
+    grid-column: 1;
+  }
+
+  .footer__email {
+    font-stretch: 100%;
+    font-size: calc((100vw - 2 * var(--inset)) / 17) !important;
+  }
+
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-24);
   }
 
   .footer__col--top {
     grid-column: 1 / -1;
+    text-align: start;
+    padding-block-start: 0;
   }
 
   .footer__meta {
@@ -280,10 +301,7 @@
   .footer-scene {
     height: 122vw;
     min-height: 0;
-  }
-
-  .footer-scene__lens {
-    width: 170%;
+    margin-block-start: calc(-1 * var(--space-24));
   }
 
   /* Slice the planet so it stays tall enough on a narrow screen. */

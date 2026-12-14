@@ -13,14 +13,14 @@
 
 .space-decor__galaxy {
   position: absolute;
-  top: 0;
-  right: -38vw;
-  width: 90vw;
-  height: 90vw;
+  top: 30vw;
+  right: -62vw;
+  width: 120vw;
+  height: 120vw;
   max-width: none;
-  transform: translateY(-50%) rotate(14deg);
+  transform: translateY(0%) rotate(14deg);
   mix-blend-mode: screen;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .space-decor__body {
@@ -32,36 +32,36 @@
   height: auto;
 }
 
-/* Phones: smaller, hugging the right/left edge, partly off screen. */
+/* Phones: small, hugging the right edge, sized to the section gap. */
 .space-decor__body--gas {
   top: 0;
-  left: -34vw;
-  width: 62vw;
-  transform: translateY(-30%);
-  opacity: 0.85;
+  right: -12vw;
+  width: 38vw;
+  transform: translateY(-50%);
 }
 .space-decor__body--rust {
   top: 0;
-  right: -14vw;
-  width: 30vw;
+  right: -13vw;
+  width: 26vw;
   transform: translateY(-50%);
 }
 .space-decor__body--ice {
   top: 0;
-  left: -7vw;
-  width: 20vw;
-  transform: translateY(-40%);
+  right: -5vw;
+  width: 12vw;
+  transform: translateY(-50%);
 }
 
 @media (min-width: 900px) {
   .space-decor__galaxy {
-    right: -12vw;
-    width: 80vw;
-    height: 80vw;
-    opacity: 0.62;
+    top: 2vw;
+    right: -16vw;
+    width: 70vw;
+    height: 70vw;
+    transform: rotate(-12deg);
+    opacity: 0.8;
   }
   .space-decor__body--gas {
-    left: auto;
     right: 4vw;
     width: 22vw;
     max-width: 380px;
@@ -73,7 +73,6 @@
     max-width: 190px;
   }
   .space-decor__body--ice {
-    left: auto;
     right: 10vw;
     width: 7vw;
     max-width: 110px;

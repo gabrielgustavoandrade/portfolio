@@ -5,13 +5,22 @@
 
 .about__text {
   max-width: 30ch;
-  font-size: clamp(24px, 3.2vw, 44px);
+  font-size: clamp(24px, 3.4vw, 48px);
   font-weight: 300;
   font-stretch: 100%;
   letter-spacing: var(--track-tight);
   line-height: 1.25;
   color: rgba(236, 238, 246, 0.9);
   text-wrap: pretty;
+}
+
+/* Wide screens: a narrower, taller measure, offset from the title. */
+@media (min-width: 1100px) {
+  .about__text {
+    max-width: 24ch;
+    font-size: clamp(36px, 3.4vw, 52px);
+    margin-left: 35%;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

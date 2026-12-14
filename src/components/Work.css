@@ -22,10 +22,12 @@
 /* Asymmetric pair under the full-bleed lead. */
 .work-card--smart-date-input {
   grid-column: 1 / span 5;
+  align-self: start;
 }
 
 .work-card--mms-design-your-own {
   grid-column: 7 / span 6;
+  align-self: start;
   margin-top: var(--space-96);
 }
 
@@ -137,6 +139,65 @@
   }
 }
 
+/* Entrance, once per plate: ticks slide in from 8px outside and the image
+   comes up from grey through full colour to its resting cool tone. Keyed on
+   data-reveal="in", which only animates when the stagger hook runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-card[data-reveal="in"] .work-card__tick {
+    animation: tick-in 800ms var(--ease-enter) backwards;
+  }
+
+  .work-card[data-reveal="in"] .work-card__tick--tl {
+    --tx: -8px;
+    --ty: -8px;
+  }
+
+  .work-card[data-reveal="in"] .work-card__tick--tr {
+    --tx: 8px;
+    --ty: -8px;
+  }
+
+  .work-card[data-reveal="in"] .work-card__tick--bl {
+    --tx: -8px;
+    --ty: 8px;
+  }
+
+  .work-card[data-reveal="in"] .work-card__tick--br {
+    --tx: 8px;
+    --ty: 8px;
+  }
+
+  .work-card[data-reveal="in"] .work-card__shot img {
+    animation: plate-develop 900ms var(--ease-enter) backwards;
+  }
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    translate: var(--tx) var(--ty);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes plate-develop {
+  from {
+    filter: saturate(0) brightness(0.5);
+  }
+
+  55% {
+    filter: saturate(1) brightness(1);
+  }
+
+  to {
+    filter: saturate(0.55) brightness(0.82) hue-rotate(-8deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .work-card__shot img {
     transition: none;
@@ -193,6 +254,12 @@
   grid-column: 1 / -1;
   margin-top: calc(-0.62 * var(--lead-size));
   padding-inline: clamp(0px, 2.5cqi, 32px);
+}
+
+/* Lead: the tag sits cleanly under the name, off the image. */
+.work-card--lead .work-card__tag {
+  order: 2;
+  margin-top: var(--space-8);
 }
 
 .work-card--lead .work-card__title {

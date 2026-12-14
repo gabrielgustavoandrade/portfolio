@@ -1,7 +1,7 @@
 /**
  * Renders the decorative spiral galaxy (public/space/galaxy-{1600,800}.webp)
- * with canvas 2D in headless Chromium. Black background, meant to be blended
- * with mix-blend-mode: screen.
+ * with canvas 2D in headless Chromium. Fully opaque black background (no
+ * alpha) that fades to black inside the art; blend with mix-blend-mode: screen.
  *
  *   flock /tmp/pw.lock node scripts/render-space-art.mjs
  */
@@ -10,21 +10,22 @@ import { launchBrowser } from './lib/captureEarth.mjs';
 
 const OUT = new URL('../public/space/', import.meta.url);
 
-function draw({ size, particles }) {
+function draw({ size, stars }) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
   g.fillStyle = '#000';
   g.fillRect(0, 0, size, size);
-  let s = 1337;
+  let s = 90210;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;
-  const R = size * 0.46;
-  const tilt = 0.52;
-  const rot = -0.45;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const k0 = size / 1600;
   const cx = size / 2;
   const cy = size / 2;
-  const k0 = size / 1600;
+  const R = size * 0.43;
+  const tilt = 0.54; // ~57 degrees inclination
+  const rot = -0.5;
   const proj = (x, y) => {
     const yy = y * tilt;
     return [
@@ -32,89 +33,161 @@ function draw({ size, particles }) {
       cy + x * Math.sin(rot) + yy * Math.cos(rot),
     ];
   };
+  // Soft round sprite, pre-rendered once per colour.
+  const sprite = (rgb) => {
+    const n = 64;
+    const sc = document.createElement('canvas');
+    sc.width = sc.height = n;
+    const sg = sc.getContext('2d');
+    const gr = sg.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    gr.addColorStop(0, `rgba(${rgb},1)`);
+    gr.addColorStop(0.4, `rgba(${rgb},0.35)`);
+    gr.addColorStop(1, `rgba(${rgb},0)`);
+    sg.fillStyle = gr;
+    sg.fillRect(0, 0, n, n);
+    return sc;
+  };
+  const SP = {
+    haze: sprite('80,120,255'),
+    hazeLilac: sprite('130,110,255'),
+    warm: sprite('255,190,110'),
+    white: sprite('225,235,255'),
+    pink: sprite('255,130,180'),
+    dust: sprite('0,0,0'),
+  };
+  const put = (img, x, y, r, a) => {
+    g.globalAlpha = a;
+    g.drawImage(img, x - r, y - r, r * 2, r * 2);
+  };
+  const armAngle = (arm, r, arms) =>
+    (arm / arms) * Math.PI * 2 + Math.log(1 + r * 7) * 2.9;
+
   g.globalCompositeOperation = 'lighter';
-  const arms = 2;
-  const wind = 3.1;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const col = (t) => {
-    const warm = [255, 196, 120];
-    const mid = [200, 210, 255];
-    const blue = [110, 150, 255];
-    const a = t < 0.35 ? warm : mid;
-    const b = t < 0.35 ? mid : blue;
-    const u = t < 0.35 ? t / 0.35 : (t - 0.35) / 0.65;
-    return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-  };
-  const glow = (r, rgba) => {
-    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-    gr.addColorStop(0, rgba);
-    gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.save();
-    g.translate(cx, cy);
-    g.rotate(rot);
-    g.scale(1, tilt);
-    g.translate(-cx, -cy);
-    g.fillStyle = gr;
-    g.fillRect(0, 0, size, size);
-    g.restore();
-  };
-  glow(R, 'rgba(70,80,170,0.16)');
-  glow(R * 0.3, 'rgba(255,190,110,0.30)');
-  for (let i = 0; i < particles; i++) {
-    const t = rnd() ** 1.7;
-    const r = 0.03 + t * 0.97;
-    const arm = Math.floor(rnd() * arms);
-    const base = (arm / arms) * Math.PI * 2 + Math.log(1 + r * 6) * wind;
-    const spread = lerp(0.55, 0.22, Math.min(1, r * 1.2)) * gauss() * 1.6;
-    const a = base + spread;
-    const x = Math.cos(a) * r * R + gauss() * R * 0.025;
-    const y = Math.sin(a) * r * R + gauss() * R * 0.025;
-    const dust = spread < -0.05 && spread > -0.22 && r > 0.15 ? 0.25 : 1;
-    const [px, py] = proj(x, y);
-    const [cr, cg, cb] = col(r);
-    const alpha = (0.1 + rnd() * 0.5) * dust * (1 - r * 0.35);
-    const sz = (0.5 + rnd() * rnd() * 2.2) * k0 * 1.4;
-    g.fillStyle = `rgba(${cr | 0},${cg | 0},${cb | 0},${alpha})`;
-    g.beginPath();
-    g.arc(px, py, sz, 0, 6.283);
-    g.fill();
-  }
-  for (let i = 0; i < particles * 0.25; i++) {
-    const r = Math.abs(gauss()) * R * 0.2;
-    const a = rnd() * 6.283;
-    const [px, py] = proj(Math.cos(a) * r, Math.sin(a) * r * 1.2);
-    g.fillStyle = `rgba(255,${200 + ((rnd() * 40) | 0)},${140 + ((rnd() * 60) | 0)},${0.12 + rnd() * 0.3})`;
-    g.fillRect(px, py, 1.3 * k0 + 0.5, 1.3 * k0 + 0.5);
-  }
-  for (let i = 0; i < 260; i++) {
-    const r = 0.25 + rnd() * 0.7;
-    const a =
-      (Math.floor(rnd() * arms) / arms) * 6.283 + Math.log(1 + r * 6) * wind + gauss() * 0.3;
+
+  // 1. Big diffuse disk glow.
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(rot);
+  g.scale(1, tilt);
+  const disk = g.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
+  disk.addColorStop(0, 'rgba(120,130,200,0.30)');
+  disk.addColorStop(0.45, 'rgba(70,90,190,0.16)');
+  disk.addColorStop(1, 'rgba(30,40,120,0)');
+  g.fillStyle = disk;
+  g.fillRect(-size, -size, size * 2, size * 2);
+  g.restore();
+  g.globalAlpha = 1;
+  for (let i = 0; i < 5000; i++) {
+    const r = Math.sqrt(rnd()) * 0.95;
+    const a = rnd() * Math.PI * 2;
     const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
-    const k = (1 + rnd() * 2.5) * k0 * 2;
-    const gr = g.createRadialGradient(px, py, 0, px, py, k * 3);
-    gr.addColorStop(0, rnd() < 0.3 ? 'rgba(255,150,190,0.5)' : 'rgba(170,200,255,0.55)');
-    gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr;
-    g.fillRect(px - k * 3, py - k * 3, k * 6, k * 6);
+    put(SP.haze, px, py, (30 + rnd() * 60) * k0 * 1.5, 0.018);
   }
-  glow(R * 0.09, 'rgba(255,240,215,0.8)');
-  // Fade the edges to black so the square never shows.
-  g.globalCompositeOperation = 'destination-in';
-  const m = g.createRadialGradient(cx, cy, size * 0.36, cx, cy, size * 0.5);
-  m.addColorStop(0, 'rgba(0,0,0,1)');
-  m.addColorStop(1, 'rgba(0,0,0,0)');
+
+  // 2. Arm haze: 2 grand-design arms + 2 weaker spurs.
+  const layers = [
+    { arms: 2, n: 14000, w: 0.2, a: 0.03, sz: [18, 46] },
+    { arms: 2, n: 5000, w: 0.28, a: 0.02, sz: [24, 60], off: Math.PI / 2 },
+  ];
+  for (const L of layers) {
+    for (let i = 0; i < L.n; i++) {
+      const r = 0.06 + rnd() ** 1.35 * 0.94;
+      const arm = Math.floor(rnd() * L.arms);
+      const a = armAngle(arm, r, L.arms) + (L.off ?? 0) + gauss() * L.w * (0.6 + r * 0.6);
+      const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
+      const fall = 1 - r * 0.55;
+      put(rnd() < 0.18 ? SP.hazeLilac : SP.haze, px, py, lerp(L.sz[0], L.sz[1], rnd()) * k0 * 1.5, L.a * fall);
+    }
+  }
+
+  // 3. Star dust: fine points along the arms (bulk of the particle count).
+  const dot = (x, y, r, rgb, a) => {
+    g.globalAlpha = a;
+    g.fillStyle = `rgb(${rgb})`;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  for (let i = 0; i < stars; i++) {
+    const r = 0.04 + rnd() ** 1.5 * 0.96;
+    const strong = rnd() < 0.78;
+    const arm = Math.floor(rnd() * 2);
+    const a = strong
+      ? armAngle(arm, r, 2) + gauss() * 0.32 * (0.6 + r * 0.6)
+      : rnd() * Math.PI * 2; // inter-arm disk
+    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
+    const warm = r < 0.25 ? 1 - r / 0.25 : 0;
+    const rgb = rnd() < warm ? '255,215,160' : rnd() < 0.5 ? '190,210,255' : '150,180,255';
+    dot(px, py, (0.4 + rnd() * rnd() * 1.5) * k0 * 1.3, rgb, (0.15 + rnd() * 0.6) * (1 - r * 0.4));
+  }
+
+  // 4. Bright blue-white knots on the arms, sparse pink HII dots.
+  for (let i = 0; i < 700; i++) {
+    const r = 0.18 + rnd() * 0.78;
+    const arm = Math.floor(rnd() * 2);
+    const a = armAngle(arm, r, 2) + gauss() * 0.22;
+    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
+    const k = (3 + rnd() * 9) * k0 * 1.4;
+    put(SP.white, px, py, k, 0.35 + rnd() * 0.4);
+    dot(px, py, 0.8 * k0 + 0.3, '255,255,255', 0.9);
+  }
+  for (let i = 0; i < 90; i++) {
+    const r = 0.3 + rnd() * 0.65;
+    const a = armAngle(Math.floor(rnd() * 2), r, 2) + gauss() * 0.2;
+    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
+    put(SP.pink, px, py, (4 + rnd() * 6) * k0 * 1.3, 0.45);
+  }
+
+  // 5. Warm yellow bulge with a soft halo.
+  g.globalAlpha = 1;
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(rot);
+  g.scale(1, tilt * 1.25);
+  const halo = g.createRadialGradient(0, 0, 0, 0, 0, R * 0.42);
+  halo.addColorStop(0, 'rgba(255,205,140,0.55)');
+  halo.addColorStop(0.3, 'rgba(255,170,100,0.22)');
+  halo.addColorStop(1, 'rgba(255,150,90,0)');
+  g.fillStyle = halo;
+  g.fillRect(-R, -R, R * 2, R * 2);
+  g.restore();
+  for (let i = 0; i < stars * 0.12; i++) {
+    const r = Math.abs(gauss()) * R * 0.2;
+    const a = rnd() * Math.PI * 2;
+    const [px, py] = proj(Math.cos(a) * r, Math.sin(a) * r * 1.3);
+    dot(px, py, (0.5 + rnd()) * k0 * 1.2, `255,${200 + ((rnd() * 40) | 0)},${140 + ((rnd() * 70) | 0)}`, 0.2 + rnd() * 0.5);
+  }
+  put(SP.warm, cx, cy, R * 0.16, 0.9);
+  put(SP.white, cx, cy, R * 0.06, 0.9);
+
+  // 6. Dark dust lanes along the inner edge of each arm.
+  g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 9000; i++) {
+    const r = 0.14 + rnd() ** 1.2 * 0.8;
+    const arm = Math.floor(rnd() * 2);
+    const a = armAngle(arm, r, 2) - 0.2 * (0.7 + r * 0.5) + gauss() * 0.05;
+    const [px, py] = proj(Math.cos(a) * r * R, Math.sin(a) * r * R);
+    put(SP.dust, px, py, (6 + rnd() * 16) * k0 * 1.4, 0.07 + rnd() * 0.09);
+  }
+
+  // 7. Smooth fade to opaque black at the edges, in the art itself.
+  g.globalAlpha = 1;
+  const m = g.createRadialGradient(cx, cy, size * 0.3, cx, cy, size * 0.5);
+  m.addColorStop(0, 'rgba(0,0,0,0)');
+  m.addColorStop(0.55, 'rgba(0,0,0,0.55)');
+  m.addColorStop(1, 'rgba(0,0,0,1)');
   g.fillStyle = m;
   g.fillRect(0, 0, size, size);
-  return c.toDataURL('image/webp', 0.8);
+  return c.toDataURL('image/webp', 0.82);
 }
 
 const browser = await launchBrowser();
 try {
   await mkdir(OUT, { recursive: true });
   const page = await browser.newPage();
-  for (const size of [1600, 800]) {
-    const url = await page.evaluate(`(${draw.toString()})(${JSON.stringify({ size, particles: 52000 })})`);
+  for (const [size, stars] of [
+    [1600, 120000],
+    [800, 60000],
+  ]) {
+    const url = await page.evaluate(`(${draw.toString()})(${JSON.stringify({ size, stars })})`);
     const buf = Buffer.from(url.split(',')[1], 'base64');
     await writeFile(new URL(`galaxy-${size}.webp`, OUT), buf);
     console.log(`galaxy-${size}.webp`, buf.length, 'bytes');

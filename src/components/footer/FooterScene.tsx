@@ -1,4 +1,10 @@
-import type { CSSProperties, Ref } from 'react';
+import {
+  type CSSProperties,
+  lazy,
+  type Ref,
+  Suspense,
+  useState,
+} from 'react';
 import {
   BLACK_HOLE_POSTERS,
   BLACK_HOLE_TALL_QUERY,
@@ -9,14 +15,20 @@ import {
   CRATER_PATHS,
   DOME,
   HORIZON_PATH,
-  LENS_ARCS,
   VB_H,
   VB_W,
 } from './planet';
 
+const BlackHoleCanvas = lazy(() =>
+  import('../blackhole/BlackHoleCanvas').then((m) => ({
+    default: m.BlackHoleCanvas,
+  })),
+);
+
 interface FooterSceneProps {
   caption: string;
   sceneRef: Ref<HTMLDivElement>;
+  live: boolean;
 }
 
 const idx = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -28,8 +40,9 @@ const grp = (d: number) => ({ '--d': `${d}ms` }) as CSSProperties;
  * runtime dependencies. Draw-in is driven by `.is-armed` / `.is-in` classes
  * on the footer root (see Footer.css).
  */
-export function FooterScene({ caption, sceneRef }: FooterSceneProps) {
+export function FooterScene({ caption, sceneRef, live }: FooterSceneProps) {
   const { wide, tall } = BLACK_HOLE_POSTERS;
+  const [ready, setReady] = useState(false);
   return (
     <div className="footer-scene" ref={sceneRef}>
       <picture className="footer-scene__art">
@@ -52,28 +65,22 @@ export function FooterScene({ caption, sceneRef }: FooterSceneProps) {
         />
       </picture>
 
-      {/* Slot for the live desktop canvas (cross-fades over the poster). */}
-      <div className="footer-scene__live" data-live-slot />
+      {/* Live desktop canvas, cross-fades in over the poster. */}
+      <div
+        className={`footer-scene__live${ready ? ' is-ready' : ''}`}
+        aria-hidden="true"
+      >
+        {live ? (
+          <Suspense fallback={null}>
+            <BlackHoleCanvas
+              className="footer-scene__canvas"
+              onReady={() => setReady(true)}
+            />
+          </Suspense>
+        ) : null}
+      </div>
 
       <div className="footer-scene__wash" aria-hidden="true" />
-
-      <svg
-        className="footer-scene__lens"
-        viewBox="-600 -300 1200 600"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <g className="fs-draw fs-g" style={grp(500)}>
-          {LENS_ARCS.map((arc, i) => (
-            <path
-              key={arc.d}
-              d={arc.d}
-              pathLength={1}
-              style={{ ...idx(i), strokeOpacity: arc.opacity }}
-            />
-          ))}
-        </g>
-      </svg>
 
       <svg
         className="footer-scene__planet"

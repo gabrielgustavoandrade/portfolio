@@ -4,6 +4,22 @@
   --u mirrors getHeroPose: min(vw/1440, vh/900).
 */
 
+/* Metric-matched stand-in so the giant name doesn't jump when Archivo swaps in. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Black"), local("Arial");
+  size-adjust: 115%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+.hero__name,
+.hero__headline,
+.hero__nav {
+  font-family: "Archivo", "Archivo Fallback", system-ui, sans-serif;
+}
+
 .hero {
   --u: min(calc(100vw / 1440), calc(100vh / 900));
   position: relative;
@@ -93,13 +109,17 @@
     "M 780 0 A 780 290 0 1 1 -780 0 A 780 290 0 1 1 780 0"
   );
   offset-rotate: 0deg;
-  filter: drop-shadow(0 0 6px rgba(159, 192, 255, 0.8));
+  /* Starts on the visible left arc of the orbit, not at the off-screen tip. */
+  offset-distance: 60%;
+  filter: drop-shadow(0 0 5px rgba(159, 192, 255, 0.9))
+    drop-shadow(0 0 16px rgba(159, 192, 255, 0.5));
 }
 
 .hero__moon--b {
   fill: var(--accretion);
+  offset-distance: 0%;
   offset-path: path(
-    "M -1080 0 A 1080 420 0 1 0 1080 0 A 1080 420 0 1 0 -1080 0"
+    "M -900 0 A 900 320 0 1 0 900 0 A 900 320 0 1 0 -900 0"
   );
   filter: drop-shadow(0 0 5px rgba(255, 176, 74, 0.8));
 }
@@ -317,7 +337,7 @@
   .hero:not(.hero--reduced) .hero__moon {
     animation:
       orbit-fade 800ms ease 1400ms both,
-      orbit-travel 70s linear 1400ms infinite;
+      orbit-travel 70s linear -42s infinite;
   }
 
   .hero:not(.hero--reduced) .hero__moon--b {
@@ -339,9 +359,25 @@
     animation: hero-rise 900ms var(--ease-out) 650ms both;
   }
 
+  .hero:not(.hero--reduced) .hero__cue-line {
+    animation: cue-slide 3.2s ease-in-out 1.6s infinite;
+  }
+
   .hero:not(.hero--reduced) .hero__chrome,
   .hero:not(.hero--reduced) .hero__cue {
     animation: orbit-fade 900ms ease 900ms both;
+  }
+}
+
+@keyframes cue-slide {
+  0%,
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1.6);
+    transform-origin: left;
   }
 }
 
@@ -431,16 +467,22 @@
   .hero__chrome {
     top: var(--space-24);
     left: var(--inset);
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    row-gap: var(--space-8);
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: var(--space-16);
   }
 
   .hero__nav {
-    flex: 1 0 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: space-between;
-    gap: var(--space-16);
+    gap: var(--space-8);
     font-size: var(--text-sm);
+  }
+
+  .hero__chrome .lang-toggle__option {
+    min-width: 32px;
+    height: 26px;
   }
 
   /* Three links fit a 390px row in both languages; Harness and Projects
