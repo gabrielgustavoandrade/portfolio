@@ -1,0 +1,17 @@
+Sky image sources. All were cropped, cleaned and re-toned for this page.
+
+Galaxies (atlas.webp), from the NASA Image and Video Library, images.nasa.gov
+  NGC 1566   ESA/Hubble & NASA. Acknowledgement: Flickr user Det58
+  M104       NASA/STScI/AURA
+  NGC 1300   NASA, ESA, and The Hubble Heritage Team (STScI/AURA). Acknowledgment: P. Knezek (WIYN)
+  NGC 3982   NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Riess (STScI)
+  M83        NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgement: W. Blair (STScI/Johns Hopkins University) and R. O'Connell (University of Virginia)
+  NGC 4639   NASA/ESA Hubble Space Telescope (exact credit line NOT CONFIRMED)
+  NGC 4244   NASA & ESA. Acknowledgement: Roelof de Jong
+
+Milky Way (milkyway.webp)
+  Deep Star Maps 2020, NASA/Goddard Space Flight Center Scientific Visualization Studio, https://svs.gsfc.nasa.gov/4851
+  Visualization: Ernie Wright. Gaia DR2 data: Gaia team/ESA (exact preferred wording NOT CONFIRMED)
+
+Earth (earth_day, earth_night, earth_cs)
+  Reused from the v3 prototype (v3/src/assets). Original source and licence NOT CONFIRMED.

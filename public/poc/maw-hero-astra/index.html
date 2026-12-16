@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080706">
+  <title>Gabriel Andrade</title>
+  <link rel="preload" href="./assets/fonts/Archivo-latin-100_900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/gsap.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <a class="mark wide" href="./" aria-label="Gabriel Andrade">GA</a>
+    <nav>
+      <a href="#work" data-pt="Trabalhos">Work</a>
+      <a href="#experience" data-pt="Experiência">Experience</a>
+      <a href="#contact" data-pt="Contato">Contact</a>
+    </nav>
+    <div class="controls">
+      <div class="languages">
+        <button lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button lang="pt" aria-label="Português" aria-pressed="false">PT</button>
+      </div>
+      <button id="motion" aria-label="Pause motion">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z"/>
+          <path class="play" d="M4 1l10 7-10 7z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <h1 class="wide" aria-label="Gabriel Andrade">
+      <span class="first"><span>Gabriel</span></span>
+      <span class="last"><span>Andrade</span></span>
+    </h1>
+    <section>
+      <h2 data-pt="Engenheiro Full Stack Sênior">Senior Full Stack Engineer</h2>
+      <p data-pt="Agentes de IA em produção">AI agents in production</p>
+      <p>React, TypeScript, Next.js, Python</p>
+      <a class="cue" href="#work"><span data-pt="Trabalhos">Work</span>
+        <svg viewBox="0 0 16 16" width="1em" height="1em" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M8 1v13m-5-5 5 5 5-5"/></svg>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
