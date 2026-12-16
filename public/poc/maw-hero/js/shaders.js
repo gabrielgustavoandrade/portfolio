@@ -54,7 +54,7 @@
   uniform vec4 uPo;                    // texture offsets of the two phases
   uniform float uLensK, uEarthK, uGlow, uSkyOn, uGalOn, uEarthOn, uEnc, uStarGain, uTime, uOut, uDust;
   uniform mat3 uMW;
-  const int NG = 9;
+  const int NG = 6;
   uniform vec3 uGd[NG], uGx[NG], uGy[NG]; uniform vec4 uGr[NG]; uniform float uGg[NG], uGk[NG];
   uniform vec3 uEd, uEx, uEy, uEl; uniform float uErad; uniform mat3 uErot;
 
@@ -350,5 +350,86 @@
     o = vec4(c,1.);
   }`;
 
-  window.MAW_SHADERS = { VERT: VERT, BAKE: BAKE, SCENE: SCENE, DOWN: DOWN, UP: UP, COMP: COMP };
+  /* ---------- the galaxy being pulled apart: photo mesh, gas ribbon and stars, drawn over the scene in HDR ---------- */
+  // Units: shadow radii from the hole, y up. uP is the stream's centre line, evenly spaced, from the galaxy core (0) to the disk (1).
+  var TIDE = `#version 300 es
+  precision highp float; precision highp int;
+  uniform vec2 uP[65], uMid, uToClip; uniform vec4 uGal; uniform vec3 uTilt; uniform float uT, uStar, uWide;
+  vec2 path(float s, out vec2 n){
+    float x = clamp(s,0.,1.)*64., i = min(floor(x),63.); int k = int(i);
+    vec2 a = uP[k], b = uP[k+1], t0 = uP[min(k+1,64)]-uP[max(k-1,0)], t1 = uP[min(k+2,64)]-uP[k], t = normalize(mix(t0,t1,x-i));
+    n = vec2(-t.y,t.x); return mix(a,b,x-i);
+  }
+  // wide where it leaves the galaxy, a tight neck, then it fans out before the disk takes it
+  float wide(float s){ float a = s/.16, b = (s-.74)/.15; return uWide*(.066 + .16*exp(-a*a) + .032*exp(-b*b))*(1.-.68*smoothstep(.72,.95,s)); }
+  float along(float q){ return pow(q,1.5); }            // gas speeds up as it falls
+  // a point of the galaxy's own plane (unit disk) to the sky: spin, tilt, then the tide stretches the near side into the stream
+  vec2 galaxy(vec2 g){
+    float c = cos(uGal.w), s = sin(uGal.w); g = vec2(c*g.x-s*g.y, s*g.x+c*g.y);
+    g.y *= uTilt.z; g = vec2(uTilt.x*g.x-uTilt.y*g.y, uTilt.y*g.x+uTilt.x*g.y);
+    vec2 d = normalize(uP[7]-uP[0]), e = vec2(-d.y,d.x); float u = dot(g,d), v = dot(g,e);
+    float near = smoothstep(.15,1.,u), far = smoothstep(.3,1.,-u);
+    u += .55*near*near - .22*far*far; v = v*(1.-.42*near) + .16*far*far;
+    return uGal.xy + (d*u+e*v)*uGal.z;
+  }
+  vec4 clip(vec2 p){ return vec4(uMid+p*uToClip,0.,1.); }
+  `;
+  var GALV = TIDE + `in vec2 p; out vec2 vP;
+  void main(){ vP = p; gl_Position = clip(galaxy(p)); }`;
+  var GALF = `#version 300 es
+  precision highp float; in vec2 vP; out vec4 o; uniform sampler2D uAtlas; uniform vec4 uCell; uniform float uGain, uFlip, uEnc;
+  void main(){
+    vec3 g = texture(uAtlas, uCell.xy+(vec2(vP.x*uFlip,-vP.y)*.5+.5)*uCell.zw).rgb;
+    float r = length(vP), l = max(g.r,max(g.g,g.b));
+    vec3 c = g*g*(.35+.95*g)*mix(vec3(1.12,.98,.80),vec3(.82,1.,1.32),smoothstep(.15,.6,r))*mix(.62,2.1,smoothstep(.10,.42,r))*uGain*smoothstep(1.,.86,r);
+    o = vec4(uEnc>0. ? sqrt(c/24.) : c, min(.85,l*1.2)*smoothstep(1.,.8,r)*step(1e-3,uGain));
+  }`;
+  var GASV = TIDE + `in vec2 p; out vec2 vP;
+  void main(){ vec2 n, c = path(p.x,n); vP = p; gl_Position = clip(c+n*p.y*2.3*wide(p.x)); }`;
+  var HEAT = `vec3 heat(float s){ // starlight, then gold, then the disk's own ember
+    vec3 c = mix(vec3(.46,.62,1.30),vec3(1.36,.68,.36),smoothstep(.18,.50,s)); return mix(c,vec3(1.50,.42,.08),smoothstep(.48,.76,s)); }
+  `;
+  var GASF = `#version 300 es
+  precision highp float; in vec2 vP; out vec4 o; uniform sampler2D uTurb; uniform vec2 uFlow; uniform float uGain, uEnc;
+  ` + HEAT + `void main(){
+    float s = vP.x, v = vP.y*2.3, q = pow(max(s,1e-4),1./1.5);
+    vec4 lo = textureLod(uTurb, vec2(.6*q-uFlow.x+.13, .4), 3.5);
+    v += (lo.b-.5)*1.1 + (lo.g-.6)*.9*vP.y;                 // the whole bundle wavers and frays
+    vec4 a = texture(uTurb, vec2(.6*q-uFlow.x, v*.030+.31)), b = texture(uTurb, vec2(q-uFlow.y, v*.011+.67));
+    float thread = smoothstep(.62,1.02,a.r*.62+b.r*.46), wisp = smoothstep(.50,.86,a.g*.5+b.g*.5), clump = smoothstep(.28,.72,a.b);
+    float edge = smoothstep(1.,.72,abs(vP.y)), body = exp(-v*v*.95)*edge, core = exp(-v*v*4.)*edge;
+    float d = body*(.07+2.1*thread*thread*(.35+.65*clump)+.55*wisp*clump) + core*(.07+1.5*thread*(.4+.6*clump));
+    // near the disk the gas is drawn out into fine strands, and compressed so it cannot pile up into a blob
+    float fine = texture(uTurb, vec2(.6*q-uFlow.x+.5, v*.075+.11)).r, close = smoothstep(.42,.70,s);
+    d *= mix(1., .18+1.5*smoothstep(.48,.92,fine), close); d /= 1.+d*1.5*close;
+    float env = smoothstep(.015,.14,s)*(1.-smoothstep(.86,1.,s));
+    vec3 c = heat(s)*d*env*uGain*(.75+.35*smoothstep(.2,.6,s)+4.2*smoothstep(.56,.84,s));
+    o = vec4(uEnc>0. ? sqrt(c/24.) : c, min(.8,body*(.45+.5*wisp))*env*(1.-.85*smoothstep(.5,.72,s))*step(1e-3,uGain));
+  }`;
+  // a: place in the stream (or galaxy radius), strand, scatter, brightness. k: 0 star, 1 soft gas, 2 galaxy star.
+  var STARV = TIDE + `in vec4 a; in float k; out vec3 vC; out float vS; uniform float uGain;
+  ` + HEAT + `float gs(float x){ return (x-.5)*2.2*(.35+abs(x-.5)*1.6); }
+  void main(){
+    vec2 pos; vec3 c; float hot = pow(a.w,5.), I = .22+1.5*hot, sz = uStar*(.50+.38*hot);
+    if(k<1.5){
+      float q = fract(a.x+uT), s = along(q); vec2 n, m = path(s,n);
+      float id = floor(a.y*9.), w = wide(s);
+      float off = (id/8.-.5)*1.5 + .5*sin(6.2832*(s*1.1+id*.37)) + gs(a.z)*1.15;
+      pos = m+n*off*w;
+      I *= smoothstep(0.,.10,q)*(1.-smoothstep(.66,.90,q));
+      c = heat(s);
+      float h = fract(a.y*91.7); c = h<.13 ? mix(vec3(1.5,.42,.62),c,smoothstep(.3,.7,s)) : mix(c,vec3(1.05,1.,.95),h*.30);
+      if(k>.5){ sz = uStar*(5.+9.*a.w); I = .026*smoothstep(0.,.12,q)*(1.-smoothstep(.86,1.,q)); pos = m+n*off*w*.8; }
+    } else {                                          // stars of the galaxy itself, and the ones shed around it
+      float r = .22+.95*a.x, th = a.y*6.2832; pos = galaxy(r*vec2(cos(th),sin(th)));
+      I *= .75*(1.-smoothstep(.75,1.17,r)); c = a.z<.2 ? vec3(1.5,.45,.65) : mix(vec3(.70,.84,1.25),vec3(1.1,.95,.8),step(.75,a.z));
+    }
+    vC = c*I*uGain; vS = sz;
+    gl_Position = clip(pos); gl_PointSize = ceil(sz*5.)+1.;
+  }`;
+  var STARF = `#version 300 es
+  precision highp float; in vec3 vC; in float vS; out vec4 o; uniform float uEnc;
+  void main(){ vec2 d = (gl_PointCoord-.5)*(ceil(vS*5.)+1.); vec3 c = vC*max(0.,exp(-dot(d,d)/(2.*vS*vS))-.04); o = vec4(uEnc>0. ? sqrt(c/24.) : c, 0.); }`;
+
+  window.MAW_SHADERS = { VERT: VERT, BAKE: BAKE, SCENE: SCENE, DOWN: DOWN, UP: UP, COMP: COMP, GAL: [GALV, GALF], GAS: [GASV, GASF], STAR: [STARV, STARF] };
 })();
