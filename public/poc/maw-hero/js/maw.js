@@ -20,23 +20,27 @@
   function scl(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
 
   /* ---------- scene layout, in shadow radii from the hole (unlensed positions) ---------- */
-  // galaxy: cell, x, y, half-size, roll (deg), squash, gain
+  // galaxy: cell, x, y, half-size, roll (deg), squash, gain, near, fall
+  // fall = [end radius, seconds, phase, camera follow (.65), swing in rad (.22)]: the hole pulls it in from (x, y); it fades in far out, stretches as it nears the
+  // Einstein ring, fades out and starts again. Its roll is measured from the tangent. See tools/lens-table.py for positions.
   var LAYOUT = {
     phone: {
       cy: .455, shadow: .3, shadowH: .165, skyK: 1, outer: 8.25, dust: 1.05, shadowBy: 'w', incl: 6.8, roll: 8, lensK: .31, earthK: .085, milky: [-34, -10, 24],
       earth: { x: 1.62, y: -3.42, r: 1.15, lon: -62, lat: 14, tilt: -18 },
       gal: [ // the last value: 0 = far (full lensing, arcs and mirrored twins), 1 = nearer (gentle bend)
-        [0, -.17, .22, .44, 24, 1, 1.4, 0], [2, -.98, -1.50, .62, 10, 1, 1.5, 1], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
-        [3, 1.05, -1.32, .26, 15, 1, 1.1, 1], [4, .9, 2.9, .30, 0, 1, 1.0, 0], [5, .5, -2.2, .20, 30, 1, .9, 0],
+        [0, -.17, .22, .44, 24, 1, 1.4, 0], [2, -.80, -.74, .24, 20, 1, 1.15, 0, [.50, 44, .36]], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
+        [3, .64, -.78, .18, 8, .9, 1.4, 0, [.62, 38, .20, .85, .12]], [4, .9, 2.9, .30, 0, 1, 1.0, 0], [5, .5, -2.2, .20, 30, 1, .9, 0],
         [6, -1.5, 2.6, .30, -40, 1, .8, 1], [5, -1.6, -3.5, .16, 80, 1, .7, 1], [6, 1.2, .5, .14, 60, 1, .8, 0]
-      ]
+      ],
+      // short page (Safari with its bars showing): the name covers the lower ring, so the two falling galaxies use the free sky beside the text
+      short: { 1: [2, .22, -.74, .21, 14, 1, 2.5, 0, [.56, 44, .30, .92, .10]], 3: [3, .77, -1.05, .22, 8, .9, 1.5, 0, [.95, 38, .20, .85, .12]] }
     },
     desk: {
       cy: .5, shadow: .19, skyK: 1, outer: 8.25, dust: 1.2, shadowBy: 'h', incl: 6.8, roll: 8, lensK: .72, earthK: .08, milky: [-34, 17, 24],
       earth: { x: 3.85, y: .72, r: 1.2, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, .36, .42, .92, 24, 1, 1.35, 0], [2, -3.0, -.35, 1.0, 10, 1, 1.5, 1], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
-        [3, -1.75, -2.62, .40, 15, 1, 1.2, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
+        [0, .36, .42, .92, 24, 1, 1.35, 0], [2, -1.72, -.30, .36, 20, 1, 1.15, 0, [.85, 44, .36]], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
+        [3, -1.68, .62, .20, 15, 1, 1.15, 0, [.85, 38, .52]], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
         [6, .3, -2.25, .42, -14, 1, .8, 1], [5, -1.3, -2.1, .2, 80, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
       ]
     }
@@ -251,10 +255,20 @@
       var c = Math.cos(roll * RAD), s = Math.sin(roll * RAD);
       return [mad(scl(x, c), y, s), mad(scl(x, -s), y, c)];
     };
+    var ease = function (v) { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
     var gd = [], gx = [], gy = [], gr = [], gg = [], gk = [];
-    L.gal.forEach(function (g) {
-      var sk = g[7] ? L.skyK : 1, d = dir(g[1] * sk, g[2] * sk), f = frame(d, g[4]), sz = g[3] * K * sk, c = CELLS[g[0]];
-      gd.push.apply(gd, d); gx.push.apply(gx, scl(f[0], 1 / sz)); gy.push.apply(gy, scl(f[1], 1 / (sz * g[5]))); gr.push.apply(gr, c); gg.push(g[6]); gk.push(g[7]);
+    var nm = MAW.rects[3], low = L.short && nm && (nm.y - L.cy * size.cssH) / shadowCss < 1.6;   // how far below the hole the last name starts
+    L.gal.forEach(function (g, i) {
+      g = low && L.short[i] || g;
+      var sk = g[7] ? L.skyK : 1, x = g[1], y = g[2], roll = g[4], gain = g[6], fall = g[8];
+      if (fall) {
+        var q = (t / fall[1] + fall[2]) % 1, r0 = Math.hypot(x, y), rr = r0 + (fall[0] - r0) * Math.pow(q, 1.3), an = Math.atan2(y, x) + (fall[4] || .22) * (q - .5), fo = fall[3] || .65;
+        x = rr * Math.cos(an) - fo * A / K; y = rr * Math.sin(an) - fo * E / K;   // follows most of the camera swing, to stay clear of the text
+        roll += an / RAD + 90 + 24 * q;
+        gain *= ease(q / .1) * ease((1 - q) / .1);
+      }
+      var d = dir(x * sk, y * sk), f = frame(d, roll), sz = g[3] * K * sk, c = CELLS[g[0]];
+      gd.push.apply(gd, d); gx.push.apply(gx, scl(f[0], 1 / sz)); gy.push.apply(gy, scl(f[1], 1 / (sz * g[5]))); gr.push.apply(gr, c); gg.push(gain); gk.push(g[7]);
     });
     gl.uniform3fv(u.uGd, gd); gl.uniform3fv(u.uGx, gx); gl.uniform3fv(u.uGy, gy); gl.uniform4fv(u.uGr, gr); gl.uniform1fv(u.uGg, gg); gl.uniform1fv(u.uGk, gk);
     // Milky Way: tilted so the bright bulge passes behind the hole
