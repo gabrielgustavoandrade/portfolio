@@ -1,0 +1,72 @@
+[
+ {
+  "name": "NGC 1566",
+  "nasa_id": "GSFC_20171208_Archive_e001059",
+  "uv": [
+   0.0,
+   0.0,
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "name": "M104 Sombrero",
+  "nasa_id": "PIA15226",
+  "uv": [
+   0.5,
+   0.0,
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "name": "NGC 1300",
+  "nasa_id": "GSFC_20171208_Archive_e002154",
+  "uv": [
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "name": "NGC 3982",
+  "nasa_id": "GSFC_20171208_Archive_e001979",
+  "uv": [
+   0.5,
+   0.5,
+   0.25,
+   0.25
+  ]
+ },
+ {
+  "name": "M83",
+  "nasa_id": "GSFC_20171208_Archive_e001262",
+  "uv": [
+   0.75,
+   0.5,
+   0.25,
+   0.25
+  ]
+ },
+ {
+  "name": "NGC 4639",
+  "nasa_id": "hubble-sees-elegant-spiral-hiding-a-hungry-monster_220371109",
+  "uv": [
+   0.5,
+   0.75,
+   0.25,
+   0.25
+  ]
+ },
+ {
+  "name": "NGC 4244",
+  "nasa_id": "GSFC_20171208_Archive_e001014",
+  "uv": [
+   0.75,
+   0.75,
+   0.25,
+   0.25
+  ]
+ }
+]

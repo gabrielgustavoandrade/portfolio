@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-motion-yet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gabriel Andrade</title>
+<meta name="description" content="Senior Full Stack Engineer. AI agents in production. React, TypeScript, Next.js, Python.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="preload" href="assets/fonts/Archivo-latin-100_900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/site.css">
+<noscript><style>
+html.no-motion-yet .ch, html.no-motion-yet .t, html.no-motion-yet .reveal, html.no-motion-yet .arrow, html.no-motion-yet .cue-line { visibility: visible !important; }
+</style></noscript>
+<script defer src="js/vendor/gsap.min.js"></script>
+<script defer src="js/shaders.js"></script>
+<script defer src="js/maw.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+<canvas id="maw" aria-hidden="true"></canvas>
+
+<div class="overlay" id="top">
+  <header class="bar">
+    <nav class="nav" aria-label="Primary" data-quiet="nav">
+      <a class="ga reveal" href="#top" aria-label="Gabriel Andrade" data-nav><span class="ga-t">GA</span></a>
+      <a class="nl reveal" href="#work" data-nav><span class="mask"><span class="t" data-i="work">Work</span></span></a>
+      <a class="nl reveal" href="#experience" data-nav><span class="mask"><span class="t" data-i="experience">Experience</span></span></a>
+      <a class="nl reveal" href="#contact" data-nav><span class="mask"><span class="t" data-i="contact">Contact</span></span></a>
+    </nav>
+    <div class="tools">
+      <div class="lang reveal" role="group" aria-label="Language">
+        <button type="button" class="lb" data-lang="en" aria-pressed="true" lang="en" aria-label="English"><span class="pill" aria-hidden="true"></span>EN</button>
+        <button type="button" class="lb" data-lang="pt" aria-pressed="false" lang="pt" aria-label="Português"><span class="pill" aria-hidden="true"></span>PT</button>
+      </div>
+      <button type="button" class="pause reveal" id="pause" aria-pressed="false" aria-label="Pause motion">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+          <g class="ic-pause"><rect x="5.5" y="4.5" width="3" height="11" rx="0.5"/><rect x="11.5" y="4.5" width="3" height="11" rx="0.5"/></g>
+          <g class="ic-play"><path d="M6.5 4.5 15 10 6.5 15.5Z"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <h1 class="name" aria-label="Gabriel Andrade">
+    <span class="nline nline-a" aria-hidden="true"><span class="ch">G</span><span class="ch">A</span><span class="ch">B</span><span class="ch">R</span><span class="ch">I</span><span class="ch">E</span><span class="ch">L</span></span>
+    <span class="nline nline-b" aria-hidden="true"><span class="ch">A</span><span class="ch">N</span><span class="ch">D</span><span class="ch">R</span><span class="ch">A</span><span class="ch">D</span><span class="ch">E</span></span>
+  </h1>
+
+  <div class="meta" data-quiet="roles">
+    <p class="role role-1"><span class="mask"><span class="t" data-i="r1">Senior Full Stack Engineer</span></span></p>
+    <p class="role role-2"><span class="mask"><span class="t" data-i="r2">AI agents in production</span></span></p>
+    <p class="role role-3"><span class="mask"><span class="t" data-i="r3">React, TypeScript, Next.js, Python</span></span></p>
+    <a class="cue" href="#work" data-nav>
+      <span class="cue-in">
+        <span class="mask"><span class="t" data-i="work">Work</span></span>
+        <svg class="arrow" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M8 2.5v11M3 8.8 8 13.8l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+      </span>
+      <span class="cue-line" aria-hidden="true"></span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

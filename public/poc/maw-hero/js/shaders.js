@@ -1,0 +1,323 @@
+/* GLSL for the Maw. Units: Rs = 1, c = 1. See BUILD-NOTES.md for the map of techniques. */
+(function () {
+  'use strict';
+
+  var VERT = `#version 300 es
+  in vec2 p; out vec2 vUv;
+  void main(){ vUv = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
+
+  /* ---------- one-time bake: tileable disk turbulence (x = azimuth, y = radius) ---------- */
+  var BAKE = `#version 300 es
+  precision highp float; precision highp int;
+  in vec2 vUv; out vec4 o;
+  uint h3(uvec3 v){ v = v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v.x^v.z; }
+  float h(ivec2 c, ivec2 per, int s){ c = ((c%per)+per)%per; return float(h3(uvec3(c, s))&0xffffffu)/16777215.; }
+  vec2 gr(ivec2 c, ivec2 per, int s){ float a = h(c,per,s)*6.2831853; return vec2(cos(a),sin(a)); }
+  float gn(vec2 uv, ivec2 per, int s){
+    vec2 x = uv*vec2(per), i = floor(x), f = x-i; ivec2 c = ivec2(i);
+    vec2 w = f*f*f*(f*(f*6.-15.)+10.);
+    float a = dot(gr(c,per,s),f), b = dot(gr(c+ivec2(1,0),per,s),f-vec2(1,0)),
+          d = dot(gr(c+ivec2(0,1),per,s),f-vec2(0,1)), e = dot(gr(c+ivec2(1,1),per,s),f-vec2(1,1));
+    return mix(mix(a,b,w.x),mix(d,e,w.x),w.y)*1.5;
+  }
+  float ridge(float n){ return 1.-min(1.,abs(n)*1.9); }
+  void main(){
+    vec2 uv = vUv;
+    vec2 w = vec2(gn(uv,ivec2(5,9),1), gn(uv,ivec2(7,14),2));
+    vec2 w2 = vec2(gn(uv,ivec2(17,40),3), gn(uv,ivec2(19,46),4));
+    vec2 q = uv + w*vec2(.05,.016) + w2*vec2(.012,.0036);
+    // R: hair-fine strands
+    float r = ridge(gn(q,ivec2(7,42),11))*.5 + ridge(gn(q,ivec2(13,88),12))*.3 + ridge(gn(q,ivec2(25,180),13))*.2;
+    // G: torn wisps
+    float g = ridge(gn(q,ivec2(3,11),21))*.5 + ridge(gn(q,ivec2(7,25),22))*.31 + ridge(gn(q,ivec2(17,58),23))*.19;
+    // B: large clumps and voids
+    float b = .5 + .55*gn(uv+w*.03,ivec2(3,5),31) + .3*gn(uv+w*.03,ivec2(6,11),32) + .18*gn(q,ivec2(13,24),33);
+    // A: particulate glints
+    float a = pow(clamp(.5+.8*gn(q,ivec2(70,190),41),0.,1.),3.5);
+    o = vec4(r,g,clamp(b,0.,1.),a);
+  }`;
+
+  /* ---------- the scene: lens + disk + sky + Earth, in HDR ---------- */
+  var SCENE = `#version 300 es
+  precision highp float; precision highp int; precision highp sampler2D;
+  in vec2 vUv; out vec4 o;
+  uniform vec2 uRes, uCenter; uniform float uS, uK, uD, uBmax;
+  uniform vec3 uC, uR, uU;             // camera direction from the hole, screen right, screen up
+  uniform vec3 uN, uE1, uE2;           // disk normal and in-plane basis
+  uniform sampler2D uOrbit, uBend, uRamp, uTurb, uMilky, uAtlas, uDay, uNight, uCS;
+  uniform vec4 uPh;                    // tau0, tau1, w0, w1 of the two shear phases
+  uniform vec4 uPo;                    // texture offsets of the two phases
+  uniform float uLensK, uEarthK, uGlow, uSkyOn, uGalOn, uEarthOn, uEnc, uStarGain, uTime;
+  uniform mat3 uMW;
+  const int NG = 9;
+  uniform vec3 uGd[NG], uGx[NG], uGy[NG]; uniform vec4 uGr[NG]; uniform float uGg[NG], uGk[NG];
+  uniform vec3 uEd, uEx, uEy, uEl; uniform float uErad; uniform mat3 uErot;
+
+  const float PI = 3.14159265359, BC = 2.59807621, R_IN = 3., OMEGA0 = .46;
+
+  // signed cube root spreads texels around the critical impact parameter, where the bending diverges
+  float cbrtS(float x){ return sign(x)*pow(abs(x),1./3.); }
+  float lutX(float b){ float s0 = cbrtS(-BC), s1 = cbrtS(uBmax-BC); return (cbrtS(b-BC)-s0)/(s1-s0); }
+  float bend(float b){
+    float n = float(textureSize(uBend,0).x), x = clamp(lutX(b),0.,1.)*(n-1.), i = floor(x);
+    float a = texelFetch(uBend,ivec2(int(i),0),0).r, c = texelFetch(uBend,ivec2(int(min(i+1.,n-1.)),0),0).r;
+    return mix(a,c,x-i);
+  }
+  float orbitU(float b, float phi){
+    vec2 n = vec2(textureSize(uOrbit,0));
+    return texture(uOrbit, (vec2(phi/(3.*PI), clamp(lutX(b),0.,1.))*(n-1.)+.5)/n).r;
+  }
+  vec3 planck(float T){ return texture(uRamp, vec2(clamp((T-1000.)/15000.,0.,1.)*(255./256.)+.5/256., .5)).rgb; }
+
+  /* ---- accretion disk ---- */
+  vec4 turb(float th, float r, float dthx, float dthy, float drx, float dry, float tau, vec2 off){
+    float om = OMEGA0*pow(R_IN/r,1.5), dom = -1.5*om/r;
+    vec2 uv = vec2((th + om*tau)/(2.*PI), r/8.) + off;
+    vec2 gx = vec2((dthx + dom*tau*drx)/(2.*PI), drx/8.), gy = vec2((dthy + dom*tau*dry)/(2.*PI), dry/8.);
+    return textureGrad(uTurb, uv, gx*.8, gy*.8);
+  }
+  vec4 disk(float r, vec2 h, float lz, vec2 hx, vec2 hy){
+    float r2 = r*r, th = atan(h.y,h.x);
+    float dthx = (h.x*hx.y-h.y*hx.x)/r2, dthy = (h.x*hy.y-h.y*hy.x)/r2;
+    float drx = dot(h,hx)/r, dry = dot(h,hy)/r;
+    vec4 a = turb(th,r,dthx,dthy,drx,dry,uPh.x,uPo.xy), b = turb(th,r,dthx,dthy,drx,dry,uPh.y,uPo.zw);
+    // keep the contrast constant while the two sheared phases cross-fade
+    const vec4 MEAN = vec4(.66,.64,.5,.11);
+    vec4 n = MEAN + ((a-MEAN)*uPh.z + (b-MEAN)*uPh.w)/sqrt(uPh.z*uPh.z+uPh.w*uPh.w);
+
+    // relativistic shift: gravitational redshift x Doppler, exact for circular orbits
+    float om = sqrt(.5/(r2*r));
+    float g = sqrt(max(0.,1.-1.5/r))/(1.-om*lz);
+
+    float x = r/R_IN;
+    float rise = smoothstep(1.0,1.16,x);
+    float core = pow(x,-3.4);                       // steep falloff: hot inner radii, dim outskirts
+    float strands = smoothstep(.45,.95,n.r), wisps = smoothstep(.40,.92,n.g), clumps = smoothstep(.25,.75,n.b);
+    float outer = smoothstep(1.2,2.1,x);
+    float body = mix(.16+1.25*wisps*(.22+1.05*clumps)+.34*strands*(.4+clumps), 1.5*wisps*clumps*(.60+.5*strands)+.10*clumps, outer);
+    body += n.a*.7*wisps;
+    float edge = 1.-smoothstep(1.28+.5*n.b,1.85+.75*n.b,x); edge *= edge;
+    float I = rise*core*edge*body;
+
+    // colour temperature follows the shift and the gas density, so gaps cool to ember instead of going brown
+    float T = 3900.*pow(x,-.85)*pow(g,2.05)*(.80+.26*min(body,1.5));
+    float beam = max(pow(g,3.0),.10);
+    vec3 col = planck(max(T,1450.))*I*beam*11.*uGlow;
+    float al = rise*edge*clamp((.38+.85*body)*mix(.96,.10,smoothstep(1.15,2.0,x)),0.,.97);
+    return vec4(col,al);
+  }
+
+  /* ---- point stars: resolved on the sky, then mapped back to the screen through the lens Jacobian ---- */
+  uint hu(uint x){ x^=x>>16u; x*=0x7feb352du; x^=x>>15u; x*=0x846ca68bu; x^=x>>16u; return x; }
+  vec4 h4(ivec2 c, int f, int s){
+    uint a = hu(uint(c.x+4096)+hu(uint(c.y+4096)+hu(uint(f*31+s*977+7)))); uint b = hu(a+1u), d = hu(b+2u), e = hu(d+3u);
+    return vec4(a,b,d,e)/4294967295.;
+  }
+  vec3 starLayer(vec3 d, vec3 dx, vec3 dy, float det, vec3 gm, float N, float dens, int s, float sig, float mu, float cloud){
+    vec3 ad = abs(d); int f; vec2 q; float m;
+    if(ad.z>=ad.x&&ad.z>=ad.y){ f=d.z>0.?0:1; m=ad.z; q=d.xy/m; }
+    else if(ad.x>=ad.y){ f=d.x>0.?2:3; m=ad.x; q=d.yz/m; }
+    else { f=d.y>0.?4:5; m=ad.y; q=d.zx/m; }
+    vec2 gq = q*N + float(s)*.37; ivec2 c = ivec2(floor(gq)); vec4 k = h4(c,f,s);
+    if(k.x > dens*cloud) return vec3(0);
+    vec2 sp = (vec2(c)+.16+.68*k.yz-float(s)*.37)/N; vec3 sd;
+    if(f<2) sd=vec3(sp,d.z>0.?1.:-1.); else if(f<4) sd=vec3(d.x>0.?1.:-1.,sp); else sd=vec3(sp.y,d.y>0.?1.:-1.,sp.x);
+    vec3 dl = normalize(sd)-d;
+    float A = dot(dl,dx), B = dot(dl,dy);
+    vec2 px = vec2(gm.z*A-gm.y*B, gm.x*B-gm.y*A)/det;   // screen offset in pixels
+    float r2 = dot(px,px);
+    float cellPx = 1./(N*sqrt(max(gm.x,gm.z)));         // fade where one cell shrinks below the star image
+    float mag = pow(k.w,7.);
+    float I = (.10+1.5*mag)*exp(-r2/(2.*sig*sig*(1.+.9*mag)));
+    I += mag*mag*.07/(1.+r2*.35)*smoothstep(14.,2.,sqrt(r2));
+    float T = mix(3400.,13000.,pow(fract(k.x*791.7/dens),1.4));
+    return mix(vec3(1),planck(T),.65)*I*mu*smoothstep(2.5,7.,cellPx);
+  }
+
+  vec3 skyColor(vec3 d, vec3 dx, vec3 dy, vec3 e, vec3 ex, vec3 ey, float pxAng){
+    vec3 gm = vec3(dot(dx,dx),dot(dx,dy),dot(dy,dy));
+    float det = max(gm.x*gm.z-gm.y*gm.y, 1e-20);
+    float mu = clamp(pxAng*pxAng/sqrt(det), 0., 4.);
+    float foot = sqrt(max(gm.x,gm.z));
+    // Milky Way panorama (diffuse light, keeps its surface brightness)
+    vec3 m = uMW*d;
+    vec2 eq = vec2(atan(m.x,-m.z)/(2.*PI)+.5, acos(clamp(m.y,-1.,1.))/PI);
+    float lod = log2(max(foot*3072./(2.*PI),1e-4));
+    vec3 mw = textureLod(uMilky, eq, max(lod,0.)).rgb; mw *= mw;
+    float ml = dot(mw,vec3(.33));
+    vec3 col = mw*mix(vec3(.80,.93,1.15),vec3(1.06,.97,.88),min(ml*2.,1.))*(.03+.34*min(ml*1.8,1.))*uSkyOn;
+    float cloud = .55 + uSkyOn*min(1.6, ml*7.);
+    float sig = .62*max(1.,uS/210.);
+    vec3 st = starLayer(d,dx,dy,det,gm,210.,.46,1,sig*.72,mu,cloud)*.62
+            + starLayer(d,dx,dy,det,gm,118.,.40,2,sig*.82,mu,cloud)*.85
+            + starLayer(d,dx,dy,det,gm,52.,.22,3,sig*.95,mu,1.)*1.5
+            + starLayer(d,dx,dy,det,gm,17.,.16,4,sig*1.25,mu,1.)*3.2;
+    col += st*uStarGain;
+    // galaxies: extended sources, gain 1, so arcs and mirrored counter-images come from the geometry alone
+    for(int i=0;i<NG;i++){
+      bool nr = uGk[i]>.5;                           // far galaxies get the full bend, nearer ones a gentle one
+      vec3 v = nr?e:d, vx = nr?ex:dx, vy = nr?ey:dy;
+      float q = dot(v,uGd[i]); if(q<.2) continue;
+      vec2 l = vec2(dot(v,uGx[i]),dot(v,uGy[i]));
+      if(max(abs(l.x),abs(l.y))>=.985) continue;
+      vec2 hs = uGr[i].zw*.5, uv = uGr[i].xy + (l*vec2(1,-1)+1.)*hs;
+      vec2 gx = vec2(dot(vx,uGx[i]),-dot(vx,uGy[i]))*hs, gy = vec2(dot(vy,uGx[i]),-dot(vy,uGy[i]))*hs;
+      vec3 g = textureGrad(uAtlas,uv,gx*.75,gy*.75).rgb;
+      col += g*g*(.25+.75*g)*uGg[i]*uGalOn;
+    }
+    return col;
+  }
+
+  /* ---- Earth, lit by the disk ---- */
+  vec4 earth(vec3 d, vec3 dx, vec3 dy){
+    if(dot(d,uEd)<.2 || uEarthOn<=0.) return vec4(0);
+    vec2 q = vec2(dot(d,uEx),dot(d,uEy))/uErad; float q2 = dot(q,q);
+    if(q2>1.5) return vec4(0);
+    float rr = sqrt(q2), px = sqrt(max(dot(dx,dx),dot(dy,dy)))/uErad;
+    float cov = 1.-smoothstep(1.-px,1.+px*.5,rr);
+    vec2 qd = q/max(rr,1e-4);
+    float lim = dot(vec3(qd,0.),uEl);
+    float day1 = smoothstep(-.35,.75,lim);
+    vec3 halo = vec3(.20,.46,1.)*day1*(exp(-(max(rr,1.)-1.)*34.)*.95 + exp(-(max(rr,1.)-1.)*9.)*.10)*smoothstep(1.22,1.02,rr);
+    vec3 col = halo;
+    if(cov>0.){
+      vec2 qc = q*min(1.,.9995/max(rr,1e-4));
+      vec3 n = vec3(qc,sqrt(max(0.,1.-dot(qc,qc))));
+      vec3 w = uErot*n;
+      vec2 uv = vec2(atan(w.x,w.z)/(2.*PI)+.5, acos(clamp(w.y,-1.,1.))/PI);
+      float lod = log2(max(px*2048./(2.*PI)/max(n.z,.25),1e-4)); lod = max(lod-.6,0.);
+      vec3 day = textureLod(uDay,uv,lod).rgb, night = textureLod(uNight,uv,lod).rgb;
+      vec2 cs = textureLod(uCS,uv,lod).rg;
+      vec2 sh = vec2(dot(uErot[0],uEl),dot(uErot[1],uEl))*.0;
+      day *= day; night *= night;
+      float nl = dot(n,uEl), lit = smoothstep(-.10,.28,nl)*(.25+.75*max(nl,0.));
+      float cl = smoothstep(.12,.85,cs.r);
+      vec3 sun = vec3(1.,.93,.82)*1.9;
+      vec3 H = normalize(uEl+vec3(0,0,1));
+      float spec = pow(max(dot(n,H),0.),46.)*cs.g*(1.-cl)*.9;
+      vec3 surf = mix(day*1.15+vec3(.004,.012,.03), vec3(.80,.84,.90), cl*.88);
+      vec3 c = surf*lit*sun + spec*lit*sun;
+      c += vec3(1.,.28,.08)*.10*smoothstep(.16,.0,abs(nl-.02))*(.3+cl);
+      float dark = 1.-smoothstep(-.12,.10,nl);
+      c += night*vec3(1.,.74,.42)*2.1*dark*(1.-.75*cl);
+      c += day*vec3(.10,.16,.32)*.05 + vec3(.0015,.003,.008);
+      float fr = pow(1.-n.z,3.2);
+      c += vec3(.16,.40,1.)*fr*day1*1.25;
+      c = mix(c, c*vec3(.75,.88,1.1)+vec3(.02,.06,.15)*lit, .35*(1.-n.z));
+      col = mix(halo, c, cov);
+    }
+    return vec4(col, max(cov, 0.));
+  }
+
+  void main(){
+    vec2 p = (gl_FragCoord.xy-uCenter)/uS;
+    float rp = max(length(p),1e-4); vec2 pd = p/rp;
+    float ta = rp*uK, al = atan(ta), b = uD*sin(al)/sqrt(1.-1./uD);
+    vec3 t = pd.x*uR + pd.y*uU;                       // the ray lives in the plane (uC, t)
+    float cn = dot(uC,uN), tn = dot(t,uN);
+    float phi1 = atan(cn,-tn);                        // first crossing of the disk plane, 0..pi
+    float lz = dot(cross(uC,t),uN)*b;                 // photon angular momentum about the disk axis
+    float pxB = uK*uD/uS;                             // one pixel, in units of b
+
+    vec3 col = vec3(0); float tr = 1.;
+    // three crossings = direct image (front band + arch), underside arc, photon ring. No ray marching: r comes from the LUT.
+    for(int n=0;n<3;n++){
+      float phi = phi1+float(n)*PI;
+      float u = orbitU(b,phi), r = 1./max(u,.02);
+      vec3 pos = (cos(phi)*uC+sin(phi)*t)*r;
+      vec2 h = vec2(dot(pos,uE1),dot(pos,uE2));
+      vec2 hx = dFdx(h), hy = dFdy(h);
+      if(r>R_IN && r<R_IN*4.2 && tr>.01){
+        float s = max(length(hx),length(hy));
+        vec4 d = disk(r,h,lz,hx,hy);
+        // the higher images collapse to under a pixel beside b_c and would alias into dashes: fade them by distance in pixels, the ring below stands in
+        float off = (b-BC)/pxB;
+        d *= n==0 ? 1. : n==1 ? smoothstep(2.2,.3,s)*smoothstep(2.5,7.,off) : smoothstep(.9,.15,s)*smoothstep(300.,560.,uS)*smoothstep(2.,5.,off);
+        col += tr*d.rgb; tr *= 1.-d.a;
+      }
+    }
+    float ringW = max(.0019*BC,pxB*.55), ringB = (b-BC*1.0015)/ringW;
+    float ringDop = pow(1./(1.-.36*lz/BC),2.4);
+    vec3 ring = planck(3100.*pow(ringDop,.7))*exp(-ringB*ringB)*1.1*min(ringDop,2.2)*pow(.0110/max(ringW,.0110),.8)*uGlow;
+
+    float psi0 = PI-al, dl = bend(max(b,BC+1e-5))-psi0;
+    float open = smoothstep(.5,5.,(b-BC)/pxB);         // the sky piles up infinitely thin at b_c: same pixel fade
+    float psi = psi0+uLensK*dl, psiE = psi0+uEarthK*dl;
+    vec3 ds = cos(psi)*uC+sin(psi)*t, de = cos(psiE)*uC+sin(psiE)*t;
+    vec3 dsx = dFdx(ds), dsy = dFdy(ds), dex = dFdx(de), dey = dFdy(de);
+    if(open>0. && tr>.004){
+      vec4 e = earth(de,dex,dey);
+      vec3 s = e.a<.995 ? skyColor(ds,dsx,dsy,de,dex,dey,uK/uS) : vec3(0);
+      col += tr*open*(s*(1.-e.a)+e.rgb);
+    }
+    col += tr*ring;
+    col = min(col,vec3(24.));
+    o = vec4(uEnc>0. ? sqrt(col/24.) : col, 1.);
+  }`;
+
+  /* ---------- bloom ---------- */
+  var DOWN = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uT; uniform vec2 uPx; uniform float uFirst, uEnc;
+  vec3 s(vec2 d){ vec3 c = texture(uT,vUv+d*uPx).rgb; if(uEnc>0.) c = c*c*24.; return c; }
+  vec3 k(vec3 c){ return uFirst>0. ? c/(1.+max(c.r,max(c.g,c.b))*.12) : c; }
+  void main(){
+    vec3 c = k(s(vec2(0)))*.125
+     + (k(s(vec2(-1,-1)))+k(s(vec2(1,-1)))+k(s(vec2(-1,1)))+k(s(vec2(1,1))))*.125
+     + (k(s(vec2(-2,0)))+k(s(vec2(2,0)))+k(s(vec2(0,-2)))+k(s(vec2(0,2))))*.0625
+     + (k(s(vec2(-2,-2)))+k(s(vec2(2,-2)))+k(s(vec2(-2,2)))+k(s(vec2(2,2))))*.03125;
+    if(uFirst>0.){ float l = max(c.r,max(c.g,c.b)); c *= smoothstep(.12,1.3,l); }
+    o = vec4(uEnc>0. ? sqrt(c/24.) : c,1.);
+  }`;
+  var UP = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uT, uB; uniform vec2 uPx; uniform float uMix, uEnc;
+  vec3 s(sampler2D t, vec2 d){ vec3 c = texture(t,vUv+d).rgb; return uEnc>0. ? c*c*24. : c; }
+  void main(){
+    vec3 c = s(uT,vec2(0))*4.;
+    c += (s(uT,vec2(-1,0)*uPx)+s(uT,vec2(1,0)*uPx)+s(uT,vec2(0,-1)*uPx)+s(uT,vec2(0,1)*uPx))*2.;
+    c += s(uT,vec2(-1,-1)*uPx)+s(uT,vec2(1,-1)*uPx)+s(uT,vec2(-1,1)*uPx)+s(uT,vec2(1,1)*uPx);
+    c = s(uB,vec2(0)) + c/16.*uMix;
+    o = vec4(uEnc>0. ? sqrt(c/24.) : c,1.);
+  }`;
+
+  /* ---------- composite: upscale, bloom, film curve, grain, quiet sky under the text ---------- */
+  var COMP = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o;
+  uniform sampler2D uT, uB; uniform vec2 uRes, uTRes, uCenter; uniform float uS, uEnc, uBloom, uExpo, uSeed; uniform vec4 uRect[4]; uniform float uRectK[4]; uniform float uFeather;
+  vec3 dec(vec3 c){ return uEnc>0. ? c*c*24. : c; }
+  // 5-tap Catmull-Rom upscale keeps strands and stars crisp when the scene is rendered small
+  vec3 cat(vec2 uv){
+    vec2 p = uv*uTRes, c = floor(p-.5)+.5, f = p-c;
+    vec2 w0 = f*(-.5+f*(1.-.5*f)), w1 = 1.+f*f*(-2.5+1.5*f), w2 = f*(.5+f*(2.-1.5*f)), w3 = f*f*(-.5+.5*f);
+    vec2 w12 = w1+w2, t0 = (c-1.)/uTRes, t3 = (c+2.)/uTRes, t12 = (c+w2/w12)/uTRes;
+    vec3 r = dec(texture(uT,vec2(t12.x,t0.y)).rgb)*w12.x*w0.y + dec(texture(uT,vec2(t0.x,t12.y)).rgb)*w0.x*w12.y
+      + dec(texture(uT,t12).rgb)*w12.x*w12.y + dec(texture(uT,vec2(t3.x,t12.y)).rgb)*w3.x*w12.y + dec(texture(uT,vec2(t12.x,t3.y)).rgb)*w12.x*w3.y;
+    float w = w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;
+    return max(r/w,vec3(0));
+  }
+  vec3 film(vec3 v){ // ACES fit (Hill): rolls hot light to white, keeps embers saturated
+    v = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;
+    vec3 a = v*(v+.0245786)-.000090537, b = v*(.983729*v+.4329510)+.238081; v = a/b;
+    return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.);
+  }
+  float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  void main(){
+    vec2 fp = gl_FragCoord.xy;
+    vec3 c = abs(uTRes.x-uRes.x)<1. ? dec(texelFetch(uT,ivec2(fp),0).rgb) : cat(vUv);
+    vec3 bl = dec(texture(uB,vUv).rgb);
+    c += bl*uBloom;
+    float vg = length((fp-uRes*.5)/uRes); c *= 1.-.42*smoothstep(.36,.78,vg);
+    for(int i=0;i<4;i++){
+      vec4 r = uRect[i]; vec2 d = max(abs(fp-r.xy)-r.zw,0.);
+      c *= 1.-uRectK[i]*(1.-smoothstep(0.,uFeather,length(d)));
+    }
+    c = film(c*uExpo);
+    c = mix(12.92*c, 1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055, step(.0031308,c));
+    float g = hash(fp+uSeed*vec2(37.,17.))+hash(fp+uSeed*vec2(11.,53.)+91.)-1.;
+    float l = dot(c,vec3(.3,.6,.1));
+    float inHole = smoothstep(1.0,.985,length(fp-uCenter)/uS);
+    c += g*mix(.030*(.35+sqrt(l)*(1.-.6*l)), .006, inHole*step(l,.05));
+    o = vec4(c,1.);
+  }`;
+
+  window.MAW_SHADERS = { VERT: VERT, BAKE: BAKE, SCENE: SCENE, DOWN: DOWN, UP: UP, COMP: COMP };
+})();
