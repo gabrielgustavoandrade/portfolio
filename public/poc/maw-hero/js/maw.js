@@ -23,21 +23,21 @@
   // galaxy: cell, x, y, half-size, roll (deg), squash, gain
   var LAYOUT = {
     phone: {
-      cy: .455, shadow: .308, shadowBy: 'w', incl: 6.8, roll: 9, lensK: .31, earthK: .085, milky: [-34, 17, 24],
+      cy: .455, shadow: .232, shadowH: .124, skyK: 1.328, outer: 5.15, shadowBy: 'w', incl: 8.6, roll: 12, lensK: .31, earthK: .085, milky: [-34, 17, 24],
       earth: { x: 1.62, y: -3.42, r: 1.15, lon: -62, lat: 14, tilt: -18 },
       gal: [ // the last value: 0 = far (full lensing, arcs and mirrored twins), 1 = nearer (gentle bend)
-        [0, -.17, .22, .44, 24, 1, 1.4, 0], [2, -.98, -1.50, .62, 10, 1, 1.5, 1], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
-        [3, 1.05, -1.32, .26, 15, 1, 1.1, 1], [4, .9, 2.9, .30, 0, 1, 1.0, 0], [5, .5, -2.2, .20, 30, 1, .9, 0],
+        [0, -.52, .50, .34, 24, 1, .5, 0], [2, -.98, -1.50, .62, 10, 1, 1.5, 1], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
+        [3, 1.05, -1.32, .26, 15, 1, 1.1, 1], [4, 1.15, 4.0, .30, 0, 1, 1.0, 0],
         [6, -1.5, 2.6, .30, -40, 1, .8, 1], [5, -1.6, -3.5, .16, 80, 1, .7, 1], [6, 1.2, .5, .14, 60, 1, .8, 0]
       ]
     },
     desk: {
-      cy: .5, shadow: .19, shadowBy: 'h', incl: 6.8, roll: 9, lensK: .72, earthK: .08, milky: [-34, 17, 24],
+      cy: .5, shadow: .19, skyK: 1, outer: 6.0, shadowBy: 'h', incl: 7.6, roll: 9, lensK: .72, earthK: .08, milky: [-34, 17, 24],
       earth: { x: 3.85, y: .72, r: 1.2, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, .36, .42, .92, 24, 1, 1.35, 0], [2, -3.0, -.35, 1.0, 10, 1, 1.5, 1], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
+        [0, .95, .85, .60, 24, 1, .5, 0], [2, -3.0, -.35, 1.0, 10, 1, 1.5, 1], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
         [3, -1.75, -2.62, .40, 15, 1, 1.2, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
-        [6, .3, -2.25, .42, -14, 1, .8, 1], [5, -1.3, -2.1, .2, 80, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
+        [6, .3, -2.25, .42, -14, 1, .8, 1], [5, -1.3, -2.1, .2, 80, 1, .8, 1]
       ]
     }
   };
@@ -139,7 +139,7 @@
     tex.bend = mkTex(L.M, 1, gl.R32F, gl.RED, gl.FLOAT, L.bend, gl.NEAREST);
     tex.ramp = mkTex(256, 1, gl.RGBA16F, gl.RGBA, gl.FLOAT, buildRamp(), gl.LINEAR);
 
-    var bw = 2048, bh = 1024;
+    var bw = 1024, bh = 2048;                     // the fine detail is radial
     tex.turb = mkTex(bw, bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR, gl.REPEAT);
     var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.turb, 0);
@@ -228,7 +228,7 @@
     var N = [-Math.sin(ro) * Math.cos(i0), Math.cos(ro) * Math.cos(i0), Math.sin(i0)];
     var E1 = norm(mad([1, 0, 0], N, -N[0])), E2 = cross(N, E1);
     var K = Math.tan(Math.asin(BC * Math.sqrt(1 - 1 / D) / D));
-    var shadowCss = (L.shadowBy === 'w' ? Math.min(size.cssW * L.shadow, size.cssH * .165) : Math.min(size.cssH * L.shadow, size.cssW * .125)) * cam.zoom;
+    var shadowCss = (L.shadowBy === 'w' ? Math.min(size.cssW * L.shadow, size.cssH * L.shadowH) : Math.min(size.cssH * L.shadow, size.cssW * .125)) * cam.zoom;
     var cx = .5, cy = 1 - L.cy, k = size.sh / size.cssH, kOut = size.h / size.cssH;
 
     gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(0);
@@ -238,10 +238,10 @@
     gl.uniform3fv(u.uC, C); gl.uniform3fv(u.uR, R); gl.uniform3fv(u.uU, U);
     gl.uniform3fv(u.uN, N); gl.uniform3fv(u.uE1, E1); gl.uniform3fv(u.uE2, E2);
     // two shear phases: each winds up for T seconds, then resets while invisible
-    var T = 26, f0 = (t / T + .25) % 1, f1 = (t / T + .75) % 1, n0 = Math.floor(t / T + .25), n1 = Math.floor(t / T + .75);
-    gl.uniform4f(u.uPh, 5 + T * f0, 5 + T * f1, 1 - Math.abs(2 * f0 - 1), 1 - Math.abs(2 * f1 - 1));
+    var T = 13, f0 = (t / T + .25) % 1, f1 = (t / T + .75) % 1, n0 = Math.floor(t / T + .25), n1 = Math.floor(t / T + .75);
+    gl.uniform4f(u.uPh, 2 + T * f0, 2 + T * f1, 1 - Math.abs(2 * f0 - 1), 1 - Math.abs(2 * f1 - 1));
     gl.uniform4f(u.uPo, (n0 * .381) % 1, (n0 * .618) % 1, (n1 * .381 + .5) % 1, (n1 * .618 + .37) % 1);
-    gl.uniform1f(u.uLensK, L.lensK); gl.uniform1f(u.uEarthK, L.earthK);
+    gl.uniform1f(u.uTime, t); gl.uniform1f(u.uOut, L.outer); gl.uniform1f(u.uLensK, L.lensK); gl.uniform1f(u.uEarthK, L.earthK);
     gl.uniform1f(u.uGlow, cam.glow); gl.uniform1f(u.uEnc, half ? 0 : 1); gl.uniform1f(u.uStarGain, Math.pow(Math.min(1, size.sh / size.h), 1.3)); // smaller buffer, bigger star image: keep the flux
     gl.uniform1f(u.uSkyOn, fade.sky); gl.uniform1f(u.uGalOn, fade.gal); gl.uniform1f(u.uEarthOn, fade.earth);
     // sky placement
@@ -253,7 +253,7 @@
     };
     var gd = [], gx = [], gy = [], gr = [], gg = [], gk = [];
     L.gal.forEach(function (g) {
-      var d = dir(g[1], g[2]), f = frame(d, g[4]), sz = g[3] * K, c = CELLS[g[0]];
+      var sk = g[7] ? L.skyK : 1, d = dir(g[1] * sk, g[2] * sk), f = frame(d, g[4]), sz = g[3] * K * sk, c = CELLS[g[0]];
       gd.push.apply(gd, d); gx.push.apply(gx, scl(f[0], 1 / sz)); gy.push.apply(gy, scl(f[1], 1 / (sz * g[5]))); gr.push.apply(gr, c); gg.push(g[6]); gk.push(g[7]);
     });
     gl.uniform3fv(u.uGd, gd); gl.uniform3fv(u.uGx, gx); gl.uniform3fv(u.uGy, gy); gl.uniform4fv(u.uGr, gr); gl.uniform1fv(u.uGg, gg); gl.uniform1fv(u.uGk, gk);
@@ -265,8 +265,8 @@
     var col = [0, 1, 2].map(function (c) { return m2(m1([rows[0][c], rows[1][c], rows[2][c]])); });
     gl.uniformMatrix3fv(u.uMW, false, [].concat(col[0], col[1], col[2]));
     // Earth: lit from the hole, so the day side always faces the disk
-    var e = L.earth, ed = dir(e.x, e.y), ef = frame(ed, 0), el2 = Math.hypot(e.x, e.y);
-    gl.uniform3fv(u.uEd, ed); gl.uniform3fv(u.uEx, ef[0]); gl.uniform3fv(u.uEy, ef[1]); gl.uniform1f(u.uErad, e.r * K);
+    var e = L.earth, ed = dir(e.x * L.skyK * (1 + (L.skyK - 1) * .06), e.y * L.skyK * (1 + (L.skyK - 1) * .06)), ef = frame(ed, 0), el2 = Math.hypot(e.x, e.y);
+    gl.uniform3fv(u.uEd, ed); gl.uniform3fv(u.uEx, ef[0]); gl.uniform3fv(u.uEy, ef[1]); gl.uniform1f(u.uErad, e.r * K * (1 + (L.skyK - 1) * .65));
     gl.uniform3fv(u.uEl, norm([-e.x / el2, -e.y / el2, -.16]));
     var lon = (e.lon + t * .9) * RAD, lat = e.lat * RAD, ti = e.tilt * RAD;
     var rot = function (v) { // view -> tilt -> latitude -> longitude
