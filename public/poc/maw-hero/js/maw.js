@@ -23,21 +23,21 @@
   // galaxy: cell, x, y, half-size, roll (deg), squash, gain
   var LAYOUT = {
     phone: {
-      cy: .455, shadow: .232, shadowH: .124, skyK: 1.328, outer: 5.15, shadowBy: 'w', incl: 8.6, roll: 12, lensK: .31, earthK: .085, milky: [-34, 17, 24],
+      cy: .455, shadow: .3, shadowH: .165, skyK: 1, outer: 8.25, dust: 1.05, shadowBy: 'w', incl: 6.8, roll: 8, lensK: .31, earthK: .085, milky: [-34, -10, 24],
       earth: { x: 1.62, y: -3.42, r: 1.15, lon: -62, lat: 14, tilt: -18 },
       gal: [ // the last value: 0 = far (full lensing, arcs and mirrored twins), 1 = nearer (gentle bend)
-        [0, -.52, .50, .34, 24, 1, .5, 0], [2, -.98, -1.50, .62, 10, 1, 1.5, 1], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
-        [3, 1.05, -1.32, .26, 15, 1, 1.1, 1], [4, 1.15, 4.0, .30, 0, 1, 1.0, 0],
+        [0, -.17, .22, .44, 24, 1, 1.4, 0], [2, -.98, -1.50, .62, 10, 1, 1.5, 1], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1],
+        [3, 1.05, -1.32, .26, 15, 1, 1.1, 1], [4, .9, 2.9, .30, 0, 1, 1.0, 0], [5, .5, -2.2, .20, 30, 1, .9, 0],
         [6, -1.5, 2.6, .30, -40, 1, .8, 1], [5, -1.6, -3.5, .16, 80, 1, .7, 1], [6, 1.2, .5, .14, 60, 1, .8, 0]
       ]
     },
     desk: {
-      cy: .5, shadow: .19, skyK: 1, outer: 6.0, shadowBy: 'h', incl: 7.6, roll: 9, lensK: .72, earthK: .08, milky: [-34, 17, 24],
+      cy: .5, shadow: .19, skyK: 1, outer: 8.25, dust: 1.2, shadowBy: 'h', incl: 6.8, roll: 8, lensK: .72, earthK: .08, milky: [-34, 17, 24],
       earth: { x: 3.85, y: .72, r: 1.2, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, .95, .85, .60, 24, 1, .5, 0], [2, -3.0, -.35, 1.0, 10, 1, 1.5, 1], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
+        [0, .36, .42, .92, 24, 1, 1.35, 0], [2, -3.0, -.35, 1.0, 10, 1, 1.5, 1], [1, 3.25, -1.28, .72, -16, 1, 1.0, 1],
         [3, -1.75, -2.62, .40, 15, 1, 1.2, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
-        [6, .3, -2.25, .42, -14, 1, .8, 1], [5, -1.3, -2.1, .2, 80, 1, .8, 1]
+        [6, .3, -2.25, .42, -14, 1, .8, 1], [5, -1.3, -2.1, .2, 80, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
       ]
     }
   };
@@ -135,7 +135,7 @@
 
     var L = MAW._lut || (MAW._lut = buildLUTs());
     log('luts');
-    tex.orbit = mkTex(L.N, L.N, gl.R16F, gl.RED, gl.FLOAT, L.orbit, gl.LINEAR);
+    tex.orbit = mkTex(L.N, L.N, gl.R32F, gl.RED, gl.FLOAT, L.orbit, gl.NEAREST);
     tex.bend = mkTex(L.M, 1, gl.R32F, gl.RED, gl.FLOAT, L.bend, gl.NEAREST);
     tex.ramp = mkTex(256, 1, gl.RGBA16F, gl.RGBA, gl.FLOAT, buildRamp(), gl.LINEAR);
 
@@ -241,7 +241,7 @@
     var T = 13, f0 = (t / T + .25) % 1, f1 = (t / T + .75) % 1, n0 = Math.floor(t / T + .25), n1 = Math.floor(t / T + .75);
     gl.uniform4f(u.uPh, 2 + T * f0, 2 + T * f1, 1 - Math.abs(2 * f0 - 1), 1 - Math.abs(2 * f1 - 1));
     gl.uniform4f(u.uPo, (n0 * .381) % 1, (n0 * .618) % 1, (n1 * .381 + .5) % 1, (n1 * .618 + .37) % 1);
-    gl.uniform1f(u.uTime, t); gl.uniform1f(u.uOut, L.outer); gl.uniform1f(u.uLensK, L.lensK); gl.uniform1f(u.uEarthK, L.earthK);
+    gl.uniform1f(u.uTime, t); gl.uniform1f(u.uOut, L.outer); gl.uniform1f(u.uDust, L.dust); gl.uniform1f(u.uLensK, L.lensK); gl.uniform1f(u.uEarthK, L.earthK);
     gl.uniform1f(u.uGlow, cam.glow); gl.uniform1f(u.uEnc, half ? 0 : 1); gl.uniform1f(u.uStarGain, Math.pow(Math.min(1, size.sh / size.h), 1.3)); // smaller buffer, bigger star image: keep the flux
     gl.uniform1f(u.uSkyOn, fade.sky); gl.uniform1f(u.uGalOn, fade.gal); gl.uniform1f(u.uEarthOn, fade.earth);
     // sky placement

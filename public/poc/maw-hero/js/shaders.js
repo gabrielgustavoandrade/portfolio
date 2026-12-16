@@ -52,13 +52,13 @@
   uniform sampler2D uOrbit, uBend, uRamp, uTurb, uMilky, uAtlas, uDay, uNight, uCS;
   uniform vec4 uPh;                    // tau0, tau1, w0, w1 of the two shear phases
   uniform vec4 uPo;                    // texture offsets of the two phases
-  uniform float uLensK, uEarthK, uGlow, uSkyOn, uGalOn, uEarthOn, uEnc, uStarGain, uTime, uOut;
+  uniform float uLensK, uEarthK, uGlow, uSkyOn, uGalOn, uEarthOn, uEnc, uStarGain, uTime, uOut, uDust;
   uniform mat3 uMW;
-  const int NG = 8;
+  const int NG = 9;
   uniform vec3 uGd[NG], uGx[NG], uGy[NG]; uniform vec4 uGr[NG]; uniform float uGg[NG], uGk[NG];
   uniform vec3 uEd, uEx, uEy, uEl; uniform float uErad; uniform mat3 uErot;
 
-  const float PI = 3.14159265359, BC = 2.59807621, R_IN = 2.62, OMEGA0 = .56;
+  const float PI = 3.14159265359, BC = 2.59807621, R_IN = 3., OMEGA0 = .46;
 
   // signed cube root spreads texels around the critical impact parameter, where the bending diverges
   float cbrtS(float x){ return sign(x)*pow(abs(x),1./3.); }
@@ -70,7 +70,9 @@
   }
   float orbitU(float b, float phi){
     vec2 n = vec2(textureSize(uOrbit,0));
-    return texture(uOrbit, (vec2(phi/(3.*PI), clamp(lutX(b),0.,1.))*(n-1.)+.5)/n).r;
+    // full floats, filtered by hand: half floats step by a quarter of a strand at r = 6 and turn the gas into dots
+    vec2 x = vec2(phi/(3.*PI), clamp(lutX(b),0.,1.))*(n-1.), i = min(floor(x),n-2.), f = x-i; ivec2 c = ivec2(i);
+    return mix(mix(texelFetch(uOrbit,c,0).r,texelFetch(uOrbit,c+ivec2(1,0),0).r,f.x), mix(texelFetch(uOrbit,c+ivec2(0,1),0).r,texelFetch(uOrbit,c+1,0).r,f.x), f.y);
   }
   vec3 planck(float T){ return texture(uRamp, vec2(clamp((T-1000.)/15000.,0.,1.)*(255./256.)+.5/256., .5)).rgb; }
 
@@ -79,14 +81,14 @@
     float om = OMEGA0*pow(R_IN/r,1.5), dom = -1.5*om/r;
     vec2 uv = vec2((th + om*tau)/(2.*PI), r/8.) + off;
     vec2 gx = vec2((dthx + dom*tau*drx)/(2.*PI), drx/8.), gy = vec2((dthy + dom*tau*dry)/(2.*PI), dry/8.);
-    return textureGrad(uTurb, uv, gx, gy);
+    return textureGrad(uTurb, uv, gx*1.6, gy*1.6);   // a little soft on purpose: strands under a pixel turn into dots
   }
-  vec4 disk(float r, vec2 h, float lz, vec2 hx, vec2 hy){
+  vec4 disk(float r, vec2 h, float lz, vec2 hx, vec2 hy, float near){
     float r2 = r*r, th = atan(h.y,h.x);
     float dthx = (h.x*hx.y-h.y*hx.x)/r2, dthy = (h.x*hy.y-h.y*hy.x)/r2;
     float drx = dot(h,hx)/r, dry = dot(h,hy)/r;
     // slow large-scale structure: turns rigidly, so it never winds up into rings
-    vec4 lo = textureLod(uTurb, vec2((th+.30*uTime)/(2.*PI), r/13.+.21), 2.);
+    vec4 lo = textureLod(uTurb, vec2((th+.30*uTime)/(2.*PI), r/13.+.21), 4.2);   // smooth on purpose: the filter below cannot see how it bends r
     float rw = r + (lo.g-.6)*.38;                         // bends whole bundles of filaments off the circle
     vec4 a = turb(th,rw,dthx,dthy,drx,dry,uPh.x,uPo.xy), b = turb(th,rw,dthx,dthy,drx,dry,uPh.y,uPo.zw);
     // keep the contrast constant while the two sheared phases cross-fade
@@ -97,25 +99,25 @@
     float om = sqrt(.5/(r2*r));
     float g = sqrt(max(0.,1.-1.5/r))/(1.-om*lz);
 
-    // ---- gas ----
-    float x = r/R_IN, xo = (r-R_IN)/(uOut-R_IN);
-    float strands = smoothstep(.42,.90,n.r), wisps = smoothstep(.38,.90,n.g), clumps = smoothstep(.22,.80,n.b);
-    float patchy = smoothstep(.22,.78,lo.b);
-    float rise = smoothstep(1.,1.10+.16*lo.g,x);
-    // ragged rim: the clumps push the edge in and out, filaments outlive the gas between them
-    float e = xo + (.5-n.b)*.50 + (.5-lo.b)*.40 + (.45-wisps)*.24;
-    float edge = 1.-smoothstep(.58,1.16,e);
-    float rift = smoothstep(.10,.62,n.b*.65+lo.b*.45);   // dark tears
-    float body = (.40 + .50*wisps*(.40+clumps) + .60*strands*(.30+clumps) + .50*clumps*clumps)*mix(.20,1.,rift)*(.65+.60*patchy);
-    body += n.a*.55*strands*smoothstep(.2,.8,xo);
+    // ---- gas: a narrow white-hot core, a softer tail, and a faint sheet of embers that fills the frame ----
+    float x = R_IN/r;
+    float f = 1.25*(n.r-.66) + 1.30*(n.g-.64) + .50*(n.b-.5);              // filaments, centred on zero
+    float sway = .34*(lo.g-.6) + .26*(lo.b-.5) + .10*(n.b-.5);            // bends the core off a perfect circle
+    float dist = r-3.66+sway, xo = smoothstep(3.9,5.6,r);
+    float edge = 1.-smoothstep(4.9,uOut,r+(.5-n.b)*1.5*xo);
+    float fr = length(vec2(drx,dry)), c0 = .17+.20*near+.06*f, cw = sqrt(c0*c0+fr*fr*.8), core = exp(-dist*dist/(cw*cw))*c0/cw;
+    float td = (dist-.30)/(dist<.30?.50:1.15), tail = exp(-td*td);
+    float streak = exp(3.3*f/(1.+fr*fr*90.));              // contrast eases off where a pixel covers several strands
+    float torn = mix(1.,smoothstep(.12,.62,n.b*.65+lo.b*.45)*1.35,.35+.5*xo);   // dark tears, strongest in the outer gas
+    float em = (core*(.74+.50*streak)*mix(.72,1.25,smoothstep(.18,.66,n.b*.75+lo.b*.25)) + (.70*tail+.15*exp(-abs(dist)*.60))*streak*torn + .055*exp(-abs(dist)*.45))*edge*smoothstep(3.,3.32,r);
 
-    // compress the smooth envelope, not the detail: the hot side keeps its filaments instead of clipping
-    float beam = max(pow(g,2.2),.16);
-    float env = 13.*pow(x,-1.75)*beam; env = env/(1.+env*.36);
-    // temperature follows the shift and the gas density, so gaps cool to ember instead of going brown
-    float T = 3350.*pow(x,-.55)*pow(g,1.05)*(.60+.42*min(body,1.35))*(.72+.28*rise);
-    vec3 col = planck(max(T,1400.))*env*body*rise*edge*uGlow;
-    float al = rise*smoothstep(0.,.55,edge)*clamp(.55+.60*body,0.,.98);
+    // thin-disk temperature times the shift; denser gas is hotter, so gaps cool to deep red
+    float ph = pow(x*x*x*(1.-sqrt(x)),.25)/.488*g;
+    float T = 7000.*ph*(.44+.74*smoothstep(.05,1.7,em));
+    vec3 bb = planck(max(T,1500.)); bb.gb = pow(bb.gb,vec2(2.05,2.2));
+    em *= max(.20,ph*ph*ph)*4.6; em /= 1.+em*.07;                         // the hot side keeps some structure
+    vec3 col = bb*em*uGlow;
+    float al = smoothstep(3.,3.25,r)*(1.-smoothstep(4.35,6.6,r));
     return vec4(col,al);
   }
 
@@ -125,6 +127,7 @@
     uint a = hu(uint(c.x+4096)+hu(uint(c.y+4096)+hu(uint(f*31+s*977+7)))); uint b = hu(a+1u), d = hu(b+2u), e = hu(d+3u);
     return vec4(a,b,d,e)/4294967295.;
   }
+  vec2 gTan; float gSq;                  // screen tangent around the hole, and 1 - 1/stretch^2 along it
   vec3 starLayer(vec3 d, vec3 dx, vec3 dy, float det, vec3 gm, float N, float dens, int s, float sig, float mu, float cloud){
     vec3 ad = abs(d); int f; vec2 q; float m;
     if(ad.z>=ad.x&&ad.z>=ad.y){ f=d.z>0.?0:1; m=ad.z; q=d.xy/m; }
@@ -137,7 +140,7 @@
     vec3 dl = normalize(sd)-d;
     float A = dot(dl,dx), B = dot(dl,dy);
     vec2 px = vec2(gm.z*A-gm.y*B, gm.x*B-gm.y*A)/det;   // screen offset in pixels
-    float r2 = dot(px,px);
+    float al = dot(px,gTan), r2 = dot(px,px)-al*al*gSq;
     float cellPx = 1./(N*sqrt(max(gm.x,gm.z)));         // fade where one cell shrinks below the star image
     float mag = pow(k.w,7.);
     float I = (.10+1.5*mag)*exp(-r2/(2.*sig*sig*(1.+.9*mag)));
@@ -146,7 +149,7 @@
     return mix(vec3(1),planck(T),.65)*I*mu*smoothstep(2.5,7.,cellPx);
   }
 
-  vec3 skyColor(vec3 d, vec3 dx, vec3 dy, vec3 e, vec3 ex, vec3 ey, float pxAng, float dif){
+  vec3 skyColor(vec3 d, vec3 dx, vec3 dy, vec3 e, vec3 ex, vec3 ey, float pxAng, float dif, float gdif){
     vec3 gm = vec3(dot(dx,dx),dot(dx,dy),dot(dy,dy));
     float det = max(gm.x*gm.z-gm.y*gm.y, 1e-20);
     float mu = clamp(pxAng*pxAng/sqrt(det), 0., 4.);
@@ -157,7 +160,7 @@
     float lod = log2(max(foot*3072./(2.*PI),1e-4));
     vec3 mw = textureLod(uMilky, eq, max(lod,0.)).rgb; mw *= mw;
     float ml = dot(mw,vec3(.33));
-    vec3 col = mw*mix(vec3(.80,.93,1.15),vec3(1.06,.97,.88),min(ml*2.,1.))*(.03+.34*min(ml*1.8,1.))*uSkyOn*dif;
+    vec3 col = mw*mix(vec3(.80,.93,1.15),vec3(1.06,.97,.88),min(ml*2.,1.))*(.02+.36*min(ml*1.8,1.))*vec3(1.1,.95,.83)*uDust*uSkyOn*dif;
     float cloud = .55 + uSkyOn*min(1.6, ml*7.);
     float sig = .62*max(1.,uS/210.);
     vec3 st = starLayer(d,dx,dy,det,gm,210.,.46,1,sig*.72,mu,cloud)*.62
@@ -175,7 +178,7 @@
       vec2 hs = uGr[i].zw*.5, uv = uGr[i].xy + (l*vec2(1,-1)+1.)*hs;
       vec2 gx = vec2(dot(vx,uGx[i]),-dot(vx,uGy[i]))*hs, gy = vec2(dot(vy,uGx[i]),-dot(vy,uGy[i]))*hs;
       vec3 g = textureGrad(uAtlas,uv,gx*.75,gy*.75).rgb;
-      col += g*g*(.25+.75*g)*uGg[i]*uGalOn*(nr?1.:dif);
+      col += g*g*(.25+.75*g)*uGg[i]*uGalOn*(nr?1.:gdif);
     }
     return col;
   }
@@ -232,43 +235,44 @@
     float pxB = uK*uD/uS;                             // one pixel, in units of b
 
     vec3 col = vec3(0); float tr = 1.;
-    // three crossings = direct image (front band + arch), underside arc, photon ring. No ray marching: r comes from the LUT.
-    for(int n=0;n<3;n++){
+    // two crossings = direct image (front band + arch) and underside arc; the ring below stands in for all higher images. No ray marching: r comes from the LUT.
+    for(int n=0;n<2;n++){
       float phi = phi1+float(n)*PI;
       float u = orbitU(b,phi), r = 1./max(u,.02);
       vec3 pos = (cos(phi)*uC+sin(phi)*t)*r;
       vec2 h = vec2(dot(pos,uE1),dot(pos,uE2));
       vec2 hx = dFdx(h), hy = dFdy(h);
-      if(r>R_IN && r<R_IN*4.2 && tr>.01){
+      if(r>R_IN && r<uOut+.8 && tr>.01){
         float s = max(length(hx),length(hy));
-        vec4 d = disk(r,h,lz,hx,hy);
-        // the higher images collapse to under a pixel beside b_c and would alias into dashes: fade them by distance in pixels, the ring below stands in
-        float off = (b-BC)/pxB;
-        d *= n==0 ? 1. : n==1 ? smoothstep(2.2,.3,s)*smoothstep(2.5,7.,off) : smoothstep(.9,.15,s)*smoothstep(300.,560.,uS)*smoothstep(2.,5.,off);
+        vec4 d = disk(r,h,lz,hx,hy,n==0?1.-smoothstep(.35,1.35,phi):0.);
+        // the underside arc collapses to under a pixel beside b_c and would alias into dashes: fade it out before that
+        if(n==1) d *= smoothstep(.9,.15,s)*smoothstep(1.09,1.18,b/BC)*vec4(.72,.72,.72,1.);
         col += tr*d.rgb; tr *= 1.-d.a;
       }
     }
-    // photon ring: lit by the gas it images, so it flares, thins and breaks with the disk
-    float ringW = max(.0019*BC,pxB*.55), ringB = (b-BC*1.0015)/ringW;
+    // photon ring: one even warm line, never thinner than the pixel grid can draw, with a soft skirt.
+    // The gas it images only breathes in it; it does not break it.
+    float ringW = max(.0052*BC,pxB*1.3), ringB = (b-BC*1.0015)/ringW;
     vec3 ring = vec3(0);
-    if(abs(ringB)<5.){
+    if(abs(b-BC)<.12){
       vec3 rh = cos(phi1)*uC+sin(phi1)*t;
       float rth = (atan(dot(rh,uE2),dot(rh,uE1))+OMEGA0*uTime)/(2.*PI);
-      vec4 q = textureLod(uTurb, vec2(rth,.37), 3.);
-      float gas = smoothstep(.45,.63,q.b)*(.4+.6*smoothstep(.50,.78,q.g));
-      float ringDop = pow(1./(1.-.36*lz/BC),3.4);
-      ringB /= .85+.45*gas*min(ringDop,1.5);
-      ring = planck(2700.*pow(ringDop,.28))*exp(-ringB*ringB)*min(ringDop,2.4)*(.015+1.15*gas)*pow(.0110/max(ringW,.0110),.8)*uGlow;
+      float gas = smoothstep(.30,.70,textureLod(uTurb, vec2(rth,.37), 4.).b);
+      float lift = (.50+.34*lz/BC)*(.72+.5*gas);
+      float sk = (b-BC)/(.0115*BC);
+      ring = (vec3(1.,.44,.17)*exp(-ringB*ringB) + vec3(1.,.20,.05)*.06*exp(-sk*sk))*lift*1.5*uGlow;
     }
 
     float psi0 = PI-al, dl = bend(max(b,BC+1e-5))-psi0;
-    float open = smoothstep(.5,5.,(b-BC)/pxB);         // the sky piles up infinitely thin at b_c: same pixel fade
+    float open = smoothstep(3.,14.,(b-BC)/pxB);         // the sky piles up infinitely thin at b_c: same pixel fade
     float psi = psi0+uLensK*dl, psiE = psi0+uEarthK*dl;
     vec3 ds = cos(psi)*uC+sin(psi)*t, de = cos(psiE)*uC+sin(psiE)*t;
     vec3 dsx = dFdx(ds), dsy = dFdy(ds), dex = dFdx(de), dey = dFdy(de);
+    gTan = vec2(-pd.y,pd.x);
+    float mt = uK/(uS*max(length(gTan.x*dsx+gTan.y*dsy),1e-7)), is = 1./clamp(mt,1.,5.); gSq = 1.-is*is;
     if(open>0. && tr>.004){
       vec4 e = earth(de,dex,dey);
-      vec3 s = e.a<.995 ? skyColor(ds,dsx,dsy,de,dex,dey,uK/uS,smoothstep(1.25,1.95,b/BC)) : vec3(0);
+      vec3 s = e.a<.995 ? skyColor(ds,dsx,dsy,de,dex,dey,uK/uS,smoothstep(1.55,2.35,b/BC),smoothstep(1.10,1.30,b/BC)) : vec3(0);
       col += tr*open*(s*(1.-e.a)+e.rgb);
     }
     col += tr*ring;
@@ -313,7 +317,11 @@
     vec3 r = dec(texture(uT,vec2(t12.x,t0.y)).rgb)*w12.x*w0.y + dec(texture(uT,vec2(t0.x,t12.y)).rgb)*w0.x*w12.y
       + dec(texture(uT,t12).rgb)*w12.x*w12.y + dec(texture(uT,vec2(t3.x,t12.y)).rgb)*w3.x*w12.y + dec(texture(uT,vec2(t12.x,t3.y)).rgb)*w12.x*w3.y;
     float w = w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;
-    return max(r/w,vec3(0));
+    // stay inside the four nearest texels: no halos or stair-steps around the hot edges
+    ivec2 q = ivec2(c-.5), hi = ivec2(uTRes)-1;
+    vec3 a = dec(texelFetch(uT,clamp(q,ivec2(0),hi),0).rgb), b = dec(texelFetch(uT,clamp(q+ivec2(1,0),ivec2(0),hi),0).rgb),
+         d = dec(texelFetch(uT,clamp(q+ivec2(0,1),ivec2(0),hi),0).rgb), e = dec(texelFetch(uT,clamp(q+1,ivec2(0),hi),0).rgb);
+    return clamp(r/w,min(min(a,b),min(d,e)),max(max(a,b),max(d,e)));
   }
   vec3 film(vec3 v){ // ACES fit (Hill): rolls hot light to white, keeps embers saturated
     v = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;
@@ -325,7 +333,9 @@
     vec2 fp = gl_FragCoord.xy;
     vec3 c = abs(uTRes.x-uRes.x)<1. ? dec(texelFetch(uT,ivec2(fp),0).rgb) : cat(vUv);
     vec3 bl = dec(texture(uB,vUv).rgb);
-    c += bl*uBloom;
+    // warm spill; the shadow keeps most of its black
+    float sh = length(fp-uCenter)/uS;
+    c += (bl*vec3(1.3,1.,.78)+max(bl.r-bl.b,0.)*vec3(1.1,.24,.05))*uBloom*mix(.22,1.,smoothstep(.985,1.03,sh));
     float vg = length((fp-uRes*.5)/uRes); c *= 1.-.42*smoothstep(.36,.78,vg);
     for(int i=0;i<4;i++){
       vec4 r = uRect[i]; vec2 d = max(abs(fp-r.xy)-r.zw,0.);
@@ -336,7 +346,7 @@
     float g = hash(fp+uSeed*vec2(37.,17.))+hash(fp+uSeed*vec2(11.,53.)+91.)-1.;
     float l = dot(c,vec3(.3,.6,.1));
     float inHole = smoothstep(1.0,.985,length(fp-uCenter)/uS);
-    c += g*mix(.030*(.35+sqrt(l)*(1.-.6*l)), .006, inHole*step(l,.05));
+    c += g*mix(.016*(.4+sqrt(l)*(1.-.9*l)), .005, inHole*step(l,.05));
     o = vec4(c,1.);
   }`;
 

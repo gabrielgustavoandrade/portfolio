@@ -50,16 +50,20 @@
   document.addEventListener('pointerleave', function () { hx = hy = 0; restTarget(); });
 
   /* ---------- size and resolution ---------- */
-  var scale = 1, maxScale = 1, dpr = 1;
-  function pickScale() {
+  var scale = 1, start = 1, floor = 1, dpr = 1;
+  function pickScale() {   // start scale: full output resolution, unless that would be over ~4.2 MP of scene pixels
     dpr = Math.min(window.devicePixelRatio || 1, capture ? 3 : 2);   // capture may render true 3x stills
     if (q.has('scale')) return +q.get('scale');
     if (capture) return 1;
-    return coarse || window.innerWidth < 900 ? .62 : (dpr > 1.5 ? .62 : 1);
+    var r = canvas.getBoundingClientRect(), w = r.width || window.innerWidth, h = r.height || window.innerHeight;
+    start = Math.max(.7, Math.min(1, Math.sqrt(4.2e6 / (w * h * dpr * dpr))));
+    floor = Math.min(.8, start);
+    return start;
   }
   function fit() {
     var r = canvas.getBoundingClientRect();
     MAW.resize(r.width, r.height, dpr, scale);
+    skip = 6; acc = []; fast = 0;   // never judge the frames right after a resize
     measure();
   }
   function measure() {   // sky is dimmed under small text only; the text itself is never touched
@@ -71,7 +75,11 @@
     MAW.rects = rects;
   }
   MAW.measure = measure;
-  window.addEventListener('resize', function () { dpr = Math.min(window.devicePixelRatio || 1, capture ? 3 : 2); if (ok) { fit(); kick(); } });
+  window.addEventListener('resize', function () {   // the pixel cap depends on window size and dpr
+    var was = start, s = pickScale();
+    if (!q.has('scale') && !capture) scale = !adaptOn || scale >= was - .001 ? s : Math.min(s, Math.max(floor, scale));
+    if (ok) { fit(); kick(); }
+  });
 
   function frame(dt, moving) {
     if (moving) simT += dt;
@@ -81,12 +89,30 @@
   }
 
   /* ---------- real-time loop ---------- */
-  var raf = 0, last = 0, acc = [], settle = 0;
-  function adapt(ms) {     // trade scene resolution for frame rate, with hysteresis
-    if (q.has('scale') || document.hidden) return;
-    acc.push(ms); if (acc.length < 24) return;
-    var m = acc.sort(function (a, b) { return a - b; })[12]; acc = [];
-    if (m > 21 && scale > .42) { scale = Math.max(.42, scale * (m > 34 ? .72 : .86)); maxScale = scale; fit(); }
+  var raf = 0, last = 0, acc = [], skip = 0, fast = 0, base = 0, adaptOn = true, noClimb = false, climbed = false, readyAt = 0;
+  MAW.ready.then(function () { readyAt = performance.now(); });
+  function resetAdapt() { adaptOn = true; noClimb = climbed = false; base = fast = 0; skip = 6; acc = []; }
+  // Trade scene resolution for frame rate between floor and start (steps of .1); below the floor we accept a lower fps.
+  function adapt(ms, now) {
+    if (q.has('scale') || capture || !adaptOn || document.hidden) return;
+    if (!readyAt || MAW.fading() || now - readyAt < 1000) { acc = []; return; }   // warm-up: compile, uploads, fade-in
+    if (skip > 0) { skip--; return; }
+    acc.push(ms); if (acc.length < 30) return;
+    var span = acc.reduce(function (a, b) { return a + b; }, 0);
+    // mean without the four worst frames: a median would jump between 16 and 33 ms with the display refresh
+    var m = acc.sort(function (a, b) { return a - b; }).slice(0, 26).reduce(function (a, b) { return a + b; }, 0) / 26; acc = [];
+    if (base && scale <= floor + .001) {   // reached the floor: a capped rAF (Low Power Mode) is no faster here, so give the pixels back
+      var b = base; base = 0;
+      if (m > b * .92) { scale = start; adaptOn = false; fit(); return; }
+    }
+    if (m > 21 && scale > floor + .001) {
+      if (climbed) noClimb = true;   // the climb did not hold: never try again
+      else if (!base) base = m;
+      scale = Math.max(floor, +(scale - .1).toFixed(2)); fit();
+    } else if (m < 18 && scale < start - .001 && !noClimb) {
+      fast += span;
+      if (fast >= 6000) { scale = Math.min(start, +(scale + .1).toFixed(2)); climbed = true; fit(); }
+    } else fast = 0;
   }
   function busy() { return held || MAW.fading() || Math.abs(cam.taz - cam.az) + Math.abs(cam.tel - cam.el) + Math.abs(cam.vaz) + Math.abs(cam.vel) > .01; }
   function tick(now) {
@@ -94,13 +120,13 @@
     var ms = last ? now - last : 16.7; last = now;
     var dt = Math.min(.05, ms / 1000);
     frame(dt, !MAW.paused);
-    if (!MAW.paused) { adapt(ms); kick(); }
+    if (!MAW.paused) { adapt(ms, now); kick(); }
     else if (busy()) kick();
     else last = 0;
   }
   function kick() { if (!capture && !raf && !document.hidden) raf = requestAnimationFrame(tick); }
-  document.addEventListener('visibilitychange', function () { last = 0; kick(); });
-  MAW.onPause = function (p) { if (!p && reduce.matches && scale === 1) { scale = pickScale(); if (ok) fit(); } if (p) { hx = hy = 0; restTarget(); } last = 0; kick(); };
+  document.addEventListener('visibilitychange', function () { last = 0; skip = 6; acc = []; fast = 0; kick(); });
+  MAW.onPause = function (p) { if (!p && reduce.matches) { scale = pickScale(); resetAdapt(); if (ok) fit(); } if (p) { hx = hy = 0; restTarget(); } last = 0; skip = 6; acc = []; fast = 0; kick(); };
   MAW.onRestore = function () { if (ok) { fit(); kick(); } };
 
   /* ---------- start ---------- */
