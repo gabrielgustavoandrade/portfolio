@@ -390,7 +390,7 @@
     vec3 c = mix(vec3(.46,.62,1.30),vec3(1.36,.68,.36),smoothstep(.18,.50,s)); return mix(c,vec3(1.50,.42,.08),smoothstep(.48,.76,s)); }
   `;
   var GASF = `#version 300 es
-  precision highp float; in vec2 vP; out vec4 o; uniform sampler2D uTurb; uniform vec2 uFlow; uniform float uGain, uEnc;
+  precision highp float; in vec2 vP; out vec4 o; uniform sampler2D uTurb; uniform vec2 uFlow; uniform float uGain, uEnc, uFeed;
   ` + HEAT + `void main(){
     float s = vP.x, v = vP.y*2.3, q = pow(max(s,1e-4),1./1.5);
     vec4 lo = textureLod(uTurb, vec2(.6*q-uFlow.x+.13, .4), 3.5);
@@ -404,7 +404,10 @@
     d *= mix(1., .18+1.5*smoothstep(.48,.92,fine), close); d /= 1.+d*1.5*close;
     float env = smoothstep(.015,.14,s)*(1.-smoothstep(.86,1.,s));
     vec3 c = heat(s)*d*env*uGain*(.75+.35*smoothstep(.2,.6,s)+4.2*smoothstep(.56,.84,s));
-    o = vec4(uEnc>0. ? sqrt(c/24.) : c, min(.8,body*(.45+.5*wisp))*env*(1.-.85*smoothstep(.5,.72,s))*step(1e-3,uGain));
+    // where it lands the gas is shocked white-hot: a long flare that tapers into the band, lumpy with the same strands and clumps
+    float land = smoothstep(.52,.84,s)*(1.-smoothstep(.88,1.,s));
+    c += mix(vec3(1.5,.46,.10),vec3(1.6,1.02,.58),land*core)*uFeed*land*(exp(-v*v*2.6)*(.10+1.9*smoothstep(.45,.95,fine)*(.35+.65*clump))+.08*body)*uGain;
+    o = vec4(uEnc>0. ? sqrt(c/24.) : c, min(.85,body*(.55+.6*wisp))*env*(1.-.85*smoothstep(.5,.72,s))*step(1e-3,uGain));
   }`;
   // a: place in the stream (or galaxy radius), strand, scatter, brightness. k: 0 star, 1 soft gas, 2 galaxy star.
   var STARV = TIDE + `in vec4 a; in float k; out vec3 vC; out float vS; uniform float uGain;

@@ -20,19 +20,20 @@
   function scl(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
 
   /* ---------- scene layout, in shadow radii from the hole (unlensed positions) ---------- */
-  // gal: cell, x, y, half-size, roll (deg), squash, gain, near (0 = far, full lensing; 1 = nearer, gentle bend)
-  // tide: the galaxy being pulled into the hole. Its core is `at` (or, with `hang`, hung from the last name line so it stays clear of the
+  // gal: cell, x, y, half-size, roll (deg), squash, gain, near (0 = far, full lensing; 1 = nearer, gentle bend), share of the camera swing it ignores
+  // tide: the galaxy being pulled into the hole. Its core is `at` (or, with `hang`, hung from the first name line so it stays clear of the
   // text: px from the right edge and below the name, on a 390 px page). `via` are the stream's way points, [x, y, depth toward the viewer].
+  // feed: strength of the flare where the stream lands in the disk.
   var LAYOUT = {
     phone: {
       cy: .455, shadow: .3, shadowH: .165, skyK: 1, outer: 8.25, dust: 1.05, shadowBy: 'w', incl: 6.8, roll: 8, lensK: .31, earthK: .085, milky: [-34, -10, 24],
-      earth: { x: 1.80, y: -3.95, r: 1.15, lon: -62, lat: 14, tilt: -18, follow: .65 },   // follow: share of the camera swing it ignores, so it never slides behind the galaxy
+      earth: { x: 1.62, y: -3.42, r: 1.15, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, -.17, .22, .44, 24, 1, 1.4, 0], [1, 1.20, 1.80, .46, -24, 1, 1.0, 1], [4, .9, 2.9, .30, 0, 1, 1.0, 0],
+        [0, -.31, .25, .44, 24, 1, 1.4, 0, .7], [5, .5, -2.2, .20, 30, 1, .9, 0], [4, .9, 2.9, .30, 0, 1, 1.0, 0],
         [6, -1.5, 2.6, .30, -40, 1, .8, 1], [5, -1.6, -3.5, .16, 80, 1, .7, 1], [6, 1.2, .5, .14, 60, 1, .8, 0]
       ],
-      tide: { hang: [79, 37], at: [.98, -2.6], size: .62, roll: 24, squash: .62, flip: 1, spin: 1, phase: 200, wide: 1, gain: 1.5, z: -.5,
-        via: [[.40, .16, -.4, 1], [1.49, -1.95, 0, .5], [1.49, -1.30, .5], [1.24, -.66, .9], [.78, -.32, 1.3], [.10, -.33, 1.5], [-.66, -.42, 1.5]] }
+      tide: { hang: [40, 20], at: [1.32, 1.66], size: .7, roll: 62, squash: .6, flip: 1, spin: 1, phase: 200, wide: 1.2, gain: 1.6, feed: 4, z: 0,
+        via: [[-.08, -.46, .2, 1], [1.10, .88, .5], [.84, .38, .9], [.36, 0, 1.3], [-.28, -.22, 1.5], [-1.02, -.32, 1.5]] }
     },
     desk: {
       cy: .5, shadow: .19, skyK: 1, outer: 8.25, dust: 1.2, shadowBy: 'h', incl: 6.8, roll: 8, lensK: .72, earthK: .08, milky: [-34, 17, 24],
@@ -41,7 +42,7 @@
         [0, .36, .42, .92, 24, 1, 1.35, 0], [1, -3.15, 1.02, .42, -16, 1, .8, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
         [6, .3, -2.25, .42, -14, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
       ],
-      tide: { at: [3.05, -.98], size: .72, roll: -20, squash: .6, flip: -1, spin: -1, phase: 20, wide: 1.15, gain: 1.4, z: -.5,
+      tide: { at: [3.05, -.98], size: .72, roll: -20, squash: .6, flip: -1, spin: -1, phase: 20, wide: 1.15, gain: 1.4, feed: 2, z: -.5,
         via: [[-.55, -.22, -.4, 1], [1.95, -1.20, 0], [1.45, -.84, .5], [1.0, -.42, 1.1], [.40, -.32, 1.5], [-.40, -.41, 1.5]] }
     }
   };
@@ -176,10 +177,10 @@
   }
   // Centre line of the stream: Catmull-Rom through the way points, 65 evenly spaced samples. The camera swing moves each point by its depth.
   function tidePath(g, s, A, E) {
-    var at = g.at, nm = MAW.rects[3], f = size.cssW / 390;
+    var at = g.at, nm = MAW.rects[2], f = size.cssW / 390;
     if (g.hang && nm) at = [(size.cssW / 2 - g.hang[0] * f) / s, (MAW.layout().cy * size.cssH - nm.y - nm.h - g.hang[1]) / s];
-    var pts = [[at[0], at[1], g.z]].concat(g.via.map(function (v) {   // 4th value: 1 = relative to the core, .5 = halfway up from it
-      return v[3] === 1 ? [at[0] + v[0], at[1] + v[1], v[2]] : v[3] ? [v[0], at[1] + (g.via[2][1] - at[1]) * v[3], v[2]] : v;
+    var pts = [[at[0], at[1], g.z]].concat(g.via.map(function (v) {   // 4th value: 1 = relative to the core
+      return v[3] ? [at[0] + v[0], at[1] + v[1], v[2]] : v;
     })).map(function (p) { return [p[0] * Math.cos(A) - p[2] * Math.sin(A), p[1] * Math.cos(E) - p[2] * Math.sin(E)]; });
     var raw = [], len = [0], n = pts.length, i, k;
     for (i = 0; i < n - 1; i++) for (k = 0; k < 24; k++) {
@@ -208,7 +209,7 @@
       gl.uniform1f(u.uT, T % 1); gl.uniform1f(u.uWide, g.wide); gl.uniform1f(u.uStar, Math.max(.8, s / 270)); gl.uniform1f(u.uEnc, half ? 0 : 1);
       gl.uniform1f(u.uGain, g.gain * fade.gal * (n === 'GAL' ? 1 : glow));
       if (n === 'GAL') { bind(u, 'uAtlas', 0, tex.atlas); gl.uniform4fv(u.uCell, CELLS[0]); gl.uniform1f(u.uFlip, g.flip); }
-      if (n === 'GAS') { bind(u, 'uTurb', 0, tex.turb); gl.uniform2f(u.uFlow, (.6 * T) % 1, T % 1); }
+      if (n === 'GAS') { bind(u, 'uTurb', 0, tex.turb); gl.uniform2f(u.uFlow, (.6 * T) % 1, T % 1); gl.uniform1f(u.uFeed, g.feed); }
       var m = tide[n.toLowerCase()]; gl.bindVertexArray(m.v); gl.drawArrays(n === 'STAR' ? gl.POINTS : gl.TRIANGLES, 0, m.n);
     });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
@@ -316,7 +317,7 @@
     };
     var gd = [], gx = [], gy = [], gr = [], gg = [], gk = [];
     L.gal.forEach(function (g) {
-      var sk = g[7] ? L.skyK : 1, d = dir(g[1] * sk, g[2] * sk), f = frame(d, g[4]), sz = g[3] * K * sk, c = CELLS[g[0]];
+      var sk = g[7] ? L.skyK : 1, fo = (g[8] || 0) / K, d = dir(g[1] * sk - fo * A, g[2] * sk - fo * E), f = frame(d, g[4]), sz = g[3] * K * sk, c = CELLS[g[0]];
       gd.push.apply(gd, d); gx.push.apply(gx, scl(f[0], 1 / sz)); gy.push.apply(gy, scl(f[1], 1 / (sz * g[5]))); gr.push.apply(gr, c); gg.push(g[6]); gk.push(g[7]);
     });
     gl.uniform3fv(u.uGd, gd); gl.uniform3fv(u.uGx, gx); gl.uniform3fv(u.uGy, gy); gl.uniform4fv(u.uGr, gr); gl.uniform1fv(u.uGg, gg); gl.uniform1fv(u.uGk, gk);
@@ -328,7 +329,7 @@
     var col = [0, 1, 2].map(function (c) { return m2(m1([rows[0][c], rows[1][c], rows[2][c]])); });
     gl.uniformMatrix3fv(u.uMW, false, [].concat(col[0], col[1], col[2]));
     // Earth: lit from the hole, so the day side always faces the disk
-    var e = L.earth, eo = (e.follow || 0) / K, es = L.skyK * (1 + (L.skyK - 1) * .06), ed = dir(e.x * es - eo * A, e.y * es - eo * E), ef = frame(ed, 0), el2 = Math.hypot(e.x, e.y);
+    var e = L.earth, es = L.skyK * (1 + (L.skyK - 1) * .06), ed = dir(e.x * es, e.y * es), ef = frame(ed, 0), el2 = Math.hypot(e.x, e.y);
     gl.uniform3fv(u.uEd, ed); gl.uniform3fv(u.uEx, ef[0]); gl.uniform3fv(u.uEy, ef[1]); gl.uniform1f(u.uErad, e.r * K * (1 + (L.skyK - 1) * .65));
     gl.uniform3fv(u.uEl, norm([-e.x / el2, -e.y / el2, -.16]));
     var lon = (e.lon + t * .9) * RAD, lat = e.lat * RAD, ti = e.tilt * RAD;
