@@ -29,14 +29,16 @@
   function restTarget() { cam.taz = hx; cam.tel = hy; }
   function drift(t) { return [2.6 * Math.sin(t * 2 * Math.PI / 44), .9 * Math.sin(t * 2 * Math.PI / 29)]; }
 
+  function grab(x, y) { held = true; sx = x; sy = y; root.classList.add('is-dragging'); kick(); }
+  function pull(x, y) { var m = Math.min(window.innerWidth, window.innerHeight); cam.taz = soft(-(x - sx) / m * 16, 6); cam.tel = soft((y - sy) / m * 14, 4.5); kick(); }
   window.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('a,button')) return;
-    held = true; sx = e.clientX; sy = e.clientY; root.classList.add('is-dragging'); kick();
+    grab(e.clientX, e.clientY);
   });
   window.addEventListener('pointermove', function (e) {
-    var w = window.innerWidth, h = window.innerHeight, m = Math.min(w, h);
+    var w = window.innerWidth, h = window.innerHeight;
     if (held) {
-      cam.taz = soft(-(e.clientX - sx) / m * 16, 6); cam.tel = soft((e.clientY - sy) / m * 14, 4.5); kick();
+      pull(e.clientX, e.clientY);
     } else if (e.pointerType === 'mouse' && !reduce.matches) {
       hx = -(e.clientX / w - .5) * 3.2; hy = (e.clientY / h - .5) * 1.8; if (!MAW.paused) restTarget();
     }
@@ -50,7 +52,7 @@
   /* ---------- size and resolution ---------- */
   var scale = 1, maxScale = 1, dpr = 1;
   function pickScale() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, capture ? 3 : 2);   // capture may render true 3x stills
     if (q.has('scale')) return +q.get('scale');
     if (capture) return 1;
     return coarse || window.innerWidth < 900 ? .62 : (dpr > 1.5 ? .62 : 1);
@@ -69,7 +71,7 @@
     MAW.rects = rects;
   }
   MAW.measure = measure;
-  window.addEventListener('resize', function () { dpr = Math.min(window.devicePixelRatio || 1, 2); if (ok) { fit(); kick(); } });
+  window.addEventListener('resize', function () { dpr = Math.min(window.devicePixelRatio || 1, capture ? 3 : 2); if (ok) { fit(); kick(); } });
 
   function frame(dt, moving) {
     if (moving) simT += dt;
@@ -113,9 +115,30 @@
     var T = 0, t0 = gsap.ticker.time;
     gsap.updateRoot(t0);
     var tl = UI.buildIntro();
+    window.sceneReady = false;
     var ready = Promise.all([MAW.ready, fonts]).then(function () {
       if (ok) { fit(); MAW.snapFades(); } tl.play(0); gsap.updateRoot(t0); frame(0, false); MAW.finish();
+      window.sceneReady = ok;   // stays false on the poster fallback
     });
+    // Absolute time: the same t (and __maw.script) always gives the same frame. The spring is replayed in fixed
+    // steps, so going backwards restarts from zero. Do not mix with step() on one page load.
+    // __maw.script(t) may return the finger position [x, y] in CSS px, or null when it is up.
+    var H = 1 / 120, N = 0;
+    window.renderAt = function (t) {
+      var n = Math.round(t / H), script = window.__maw.script;
+      if (n < N) { N = 0; held = false; root.classList.remove('is-dragging'); hx = hy = 0; for (var k in cam) cam[k] = 0; }
+      while (N < n) {
+        N++;
+        var p = script && script(N * H);
+        if (p) { if (!held) grab(p[0], p[1]); pull(p[0], p[1]); } else if (held) release();
+        spring(H);
+      }
+      T = simT = t;
+      tl.pause(); tl.totalTime(Math.min(t, tl.duration()), true);
+      var d = drift(t);
+      if (ok) MAW.render(t, cam.az + d[0], cam.el + d[1], 0);
+      MAW.finish();
+    };
     window.__maw = {
       ready: ready,
       webgl: ok,              // false = poster fallback, do not record
