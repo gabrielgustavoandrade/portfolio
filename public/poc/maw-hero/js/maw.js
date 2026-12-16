@@ -22,28 +22,30 @@
   /* ---------- scene layout, in shadow radii from the hole (unlensed positions) ---------- */
   // gal: cell, x, y, half-size, roll (deg), squash, gain, near (0 = far, full lensing; 1 = nearer, gentle bend), share of the camera swing it ignores
   // tide: the galaxy being pulled into the hole. Its core is `at` (or, with `hang`, hung from the first name line so it stays clear of the
-  // text: px from the right edge and below the name, on a 390 px page). `via` are the stream's way points, [x, y, depth toward the viewer].
+  // text: px from the left edge and below the name, on a 390 px page; they scale with the hole). The stream starts on one of the photo's own arms: it follows the arm from
+  // arm[0] to arm[1] (degrees in the photo), peels off there, and goes on through the way points `via`, [x, y, depth toward the viewer].
+  // `exit` is where on the screen disc that peeling point sits (degrees, before tilt and roll).
   // feed: strength of the flare where the stream lands in the disk.
   var LAYOUT = {
     phone: {
       cy: .455, shadow: .3, shadowH: .165, skyK: 1, outer: 8.25, dust: 1.05, shadowBy: 'w', incl: 6.8, roll: 8, lensK: .31, earthK: .085, milky: [-34, -10, 24],
       earth: { x: 1.62, y: -3.42, r: 1.15, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, -.31, .25, .44, 24, 1, 1.4, 0, .7], [5, .5, -2.2, .20, 30, 1, .9, 0], [4, .9, 2.9, .30, 0, 1, 1.0, 0],
+        [0, .31, .25, .44, -24, 1, 1.4, 0, .7], [5, .5, -2.2, .20, 30, 1, .9, 0], [4, .9, 2.9, .30, 0, 1, 1.0, 0],
         [6, -1.5, 2.6, .30, -40, 1, .8, 1], [5, -1.6, -3.5, .16, 80, 1, .7, 1], [6, 1.2, .5, .14, 60, 1, .8, 0]
       ],
-      tide: { hang: [40, 20], at: [1.32, 1.66], size: .7, roll: 62, squash: .6, flip: 1, spin: 1, phase: 200, wide: 1.2, gain: 1.6, feed: 4, z: 0,
-        via: [[-.08, -.46, .2, 1], [1.10, .88, .5], [.84, .38, .9], [.36, 0, 1.3], [-.28, -.22, 1.5], [-1.02, -.32, 1.5]] }
+      tide: { hang: [66, 60], at: [-1.1, 1.3], size: .8, roll: -20, squash: .62, flip: 1, exit: 250, arm: [50, 135], wide: 1.2, gain: 1.6, feed: 4, z: 0,
+        via: [[-.92, .36, .4], [-.38, .07, .9], [.20, .04, 1.2], [.52, -.14, 1.4], [.20, -.33, 1.5], [-.5, -.38, 1.5]] }
     },
     desk: {
       cy: .5, shadow: .19, skyK: 1, outer: 8.25, dust: 1.2, shadowBy: 'h', incl: 6.8, roll: 8, lensK: .72, earthK: .08, milky: [-34, 17, 24],
       earth: { x: 3.85, y: .72, r: 1.2, lon: -62, lat: 14, tilt: -18 },
       gal: [
-        [0, .36, .42, .92, 24, 1, 1.35, 0], [1, -3.15, 1.02, .42, -16, 1, .8, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, -4.3, 1.0, .26, 30, 1, .9, 1],
+        [0, .36, .42, .92, 24, 1, 1.35, 0], [1, 3.2, -1.1, .42, 16, 1, .8, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, 4.1, -1.0, .26, 30, 1, .9, 1],
         [6, .3, -2.25, .42, -14, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
       ],
-      tide: { at: [3.05, -.98], size: .72, roll: -20, squash: .6, flip: -1, spin: -1, phase: 20, wide: 1.15, gain: 1.4, feed: 2, z: -.5,
-        via: [[-.55, -.22, -.4, 1], [1.95, -1.20, 0], [1.45, -.84, .5], [1.0, -.42, 1.1], [.40, -.32, 1.5], [-.40, -.41, 1.5]] }
+      tide: { at: [-3.0, .45], size: .95, roll: -10, squash: .6, flip: 1, exit: 250, arm: [50, 135], wide: 1.3, gain: 1.4, feed: 2, z: -.5,
+        via: [[-2.35, -.22, 0], [-1.6, -.14, .4], [-.85, .05, .8], [-.05, .13, 1.2], [.58, -.10, 1.4], [.22, -.32, 1.5], [-.55, -.39, 1.5]] }
     }
   };
   var CELLS = [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .25, .25], [.75, .5, .25, .25], [.5, .75, .25, .25], [.75, .75, .25, .25]];
@@ -173,42 +175,67 @@
   function buildTide() {
     var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, st = [];
     [[3200, 0], [160, 1], [700, 2]].forEach(function (g) { for (var i = 0; i < g[0]; i++) st.push(rnd(), rnd(), rnd(), rnd(), g[1]); });
-    tide.gal = mesh(grid(24, 24, -1), [2]); tide.gas = mesh(grid(128, 2, 0), [2]); tide.star = mesh(new Float32Array(st), [4, 1]);
+    tide.gal = mesh(grid(24, 24, -1), [2]); tide.gas = mesh(grid(192, 8, 0), [2]); tide.star = mesh(new Float32Array(st), [4, 1]);
   }
-  // Centre line of the stream: Catmull-Rom through the way points, 65 evenly spaced samples. The camera swing moves each point by its depth.
-  function tidePath(g, s, A, E) {
-    var at = g.at, nm = MAW.rects[2], f = size.cssW / 390;
-    if (g.hang && nm) at = [(size.cssW / 2 - g.hang[0] * f) / s, (MAW.layout().cy * size.cssH - nm.y - nm.h - g.hang[1]) / s];
-    var pts = [[at[0], at[1], g.z]].concat(g.via.map(function (v) {   // 4th value: 1 = relative to the core
-      return v[3] ? [at[0] + v[0], at[1] + v[1], v[2]] : v;
-    })).map(function (p) { return [p[0] * Math.cos(A) - p[2] * Math.sin(A), p[1] * Math.cos(E) - p[2] * Math.sin(E)]; });
-    var raw = [], len = [0], n = pts.length, i, k;
-    for (i = 0; i < n - 1; i++) for (k = 0; k < 24; k++) {
-      var a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(n - 1, i + 2)], x = k / 24;
-      raw.push([0, 1].map(function (j) { return .5 * (2 * b[j] + (c[j] - a[j]) * x + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * x * x + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * x * x * x); }));
+  // The photo's long arm, traced with tools/arm-trace.py: radius at an angle (degrees, valid from 50 to 205). GALF has the same curve.
+  function armAt(deg, flip) { var y = deg - 100, r = .44 + .0017 * y + .000017 * y * y; return [r * Math.cos(deg * RAD) * flip, r * Math.sin(deg * RAD)]; }
+  function step3(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  // Same map as `galaxy` in shaders.js: the galaxy's own plane to the sky, with the side facing the hole drawn out.
+  function galaxyAt(q, G) {
+    var c = Math.cos(G.ph), s = Math.sin(G.ph), x = c * q[0] - s * q[1], y = (s * q[0] + c * q[1]) * G.sq, gx = G.cr * x - G.sr * y, gy = G.sr * x + G.cr * y;
+    var d = G.dir, u = gx * d[0] + gy * d[1], v = -gx * d[1] + gy * d[0], near = step3(.05, .85, u), far = step3(.2, .9, -u);
+    u += .42 * near * near - .16 * far * far; v = v * (1 - .34 * near) + .10 * far * far;
+    return [G.at[0] + (d[0] * u - d[1] * v) * G.size, G.at[1] + (d[1] * u + d[0] * v) * G.size];
+  }
+  // Centre line of the stream, 97 evenly spaced samples [x, y, photo x, photo y]: along the arm while it is still in the disc, then a spline
+  // through the way points. The camera swing moves each point by its depth. `cut` is the share of the path that lies in the disc.
+  var NP = 97, ARM_END = 198;
+  function tidePath(t, g, s, A, E) {
+    var at = g.at, nm = MAW.rects[2], f = s / 117, ro = g.roll * RAD, i, k;
+    if (g.hang && nm) at = [(g.hang[0] * f - size.cssW / 2) / s, (MAW.layout().cy * size.cssH - nm.y - nm.h - g.hang[1] * f) / s];
+    var swing = function (p) { return [p[0] * Math.cos(A) - p[2] * Math.sin(A), p[1] * Math.cos(E) - p[2] * Math.sin(E)]; };
+    var C = swing([at[0], at[1], g.z]), hl = Math.hypot(C[0], C[1]);
+    var G = { at: C, size: g.size, sq: g.squash, cr: Math.cos(ro), sr: Math.sin(ro), dir: [-C[0] / hl, -C[1] / hl],
+      ph: (g.exit - (g.flip > 0 ? g.arm[1] : 180 - g.arm[1]) + 5 * Math.sin(t * 2 * PI / 52)) * RAD };   // the disc sways; the arm holds it to the hole
+    var raw = [], deg = [], len = [0], arms = 24;
+    for (i = 0; i <= arms; i++) { deg.push(g.arm[0] + (g.arm[1] - g.arm[0]) * i / arms); raw.push(galaxyAt(armAt(deg[i], g.flip), G)); }
+    // centripetal Catmull-Rom: the steps along the arm and between way points differ a lot, and this one never loops or kinks
+    var last = raw[arms], pts = [raw[arms - 4], last].concat(g.via.map(swing)), n = pts.length, e = pts[n - 1], b4 = pts[n - 2];
+    pts.push([2 * e[0] - b4[0], 2 * e[1] - b4[1]]);
+    for (i = 1; i < n - 1; i++) {
+      var p = [pts[i - 1], pts[i], pts[i + 1], pts[i + 2]], T = [0];
+      for (k = 1; k < 4; k++) T.push(T[k - 1] + Math.sqrt(Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) + 1e-6);
+      var lerp = function (a, b, ta, tb, x) { var w = (x - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; };
+      for (k = 1; k <= 24; k++) {
+        var x = T[1] + (T[2] - T[1]) * k / 24, a1 = lerp(p[0], p[1], T[0], T[1], x), a2 = lerp(p[1], p[2], T[1], T[2], x), a3 = lerp(p[2], p[3], T[2], T[3], x);
+        raw.push(lerp(lerp(a1, a2, T[0], T[2], x), lerp(a2, a3, T[1], T[3], x), T[1], T[2], x));
+      }
     }
-    raw.push(pts[n - 1]);
     for (i = 1; i < raw.length; i++) len.push(len[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
-    var out = new Float32Array(130), total = len[len.length - 1];
-    for (i = 0, k = 0; i < 65; i++) {
-      var t = total * i / 64; while (k < raw.length - 2 && len[k + 1] < t) k++;
-      var w = Math.min(1, (t - len[k]) / (len[k + 1] - len[k]));
-      out[i * 2] = raw[k][0] + (raw[k + 1][0] - raw[k][0]) * w; out[i * 2 + 1] = raw[k][1] + (raw[k + 1][1] - raw[k][1]) * w;
+    var out = new Float32Array(NP * 4), total = len[len.length - 1], cut = len[arms];
+    // past the peeling point the rest of the arm is used up ever more slowly: at first true to the photo, then drawn out longer and longer
+    var left = 0, q0 = armAt(g.arm[1], 1), q1; for (i = 1; i <= 12; i++) { q1 = armAt(g.arm[1] + (ARM_END - g.arm[1]) * i / 12, 1); left += Math.hypot(q1[0] - q0[0], q1[1] - q0[1]); q0 = q1; }
+    for (i = 0, k = 0; i < NP; i++) {
+      var d = total * i / (NP - 1); while (k < raw.length - 2 && len[k + 1] < d) k++;
+      var w = Math.min(1, (d - len[k]) / (len[k + 1] - len[k]));
+      var q = armAt(d < cut ? deg[k] + (deg[k + 1] - deg[k]) * w : g.arm[1] + (ARM_END - g.arm[1]) * (1 - Math.exp(-(d - cut) / (left * g.size))), g.flip);
+      out.set([raw[k][0] + (raw[k + 1][0] - raw[k][0]) * w, raw[k][1] + (raw[k + 1][1] - raw[k][1]) * w, q[0], q[1]], i * 4);
     }
-    return out;
+    return { P: out, G: G, cut: cut / total };
   }
-  var FALL = 26, TURN = 150;   // seconds from the galaxy to the disk, and for one turn of the galaxy
-  function drawTide(t, g, P, s, cx, cy, glow) {
+  var FALL = 26, TURN = 156;   // seconds from the galaxy to the disk, and for one turn of its loose stars
+  function drawTide(t, g, path, s, cx, cy, glow) {
+    var G = path.G;
     gl.bindFramebuffer(gl.FRAMEBUFFER, rt.f); gl.viewport(0, 0, rt.w, rt.h);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    var ro = g.roll * RAD, T = t / FALL;
+    var T = t / FALL;
     ['GAL', 'GAS', 'STAR'].forEach(function (n) {
       var u = use(n);
-      gl.uniform2fv(u.uP, P); gl.uniform2f(u.uMid, 2 * cx - 1, 2 * cy - 1); gl.uniform2f(u.uToClip, 2 * s / rt.w, 2 * s / rt.h);
-      gl.uniform4f(u.uGal, P[0], P[1], g.size, (g.phase * RAD + g.spin * t * 2 * PI / TURN) % (2 * PI)); gl.uniform3f(u.uTilt, Math.cos(ro), Math.sin(ro), g.squash);
+      gl.uniform4fv(u.uP, path.P); gl.uniform1f(u.uCut, path.cut); gl.uniform2f(u.uDir, G.dir[0], G.dir[1]); gl.uniform1f(u.uTurn, (t / TURN) % 1); gl.uniform2f(u.uMid, 2 * cx - 1, 2 * cy - 1); gl.uniform2f(u.uToClip, 2 * s / rt.w, 2 * s / rt.h);
+      gl.uniform4f(u.uGal, G.at[0], G.at[1], g.size, G.ph); gl.uniform3f(u.uTilt, G.cr, G.sr, g.squash);
       gl.uniform1f(u.uT, T % 1); gl.uniform1f(u.uWide, g.wide); gl.uniform1f(u.uStar, Math.max(.8, s / 270)); gl.uniform1f(u.uEnc, half ? 0 : 1);
       gl.uniform1f(u.uGain, g.gain * fade.gal * (n === 'GAL' ? 1 : glow));
-      if (n === 'GAL') { bind(u, 'uAtlas', 0, tex.atlas); gl.uniform4fv(u.uCell, CELLS[0]); gl.uniform1f(u.uFlip, g.flip); }
+      if (n !== 'STAR') { bind(u, 'uAtlas', 1, tex.atlas); gl.uniform4fv(u.uCell, CELLS[0]); gl.uniform1f(u.uFlip, g.flip); gl.uniform1f(u.uPeel, g.arm[1]); }
       if (n === 'GAS') { bind(u, 'uTurb', 0, tex.turb); gl.uniform2f(u.uFlow, (.6 * T) % 1, T % 1); gl.uniform1f(u.uFeed, g.feed); }
       var m = tide[n.toLowerCase()]; gl.bindVertexArray(m.v); gl.drawArrays(n === 'STAR' ? gl.POINTS : gl.TRIANGLES, 0, m.n);
     });
@@ -342,7 +369,7 @@
     bind(u, 'uOrbit', 0, tex.orbit); bind(u, 'uBend', 1, tex.bend); bind(u, 'uRamp', 2, tex.ramp); bind(u, 'uTurb', 3, tex.turb);
     bind(u, 'uMilky', 4, tex.milky); bind(u, 'uAtlas', 5, tex.atlas); bind(u, 'uDay', 6, tex.day); bind(u, 'uNight', 7, tex.night); bind(u, 'uCS', 8, tex.cs);
     draw(rt.f, rt.w, rt.h);
-    drawTide(t, L.tide, tidePath(L.tide, shadowCss / cam.zoom, A, E), shadowCss * k, cx, cy, cam.glow);
+    drawTide(t, L.tide, tidePath(t, L.tide, shadowCss / cam.zoom, A, E), shadowCss * k, cx, cy, cam.glow);
 
     // bloom pyramid
     var src = rt, i;
