@@ -350,117 +350,63 @@
     o = vec4(c,1.);
   }`;
 
-  /* ---------- the galaxy being pulled apart: photo mesh, gas ribbon and stars, drawn over the scene in HDR ---------- */
-  // Units: shadow radii from the hole, y up. uP.xy is the stream's centre line, evenly spaced: it starts on one of the
-  // galaxy's own arms (0), leaves the disc at uCut and ends in the black hole's disk (1). uP.zw is the place in the photo that each sample came from.
-  var TIDE = `#version 300 es
-  precision highp float; precision highp int;
-  uniform vec4 uP[97]; uniform vec2 uMid, uToClip, uDir; uniform vec4 uGal; uniform vec3 uTilt; uniform float uT, uStar, uWide, uCut, uTurn, uFlip;
-  vec2 path(float s, out vec2 n){
-    float x = clamp(s,0.,1.)*96., i = min(floor(x),95.); int k = int(i);
-    vec2 a = uP[k].xy, b = uP[k+1].xy, t0 = uP[min(k+1,96)].xy-uP[max(k-1,0)].xy, t1 = uP[min(k+2,96)].xy-a, t = normalize(mix(t0,t1,x-i));
-    n = vec2(-t.y,t.x); return mix(a,b,x-i);
+  /* ---------- the galaxy being pulled apart: one cloud of points, drawn over the scene in HDR ---------- */
+  // Every point is a place in space (Rs from the hole) and goes through the same light bending as the disk: uLens holds, for an angle from
+  // the camera axis and a radius, how far from the hole's centre the first image lands (built in maw.js from the orbit table).
+  // b.x = 0: a star of the galaxy's body. a = radius, angle, height, seed. It circles the core and lights up while it crosses an arm.
+  // b.x = 1, 2: a star of an arm. Both arms are streams: 1 leaves for the hole, 2 is the far arm, flung the other way. a = place across the
+  //          stream, start time, place through its thickness, seed. uPath holds each stream at even time steps, three rows each:
+  //          centre (w = how far the disk has taken it in, 0..1), width vector (w = brightness), thickness vector (w = size).
+  // b.yzw = size, brightness, colour (0 old .. 1 young, 2 = nebula pink).
+  var TIDEV = `#version 300 es
+  precision highp float; precision highp int; precision highp sampler2D;
+  in vec4 a, b; out vec3 vC; out float vS;
+  uniform sampler2D uPath, uLens;
+  uniform vec3 uC, uR, uU, uGc, uGx, uGy, uGn;
+  uniform vec2 uMid, uToClip, uShift, uT;
+  uniform vec4 uLt;                                   // lens table: cells in angle, cells in radius, first and last radius
+  uniform float uLn, uSpin, uStar, uGain, uReach, uOval, uDark, uArm[17];
+  const float PI = 3.14159265359;
+  float tf(ivec2 k){ return texelFetch(uLens,k,0).r; }
+  vec2 lens(vec3 P){
+    float r = length(P); vec2 q = vec2(dot(P,uR),dot(P,uU));
+    vec2 x = vec2(acos(clamp(dot(P,uC)/r,-1.,1.))/PI*(uLt.x-1.), clamp((r-uLt.z)/(uLt.w-uLt.z),0.,1.)*(uLt.y-1.)), i = min(floor(x),uLt.xy-2.), f = x-i; ivec2 k = ivec2(i);
+    return q/max(length(q),1e-5)*mix(mix(tf(k),tf(k+ivec2(1,0)),f.x), mix(tf(k+ivec2(0,1)),tf(k+1),f.x), f.y);
   }
-  vec2 photo(float s, out vec2 n){                       // the same, in the photo
-    float x = clamp(s,0.,1.)*96., i = min(floor(x),95.); int k = int(i);
-    vec2 a = uP[k].zw, b = uP[k+1].zw, c = mix(a,b,x-i); n = -normalize(c)*uFlip; return c;  // an arm is close to a circle: inward will do for across
-  }
-  float gone(float s){ return (s-uCut)/(1.-uCut); }      // below 0 the arm is still in the disc, then 0..1 along the bridge
-  // as wide as the arm where it leaves the galaxy, a tight neck, then it fans out before the disk takes it
-  float wide(float x){ float a = max(x,0.)/.30, b = (x-.74)/.15; return uWide*(.058 + .030*exp(-a*a) + .032*exp(-b*b))*(1.-.68*smoothstep(.72,.95,x)); }
-  float along(float q){ return pow(q,1.5); }            // gas speeds up as it falls
-  // a step of h across the path. On the inside of a tight bend the steps get shorter, so strands bunch up there and never fold over.
-  vec2 across(float s, float h, vec2 n){
-    vec2 n0, n1, a = path(s-.03,n0), b = path(s+.03,n1); float k = (n0.x*n1.y-n0.y*n1.x)/max(length(b-a),1e-4);
-    return n*h/(1.+max(0.,h*k)*1.2);
-  }
-  // a point of the galaxy's own plane (unit disk) to the sky: spin, tilt, then the tide draws out the side facing the hole (galaxyAt in maw.js is the same map)
-  vec2 galaxy(vec2 g){
-    float c = cos(uGal.w), s = sin(uGal.w); g = vec2(c*g.x-s*g.y, s*g.x+c*g.y);
-    g.y *= uTilt.z; g = vec2(uTilt.x*g.x-uTilt.y*g.y, uTilt.y*g.x+uTilt.x*g.y);
-    vec2 d = uDir, e = vec2(-d.y,d.x); float u = dot(g,d), v = dot(g,e);
-    float near = smoothstep(.05,.85,u), far = smoothstep(.2,.9,-u);
-    u += .42*near*near - .16*far*far; v = v*(1.-.34*near) + .10*far*far;
-    return uGal.xy + (d*u+e*v)*uGal.z;
-  }
-  vec4 clip(vec2 p){ return vec4(uMid+p*uToClip,0.,1.); }
-  `;
-  var SHOT = `uniform sampler2D uAtlas; uniform vec4 uCell; uniform float uFlip;
-  vec4 shot(vec2 p){                                     // the photo, arms brightened and core calmed; a = opacity
-    vec3 g = texture(uAtlas, uCell.xy+(vec2(p.x*uFlip,-p.y)*.5+.5)*uCell.zw).rgb; float r = length(p);
-    return vec4(g*g*(.35+.95*g)*mix(vec3(1.12,.98,.80),vec3(.82,1.,1.32),smoothstep(.15,.6,r))*mix(.62,2.1,smoothstep(.10,.42,r)), min(.97,max(g.r,max(g.g,g.b))*2.));
-  }
-  `;
-  var GALV = TIDE + `in vec2 p; out vec2 vP;
-  void main(){ vP = p; gl_Position = clip(galaxy(p)); }`;
-  var GALF = `#version 300 es
-  precision highp float; in vec2 vP; out vec4 o; uniform float uGain, uEnc, uPeel;
-  ` + SHOT + `void main(){
-    float r = length(vP), th = degrees(atan(vP.y,vP.x*uFlip)); if(th<0.) th += 360.;
-    // the outer part of the long arm is no longer in the disc: the ribbon carries it away
-    float y = th-100., arm = .44+.0017*y+.000017*y*y;
-    float out_ = smoothstep(uPeel-16.,uPeel+14.,th)*(1.-smoothstep(212.,245.,th))*smoothstep(arm-.22,arm-.05,r);
-    vec4 g = shot(vP)*(1.-out_); vec3 c = g.rgb*uGain*smoothstep(1.,.86,r);
-    o = vec4(uEnc>0. ? sqrt(c/24.) : c, g.a*smoothstep(1.,.8,r)*step(1e-3,uGain));
-  }`;
-  // In the disc the ribbon lies exactly on the photo's arm; past uCut it lets go of the disc and follows the path.
-  var GASV = TIDE + `in vec2 p; out vec2 vP, vQ; out float vX, vK;
+  vec3 tint(float c){ return c>1.5 ? vec3(1.55,.40,.55) : mix(vec3(1.40,.82,.42),vec3(.60,.82,1.45),smoothstep(.1,.9,c)); }
+  vec4 path(int k, int row, float f){ return mix(texelFetch(uPath,ivec2(k,row),0),texelFetch(uPath,ivec2(k+1,row),0),f); }
   void main(){
-    vec2 n, m, c = path(p.x,n), q = photo(p.x,m); float x = gone(p.x), w = p.y*.17;
-    vec2 in_ = galaxy(q+m*w)-galaxy(q);
-    vP = p; vQ = q+m*w; vX = x; vK = smoothstep(.55,.95,p.x/uCut);
-    gl_Position = clip(c+mix(in_, across(p.x,p.y*2.3*wide(x),n), smoothstep(0.,.16,x)));
-  }`;
-  var HEAT = `vec3 heat(float s){ // starlight, then gold, then the disk's own ember
-    vec3 c = mix(vec3(.46,.62,1.30),vec3(1.36,.68,.36),smoothstep(.18,.50,s)); return mix(c,vec3(1.50,.42,.08),smoothstep(.48,.76,s)); }
-  `;
-  var GASF = `#version 300 es
-  precision highp float; in vec2 vP, vQ; in float vX, vK; out vec4 o; uniform sampler2D uTurb; uniform vec2 uFlow; uniform float uGain, uEnc, uFeed;
-  ` + HEAT + SHOT + `void main(){
-    float s = vP.x, v = vP.y*2.3, q = pow(max(s,1e-4),1./1.5);
-    vec4 lo = textureLod(uTurb, vec2(.6*q-uFlow.x+.13, .4), 3.5);
-    v += (lo.b-.5)*1.1 + (lo.g-.6)*.9*vP.y;                 // the whole bundle wavers and frays
-    vec4 a = texture(uTurb, vec2(.6*q-uFlow.x, v*.030+.31)), b = texture(uTurb, vec2(q-uFlow.y, v*.011+.67));
-    float thread = smoothstep(.62,1.02,a.r*.62+b.r*.46), wisp = smoothstep(.50,.86,a.g*.5+b.g*.5), clump = smoothstep(.28,.72,a.b);
-    float edge = smoothstep(1.,.72,abs(vP.y)), body = exp(-v*v*.95)*edge, core = exp(-v*v*4.)*edge;
-    float d = body*(.07+2.1*thread*thread*(.35+.65*clump)+.55*wisp*clump) + core*(.07+1.5*thread*(.4+.6*clump));
-    // near the disk the gas is drawn out into fine strands, and compressed so it cannot pile up into a blob
-    float fine = texture(uTurb, vec2(.6*q-uFlow.x+.5, v*.075+.11)).r, x = vX, close = smoothstep(.42,.70,x);
-    d *= mix(1., .18+1.5*smoothstep(.48,.92,fine), close); d /= 1.+d*1.5*close;
-    float env = smoothstep(0.,.10,s)*mix(.25,1.,smoothstep(-.06,.20,x))*(1.-smoothstep(.86,1.,x));
-    vec3 c = heat(x)*d*env*uGain*(.75+.35*smoothstep(.2,.6,x)+.8*smoothstep(.2,.36,x)*smoothstep(.66,.5,x)+4.2*smoothstep(.56,.84,x));
-    // the photo's own arm, drawn out along the path until only gas is left of it
-    vec4 ph = shot(vQ); float pw = vK*smoothstep(1.,.55,abs(vP.y))*(1.-smoothstep(.18,.58,x));
-    c += ph.rgb*mix(vec3(1.15),heat(x)*1.2,smoothstep(.12,.45,x))*pw*uGain*(1.+.5*smoothstep(0.,.2,x));
-    // where it lands the gas is shocked white-hot: a long flare that tapers into the band, lumpy with the same strands and clumps
-    float land = smoothstep(.52,.84,x)*(1.-smoothstep(.88,1.,x));
-    c += mix(vec3(1.5,.46,.10),vec3(1.6,1.02,.58),land*core)*uFeed*land*(exp(-v*v*2.6)*(.10+1.9*smoothstep(.45,.95,fine)*(.35+.65*clump))+.08*body)*uGain;
-    o = vec4(uEnc>0. ? sqrt(c/24.) : c, max(ph.a*pw, min(.85,body*(.55+.6*wisp))*env*(1.-.85*smoothstep(.5,.72,x)))*step(1e-3,uGain));
-  }`;
-  // a: place in the stream (or galaxy radius), strand, scatter, brightness. k: 0 star, 1 soft gas, 2 galaxy star.
-  var STARV = TIDE + `in vec4 a; in float k; out vec3 vC; out float vS; uniform float uGain;
-  ` + HEAT + `float gs(float x){ return (x-.5)*2.2*(.35+abs(x-.5)*1.6); }
-  void main(){
-    vec2 pos; vec3 c; float hot = pow(a.w,5.), I = .22+1.5*hot, sz = uStar*(.50+.38*hot);
-    if(k<1.5){
-      float q = fract(a.x+uT), s = along(q); vec2 n, m = path(s,n);
-      float x = gone(s), id = floor(a.y*9.), w = wide(x)*mix(.7,1.,smoothstep(0.,.2,x));
-      float off = (id/8.-.5)*1.5 + .5*sin(6.2832*(s*1.1+id*.37)) + gs(a.z)*1.15;
-      pos = m+across(s,off*w,n);
-      I *= smoothstep(0.,.14,q)*mix(.6,1.,smoothstep(-.1,.1,x))*(1.-smoothstep(.56,.86,x));
-      c = heat(x);
-      float h = fract(a.y*91.7); c = h<.13 ? mix(vec3(1.5,.42,.62),c,smoothstep(.3,.7,x)) : mix(c,vec3(1.05,1.,.95),h*.30);
-      if(k>.5){ sz = uStar*(5.+9.*a.w); I = .026*smoothstep(0.,.12,x)*(1.-smoothstep(.80,1.,x)); pos = m+across(s,off*w*.8,n); }
-    } else {                                          // stars of the galaxy itself, and the ones shed around it
-      float r = .22+.75*a.x, th = (a.y+uTurn)*6.2832; pos = galaxy(r*vec2(cos(th),sin(th)));
-      I *= .75*(1.-smoothstep(.5,.85,r)); c = a.z<.2 ? vec3(1.5,.45,.65) : mix(vec3(.70,.84,1.25),vec3(1.1,.95,.8),step(.75,a.z));
+    vec3 P, col; float I = b.z, w = 1., sz = b.y;
+    if(b.x<.5){
+      float r = a.x, th = a.y-uSpin/sqrt(r*r+.07);                              // flat rotation curve, solid core
+      float x = min(r/1.5,1.)*16., i = min(floor(x),15.); int k = int(i);
+      float d = th-mix(uArm[k],uArm[k+1],x-i), m = pow(.5+.5*cos(2.*d),3.), disc = smoothstep(.08,.30,r);   // the arm pattern stands still
+      float lane = pow(.5+.5*cos(2.*(d+.50)),5.);                               // dust on the inner edge of each arm
+      I *= mix(1.,(.20+1.5*m)*(1.-.85*lane),disc);
+      col = tint(b.w>1.5 ? b.w : mix(.06,b.w,m*disc));
+      r *= 1.+uOval*smoothstep(.3,1.,r)*cos(2.*th);                             // the tide draws the body out along the line both arms leave on
+      P = uGc+uGx*(r*cos(th))+uGy*(r*sin(th))+uGn*a.z;
+    } else {
+      int row = b.x>1.5 ? 3 : 0;
+      float ph = fract(a.y+(b.x>1.5 ? uT.y : uT.x)), x = ph*(uLn-1.), i = min(floor(x),uLn-2.), f = x-i; int k = int(i);
+      vec4 S = path(k,row,f), A = path(k,row+1,f), B = path(k,row+2,f);
+      P = S.xyz+A.xyz*a.x+B.xyz*a.z;
+      float h = S.w; col = tint(b.w);
+      col = mix(col,vec3(1.45,.80,.36),smoothstep(.02,.30,h)); col = mix(col,vec3(1.50,.42,.10),smoothstep(.35,.95,h));   // the disk heats it: starlight, gold, then the disk's own ember
+      // A.w: a fast stretch of the stream is thin, and the light makes up for that. Dust only where the stream is still cool.
+      if(uDark>0.){ col = vec3(.50,.66,.80)*uDark/uGain; I *= min(A.w,5.)*.17*(1.-smoothstep(0.,.12,h)); } else I *= A.w/(B.w*B.w);   // a puffed-up point holds the same light
+      sz *= B.w;
+      vec3 dd = P-uGc; w = exp(-dot(dd,dd)/(uReach*uReach));
     }
-    vC = c*I*uGain; vS = sz;
-    gl_Position = clip(pos); gl_PointSize = ceil(sz*5.)+1.;
+    float sig = uStar*sz; vS = sig; vC = col*I*uGain;
+    gl_Position = vec4(uMid+(lens(P)+uShift*w)*uToClip,0.,1.); gl_PointSize = ceil(sig*5.)+1.;
   }`;
-  var STARF = `#version 300 es
-  precision highp float; in vec3 vC; in float vS; out vec4 o; uniform float uEnc;
-  void main(){ vec2 d = (gl_PointCoord-.5)*(ceil(vS*5.)+1.); vec3 c = vC*max(0.,exp(-dot(d,d)/(2.*vS*vS))-.04); o = vec4(uEnc>0. ? sqrt(c/24.) : c, 0.); }`;
+  var TIDEF = `#version 300 es
+  precision highp float; in vec3 vC; in float vS; out vec4 o; uniform float uEnc, uDark;
+  void main(){
+    vec2 d = (gl_PointCoord-.5)*(ceil(vS*5.)+1.); vec3 c = vC*max(0.,exp(-dot(d,d)/(2.*vS*vS))-.04);
+    if(uDark>0.) o = vec4(min(c,vec3(.9)),0.); else if(uEnc>0.){ c = min(sqrt(c/24.),c*.2); o = vec4(c,max(c.r,max(c.g,c.b))); } else o = vec4(c,0.);   // 8-bit buffers hold a square root. Thousands of faint points pile up there: add those plainly, screen the bright ones in
+  }`;
 
-  window.MAW_SHADERS = { VERT: VERT, BAKE: BAKE, SCENE: SCENE, DOWN: DOWN, UP: UP, COMP: COMP, GAL: [GALV, GALF], GAS: [GASV, GASF], STAR: [STARV, STARF] };
+  window.MAW_SHADERS = { VERT: VERT, BAKE: BAKE, SCENE: SCENE, DOWN: DOWN, UP: UP, COMP: COMP, TIDE: [TIDEV, TIDEF] };
 })();
