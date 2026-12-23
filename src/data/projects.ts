@@ -8,18 +8,8 @@ export interface ProjectMetric {
   label: string;
 }
 
-export interface ProjectImage {
-  /** Path without extension; a .webp and a .png live side by side in public/. */
-  src: string;
-  width: number;
-  height: number;
-  /** `cover` crops into the frame; `contain` letterboxes on a light mat. */
-  fit: 'cover' | 'contain';
-  position?: string;
-  mobilePosition?: string;
-}
-
-/** Tag, descriptor, summary, highlights and alt text live in i18n/messages. */
+/** Tag, descriptor, summary, highlights and the outcome figure live in i18n/messages.
+ *  No screenshots: the work is presented with type, outcomes and links. */
 export interface Project {
   slug: string;
   index: string;
@@ -28,7 +18,8 @@ export interface Project {
   nowrapTitle?: boolean;
   metrics?: ProjectMetric[];
   links?: ProjectLink[];
-  image: ProjectImage;
+  /** In-page anchor to a live demo further down (#projects). */
+  demo?: string;
   lead?: boolean;
 }
 
@@ -43,14 +34,6 @@ export const projects: Project[] = [
     slug: 'interactive-ai',
     index: '01',
     name: 'InteractiveAI',
-    image: {
-      src: '/images/work/interactiveai-desktop',
-      width: 2880,
-      height: 1800,
-      fit: 'cover',
-      position: '50% 80%',
-      mobilePosition: '50% 20%',
-    },
     lead: true,
   },
   {
@@ -62,24 +45,11 @@ export const projects: Project[] = [
       { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
       { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },
     ],
-    image: {
-      src: '/images/work/sdi-render-readable',
-      width: 1488,
-      height: 368,
-      fit: 'contain',
-    },
+    demo: '#projects',
   },
   {
     slug: 'mms-design-your-own',
     index: '03',
     name: 'M&M’s Design Your Own',
-    image: {
-      src: '/images/work/m-ms-desktop',
-      width: 2880,
-      height: 1800,
-      fit: 'cover',
-      position: '40% 45%',
-      mobilePosition: '50% 6%',
-    },
   },
 ];

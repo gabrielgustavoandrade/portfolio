@@ -6,11 +6,11 @@ import './styles/tokens.css';
 // Console note for curious developers
 console.log(
   '%cHey there, curious developer.',
-  'font-size: 16px; font-weight: 600; color: #f2ebe0;',
+  'font-size: 16px; font-weight: 600; color: #f3ebd8;',
 );
 console.log(
-  '%cReact 18 + TypeScript + Vite · live Earth in Three.js · smart-date-input from npm.\nSay hi: gabrielgustavoandrade@gmail.com',
-  'color: #8b93a7;',
+  '%cReact + TypeScript + Vite · WebGL2 black hole · smart-date-input from npm.\nThree things are hidden on the way home. Say hi: gabrielgustavoandrade@gmail.com',
+  'color: #ffb04a;',
 );
 
 const rootElement = document.getElementById('root');

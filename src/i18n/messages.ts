@@ -16,14 +16,19 @@ export interface ProjectCopy {
   descriptor: string;
   summary?: string;
   highlights?: string[];
-  imageAlt: string;
+  /** Bold outcome shown beside the row: a big value and a short label. */
+  figure: { value: string; label: string };
 }
 
 export interface ExperienceCopy {
   engagement: string;
   period: string;
   points: string[];
+  /** Exact substrings of `points` rendered as bold bone metrics. */
+  metrics: string[];
 }
+
+export type ThreeBodyMode = 'figure8' | 'lagrange' | 'chaos';
 
 const en = {
   meta: {
@@ -52,10 +57,15 @@ const en = {
       'AI agents in production',
       'React, TypeScript, Next.js, Python',
     ],
+    pause: 'Pause motion',
+    resume: 'Resume motion',
   },
   work: {
     label: 'Work',
+    kicker: 'Departure',
     highlights: 'Highlights',
+    links: 'Links',
+    tryLive: 'Try it live ↓',
     projects: {
       'interactive-ai': {
         tag: 'Current',
@@ -65,25 +75,28 @@ const en = {
           'AI workflows',
           'In-product copilot',
         ],
-        imageAlt: 'InteractiveAI platform, public site',
+        figure: { value: 'Now', label: 'Current contract, since Mar 2026' },
       },
       'smart-date-input': {
         tag: 'Open source',
         descriptor: 'Date and time input with natural-language parsing',
         summary: 'React and TypeScript component with keyboard navigation.',
-        imageAlt:
-          'smart-date-input parsing “next friday at 2pm” to Oct 16 at 14:00',
+        figure: {
+          value: 'npm',
+          label: 'Published package, React + TypeScript',
+        },
       },
       'mms-design-your-own': {
         tag: 'via Valtech',
         descriptor:
           'Frontend for the product configurator used to personalize M&M’s in 12 countries.',
-        imageAlt: 'M&M’s Design Your Own color step',
+        figure: { value: '12', label: 'countries' },
       },
     } as Record<string, ProjectCopy>,
   },
   harness: {
     label: 'Agent harness',
+    kicker: 'Deep space',
     status: 'Still in progress',
     lede: 'A factory-style harness for coding agents. An orchestration system routes work between a lead agent and worker agents, and hidden evals grade what they ship.',
     note: 'Private repository while the project is still in progress.',
@@ -95,6 +108,7 @@ const en = {
     ],
     caption:
       'Recorded offline run without a model key; peers reply locally. Temp paths shortened.',
+    imageCredit: 'NGC 1300. Image: NASA, ESA, Hubble Heritage Team.',
   },
   terminal: {
     replay: 'Replay',
@@ -102,10 +116,12 @@ const en = {
   },
   craft: {
     label: 'Open source',
+    kicker: 'First light',
     lede: 'React/TypeScript date and time input with natural-language parsing and keyboard navigation, published as an npm component.',
     keyboard: 'Keyboard',
     keysHint: 'Move through suggestions and select',
     caption: 'Running the published npm package.',
+    imageCredit: 'Milky Way: NASA/Goddard SVS, Gaia DR2.',
   },
   liveDemo: {
     live: 'Live component',
@@ -118,6 +134,7 @@ const en = {
   },
   fourier: {
     label: 'Side project',
+    heading: 'Fourier',
     title: 'Fourier series drawing',
     lede: 'An outline drawn with a Fourier series. Each axis is a chain of rotating circles, and the shape gets more accurate as terms are added.',
     stages: 'circles per axis',
@@ -129,6 +146,8 @@ const en = {
   },
   experience: {
     label: 'Experience',
+    kicker: 'Approach',
+    current: 'Current',
     items: {
       InteractiveAI: {
         engagement: 'Contract',
@@ -138,6 +157,7 @@ const en = {
           'Agent observability, AI workflows, in-product copilot',
           'Security hardening of auth and secrets handling',
         ],
+        metrics: [],
       },
       'Red Ventures': {
         engagement: 'Contract',
@@ -147,6 +167,7 @@ const en = {
           'Strata plan comparison tool',
           'Introduced trunk-based development for a 12-person team',
         ],
+        metrics: ['Millions of users/month', '12-person team'],
       },
       Valtech: {
         engagement: 'Contract',
@@ -156,6 +177,7 @@ const en = {
           "M&M's Design Your Own configurator in 12 countries",
           'Catalyst/LEAP design system cut site rollout times 40%',
         ],
+        metrics: ['7,000+ products', '12 countries', '40%'],
       },
       Pacto: {
         engagement: 'Contract',
@@ -165,26 +187,78 @@ const en = {
           'USD 1M+/day in payments',
           'Component library that cut dev time 35%',
         ],
+        metrics: ['1,000+ daily users', 'USD 1M+/day', '35%'],
       },
     } as Record<string, ExperienceCopy>,
   },
   about: {
     label: 'About',
+    kicker: 'Atmosphere',
     text: "Senior full stack engineer with seven years of experience in consumer platforms, e-commerce and financial services. I've led modernization projects, improved performance on high-traffic systems and mentored developers.",
   },
   contact: {
     label: 'Contact',
+    kicker: 'Landing',
     lede: 'Email is the best way to reach me.',
   },
   footer: {
     label: 'Footer',
+    kicker: 'Home',
     email: 'Email',
     sections: 'On this page',
     contact: 'Contact',
     language: 'Language',
     top: 'Back to top',
-    built: 'Built with React, TypeScript and Three.js.',
-    caption: 'Event horizon. End of page.',
+    built: 'Built with React, TypeScript and WebGL.',
+    caption: 'Home. End of page.',
+    /** Map label on the night Earth. */
+    city: 'Madrid · 40.4° N, 3.7° W',
+    earthLabel:
+      'The night side of Earth over the Iberian Peninsula, with city lights and one city marked.',
+  },
+  eggs: {
+    threeBody: {
+      trigger: 'Open a three-body gravity simulation',
+      title: 'Three bodies',
+      modesLabel: 'Starting orbit',
+      modes: {
+        figure8: 'Figure-8',
+        lagrange: 'Lagrange',
+        chaos: 'Chaos',
+      } as Record<ThreeBodyMode, string>,
+      notes: {
+        figure8:
+          'Three equal masses chasing each other around one figure-eight. Found numerically by Moore (1993); its existence was proven by Chenciner and Montgomery (2000).',
+        lagrange:
+          'Lagrange’s equilateral solution (1772): the triangle keeps its shape and spins.',
+        chaos:
+          'A lopsided start. Tiny differences now become completely different paths later.',
+      } as Record<ThreeBodyMode, string>,
+      caption:
+        'Newtonian gravity, integrated step by step. The three-body problem has no general closed-form solution, so most starting points can only be followed numerically.',
+      drag: 'Drag a body to move it, then let go.',
+      play: 'Play',
+      pause: 'Pause',
+      reset: 'Reset',
+      close: 'Close',
+      canvasLabel:
+        'Simulation of three bodies orbiting under their mutual gravity.',
+    },
+    banana: {
+      trigger: 'A small yellow star',
+      title: 'Antimatter banana',
+      facts: [
+        'Bananas contain potassium-40 (K-40). Roughly once every 1–2 hours, a K-40 atom in a banana emits a positron: an antielectron.',
+        'The positron meets an electron and both annihilate into two 511 keV gamma rays, flying out in opposite directions.',
+        'Your body does it too: about 150 positrons per hour.',
+      ],
+      rays: '511 keV',
+      close: 'Close',
+    },
+    hawking: {
+      trigger: 'A distant amber point',
+      line: 'Hawking radiation (predicted in 1974): black holes aren’t perfectly black. Quantum effects should make them glow faintly and, very slowly, evaporate.',
+    },
   },
 };
 
@@ -217,10 +291,15 @@ const pt: Messages = {
       'Agentes de IA em produção',
       'React, TypeScript, Next.js, Python',
     ],
+    pause: 'Pausar movimento',
+    resume: 'Retomar movimento',
   },
   work: {
     label: 'Trabalhos',
+    kicker: 'Partida',
     highlights: 'Destaques',
+    links: 'Links',
+    tryLive: 'Testar ao vivo ↓',
     projects: {
       'interactive-ai': {
         tag: 'Atual',
@@ -230,25 +309,28 @@ const pt: Messages = {
           'Fluxos de IA',
           'Copiloto no produto',
         ],
-        imageAlt: 'Plataforma InteractiveAI, site público',
+        figure: { value: 'Agora', label: 'Contrato atual, desde Mar 2026' },
       },
       'smart-date-input': {
         tag: 'Open source',
         descriptor: 'Campo de data e hora que entende linguagem natural',
         summary: 'Componente React e TypeScript com navegação por teclado.',
-        imageAlt:
-          'smart-date-input convertendo “next friday at 2pm” em Oct 16 at 14:00',
+        figure: {
+          value: 'npm',
+          label: 'Pacote publicado, React + TypeScript',
+        },
       },
       'mms-design-your-own': {
         tag: 'via Valtech',
         descriptor:
           'Frontend do configurador usado para personalizar M&M’s em 12 países.',
-        imageAlt: 'Etapa de escolha de cores do M&M’s Design Your Own',
+        figure: { value: '12', label: 'países' },
       },
     },
   },
   harness: {
     label: 'Harness de agentes',
+    kicker: 'Espaço profundo',
     status: 'Em andamento',
     lede: 'Um harness no estilo fábrica para agentes de código. Um sistema de orquestração distribui o trabalho entre um agente líder e agentes workers, e evals ocultos avaliam o que eles entregam.',
     note: 'Repositório privado enquanto o projeto está em andamento.',
@@ -260,6 +342,7 @@ const pt: Messages = {
     ],
     caption:
       'Execução gravada offline, sem chave de modelo; os peers respondem localmente. Caminhos temporários encurtados.',
+    imageCredit: 'NGC 1300. Imagem: NASA, ESA, Hubble Heritage Team.',
   },
   terminal: {
     replay: 'Repetir',
@@ -267,10 +350,12 @@ const pt: Messages = {
   },
   craft: {
     label: 'Open source',
+    kicker: 'Primeira luz',
     lede: 'Campo de data e hora em React/TypeScript que entende linguagem natural e tem navegação por teclado, publicado como componente no npm.',
     keyboard: 'Teclado',
     keysHint: 'Navegue pelas sugestões e selecione',
     caption: 'Rodando o pacote publicado no npm.',
+    imageCredit: 'Via Láctea: NASA/Goddard SVS, Gaia DR2.',
   },
   liveDemo: {
     live: 'Componente ao vivo',
@@ -282,7 +367,8 @@ const pt: Messages = {
     locale: 'pt-BR',
   },
   fourier: {
-    label: 'Projeto pessoal',
+    label: 'Projeto paralelo',
+    heading: 'Fourier',
     title: 'Desenho com série de Fourier',
     lede: 'Um contorno desenhado com uma série de Fourier. Cada eixo é uma cadeia de círculos girando, e a forma fica mais precisa a cada termo adicionado.',
     stages: 'círculos por eixo',
@@ -294,6 +380,8 @@ const pt: Messages = {
   },
   experience: {
     label: 'Experiência',
+    kicker: 'Aproximação',
+    current: 'Atual',
     items: {
       InteractiveAI: {
         engagement: 'Contrato',
@@ -303,6 +391,7 @@ const pt: Messages = {
           'Observabilidade de agentes, fluxos de IA, copiloto no produto',
           'Reforço de segurança na autenticação e no tratamento de segredos',
         ],
+        metrics: [],
       },
       'Red Ventures': {
         engagement: 'Contrato',
@@ -312,6 +401,7 @@ const pt: Messages = {
           'Ferramenta de comparação de planos Strata',
           'Introduzi o trunk-based development em uma equipe de 12 pessoas',
         ],
+        metrics: ['Milhões de usuários por mês', 'equipe de 12 pessoas'],
       },
       Valtech: {
         engagement: 'Contrato',
@@ -321,6 +411,7 @@ const pt: Messages = {
           "Configurador M&M's Design Your Own em 12 países",
           'Design system Catalyst/LEAP reduziu em 40% o tempo de lançamento de sites',
         ],
+        metrics: ['mais de 7.000 produtos', '12 países', '40%'],
       },
       Pacto: {
         engagement: 'Contrato',
@@ -330,26 +421,81 @@ const pt: Messages = {
           'Mais de US$ 1 milhão por dia em pagamentos',
           'Biblioteca de componentes que reduziu o tempo de desenvolvimento em 35%',
         ],
+        metrics: [
+          'Mais de 1.000 usuários por dia',
+          'US$ 1 milhão por dia',
+          '35%',
+        ],
       },
     },
   },
   about: {
     label: 'Sobre',
+    kicker: 'Atmosfera',
     text: 'Engenheiro full stack sênior com sete anos de experiência em plataformas de consumo, e-commerce e serviços financeiros. Liderei projetos de modernização, melhorei a performance de sistemas de alto tráfego e fiz mentoria de outros desenvolvedores.',
   },
   contact: {
     label: 'Contato',
+    kicker: 'Pouso',
     lede: 'O melhor jeito de falar comigo é por e-mail.',
   },
   footer: {
     label: 'Rodapé',
+    kicker: 'Casa',
     email: 'E-mail',
     sections: 'Nesta página',
     contact: 'Contato',
     language: 'Idioma',
     top: 'Voltar ao topo',
-    built: 'Feito com React, TypeScript e Three.js.',
-    caption: 'Horizonte de eventos. Fim da página.',
+    built: 'Feito com React, TypeScript e WebGL.',
+    caption: 'Em casa. Fim da página.',
+    city: 'Madri · 40,4° N, 3,7° O',
+    earthLabel:
+      'O lado noturno da Terra sobre a Península Ibérica, com as luzes das cidades e uma cidade marcada.',
+  },
+  eggs: {
+    threeBody: {
+      trigger: 'Abrir uma simulação gravitacional de três corpos',
+      title: 'Três corpos',
+      modesLabel: 'Órbita inicial',
+      modes: {
+        figure8: 'Oito',
+        lagrange: 'Lagrange',
+        chaos: 'Caos',
+      },
+      notes: {
+        figure8:
+          'Três massas iguais perseguindo umas às outras em um único oito. Encontrada numericamente por Moore (1993); sua existência foi provada por Chenciner e Montgomery (2000).',
+        lagrange:
+          'A solução equilátera de Lagrange (1772): o triângulo mantém a forma e gira.',
+        chaos:
+          'Um começo desequilibrado. Diferenças mínimas agora viram trajetórias completamente diferentes depois.',
+      },
+      caption:
+        'Gravidade newtoniana, integrada passo a passo. O problema dos três corpos não tem solução geral em forma fechada, então a maioria dos pontos de partida só pode ser acompanhada numericamente.',
+      drag: 'Arraste um corpo para movê-lo e depois solte.',
+      play: 'Continuar',
+      pause: 'Pausar',
+      reset: 'Reiniciar',
+      close: 'Fechar',
+      canvasLabel:
+        'Simulação de três corpos orbitando sob a gravidade mútua.',
+    },
+    banana: {
+      trigger: 'Uma pequena estrela amarela',
+      title: 'Banana de antimatéria',
+      facts: [
+        'Bananas contêm potássio-40 (K-40). Mais ou menos uma vez a cada 1–2 horas, um átomo de K-40 em uma banana emite um pósitron: um antielétron.',
+        'O pósitron encontra um elétron e os dois se aniquilam em dois raios gama de 511 keV, que saem em direções opostas.',
+        'Seu corpo também faz isso: cerca de 150 pósitrons por hora.',
+      ],
+      rays: '511 keV',
+      close: 'Fechar',
+    },
+    hawking: {
+      trigger: 'Um ponto âmbar distante',
+      line: 'Radiação Hawking (prevista em 1974): buracos negros não são perfeitamente negros. Efeitos quânticos devem fazê-los brilhar fracamente e, muito devagar, evaporar.',
+    },
   },
 };
 

@@ -7,13 +7,16 @@ import { Experience } from '../components/Experience';
 import { Footer } from '../components/Footer';
 import { Fourier } from '../components/Fourier';
 import { Harness } from '../components/Harness';
-import { Hero } from '../components/Hero';
+import { MawHero } from '../components/maw/MawHero';
 import { Work } from '../components/Work';
-import { CosmicBackdrop } from '../components/space/CosmicBackdrop';
-import { SpaceDecor } from '../components/space/SpaceDecor';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
 
+/**
+ * Direction B, "Volta pra casa": the black hole is the farthest point and
+ * scrolling is the trip home. Section order is the route; App.css holds the
+ * tone of each leg (amber -> black + bone -> Earth blue).
+ */
 export function HomePage() {
   const { hash } = useLocation();
   const reducedMotion = usePrefersReducedMotion();
@@ -37,23 +40,15 @@ export function HomePage() {
       <a href="#main-content" className="skip-link">
         {t.skipLink}
       </a>
-      <CosmicBackdrop />
-      <Hero reducedMotion={reducedMotion} />
-      <main id="main-content">
+      <MawHero reducedMotion={reducedMotion} />
+      <main id="main-content" className="journey">
         <Work reducedMotion={reducedMotion} />
-        <SpaceDecor at="harness" />
         <Harness reducedMotion={reducedMotion} />
-        <SpaceDecor at="proof" />
         <CraftProof reducedMotion={reducedMotion} />
-        <SpaceDecor at="craft" />
         <Fourier reducedMotion={reducedMotion} />
-        <SpaceDecor at="experience" />
         <Experience reducedMotion={reducedMotion} />
-        {/* About and Contact share one band on wide screens. */}
-        <div className="closing">
-          <About reducedMotion={reducedMotion} />
-          <Contact reducedMotion={reducedMotion} />
-        </div>
+        <About reducedMotion={reducedMotion} />
+        <Contact reducedMotion={reducedMotion} />
       </main>
       <Footer />
     </div>

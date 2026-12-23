@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/bun.lock"],
+    "includes": ["**", "!!**/dist", "!!**/bun.lock", "!!**/public/maw"],
     "ignoreUnknown": true
   },
   "formatter": {
