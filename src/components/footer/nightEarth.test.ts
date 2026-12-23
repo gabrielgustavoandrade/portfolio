@@ -7,10 +7,12 @@ import {
   IBERIA,
   inPolygon,
   limbPoint,
+  onLand,
   PHONE,
   pathD,
   pivot,
   project,
+  REGIONS,
   TOWNS,
   TWINKLE_GROUPS,
   twinkleOf,
@@ -97,6 +99,57 @@ describe('nightEarth projection', () => {
     );
     expect(wide.cities.length).toBeGreaterThanOrEqual(tight.cities.length);
     expect(wide.madrid).toEqual(tight.madrid);
+  });
+
+  it('covers the whole visible hemisphere, not just Western Europe', () => {
+    for (const [lat, lon] of [
+      [59.9, 10.7], // Oslo
+      [62.5, 15.0], // central Sweden
+      [55.76, 37.62], // Moscow
+      [52.2, 21.0], // Warsaw
+      [44.4, 26.1], // Bucharest
+      [37.98, 23.73], // Athens
+      [39.9, 32.9], // Ankara
+      [30.04, 31.24], // Cairo
+      [24.7, 46.7], // Riyadh
+      [20.0, 0.0], // Sahara
+      [8.0, -2.0], // West Africa
+      [64.5, -19.0], // Iceland
+    ] as const) {
+      expect(onLand(lat, lon)).toBe(true);
+    }
+    for (const [lat, lon] of [
+      [43.0, 34.0], // Black Sea
+      [42.0, 50.5], // Caspian
+      [35.0, 18.0], // Mediterranean
+      [45.0, -20.0], // Atlantic
+    ] as const) {
+      expect(onLand(lat, lon)).toBe(false);
+    }
+  });
+
+  it('keeps the edge of Africa below both frames, with the bottom spill', () => {
+    const africa = REGIONS.find((r) => r.id === 'africa');
+    expect(africa).toBeDefined();
+    const south = Math.min(...(africa?.points.map(([lat]) => lat) ?? [0]));
+    for (const { view } of [DESKTOP, PHONE]) {
+      for (const lon of [-15, 0, 15]) {
+        const p = project(south, lon, view);
+        expect(p.y).toBeGreaterThan(view.h + 200);
+      }
+    }
+  });
+
+  it('lights the Nile and its Delta', () => {
+    const near = (lat: number, lon: number, d: number) =>
+      TOWNS.filter((t) => Math.hypot(t.lat - lat, t.lon - lon) < d).length;
+    expect(near(27.18, 31.18, 0.5)).toBeGreaterThan(8); // Asyut on the Nile
+    expect(near(30.9, 31.1, 0.7)).toBeGreaterThan(40); // the Delta
+    expect(near(25.0, 20.0, 2)).toBe(0); // the Libyan desert stays dark
+    for (const name of ['Cairo', 'Istanbul', 'Moscow', 'Riyadh']) {
+      expect(CITIES.some((c) => c.name === name)).toBe(true);
+    }
+    expect(CITIES[0].name).toBe('Madrid');
   });
 
   it('gives the pivot as percentages of the frame', () => {

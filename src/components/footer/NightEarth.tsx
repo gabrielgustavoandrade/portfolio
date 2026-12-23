@@ -130,7 +130,10 @@ function Frame({ id, framing, unit, label }: FrameProps) {
   const disk = `url(#ne-${id}-disk)`;
 
   return (
-    <div className={`night-earth__frame night-earth__frame--${id}`} style={vars}>
+    <div
+      className={`night-earth__frame night-earth__frame--${id}`}
+      style={vars}
+    >
       <svg {...svgProps} className="night-earth__layer night-earth__base">
         <defs>
           <clipPath id={`ne-${id}-disk`}>
@@ -195,7 +198,15 @@ function Frame({ id, framing, unit, label }: FrameProps) {
             <path
               d={scene.land.join('')}
               fill={LAND}
-              stroke="rgba(159,192,255,0.26)"
+              stroke="rgba(159,192,255,0.13)"
+              strokeWidth="1"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={scene.water.join('')}
+              fill={OCEAN}
+              stroke="rgba(159,192,255,0.13)"
               strokeWidth="1"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"

@@ -1,19 +1,41 @@
-/* Approach: a trajectory line (amber -> bone -> blue) that curves toward
-   an Earth limb glow in the bottom-right corner. */
+/* Approach: a trajectory line (blue, warming to amber) that descends from the
+   rail and ends exactly on an Earth limb in the bottom-right corner, where it
+   collides with the atmosphere (see useImpactBurst). */
 .experience {
+  --pad-b: clamp(120px, 22vw, 240px);
+  --lift: clamp(80px, 24vw, 100px);
   overflow: clip;
-  padding-bottom: clamp(48px, 8vw, 96px);
+  padding-bottom: var(--pad-b);
 }
 
 /* Earth: only a thin atmospheric rim and a soft glow reach into the corner.
-   Real elements (not pseudos) so they can rise with scroll. The wrapper is
-   section-sized and clipped; `.experience .` beats `.section > *`. */
+   The wrapper is section-sized and clipped; its bottom dissolves into the
+   next section (no hard horizontal cut). `.experience .` beats `.section > *`. */
 .experience .experience__limb {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: clip;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--pad-b) * 0.85),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--pad-b) * 0.85),
+    transparent 100%
+  );
+}
+
+/* The planet and everything that happens on it moves as one box (rise with
+   scroll, recoil on impact). Custom props: --ix/--iy impact point, --cx/--cy
+   disc centre, --rd disc radius, --nx/--ny outward normal at the impact. */
+.experience__planet {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--ix, 80%) var(--iy, 80%);
 }
 
 .experience__limb-glow,
@@ -26,7 +48,7 @@
   width: min(150vw, 1500px);
   aspect-ratio: 1;
   right: calc(min(150vw, 1500px) * -0.58);
-  bottom: calc(min(150vw, 1500px) * -0.66);
+  bottom: calc(min(150vw, 1500px) * -0.66 + var(--lift));
   background: radial-gradient(
     circle closest-side,
     transparent 0 66%,
@@ -40,7 +62,7 @@
   width: min(120vw, 1200px);
   aspect-ratio: 1;
   right: calc(min(120vw, 1200px) * -0.62);
-  bottom: calc(min(120vw, 1200px) * -0.66);
+  bottom: calc(min(120vw, 1200px) * -0.66 + var(--lift));
   background: radial-gradient(
     circle closest-side,
     #020a1c 0 91%,
@@ -48,6 +70,150 @@
     rgba(74, 155, 255, 0.5) 98%,
     transparent 100%
   );
+}
+
+/* Heat on the limb: the same rim, painted orange, only near the impact. */
+.experience__heat,
+.experience__ripple {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.experience__heat {
+  background: radial-gradient(
+    circle var(--rd, 0px) at var(--cx, 0) var(--cy, 0),
+    transparent 0 93%,
+    rgba(255, 140, 40, 0.4) 95%,
+    rgba(255, 214, 140, 0.95) 96.6%,
+    rgba(255, 110, 30, 0.65) 98.2%,
+    rgba(255, 120, 40, 0.24) 100%,
+    transparent 108%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle min(340px, 80vw) at var(--ix, 0) var(--iy, 0),
+    #000 0,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle min(340px, 80vw) at var(--ix, 0) var(--iy, 0),
+    #000 0,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+}
+
+/* Shockwave travelling along the limb: a band that expands from the impact. */
+@property --rw {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.experience__ripple {
+  --rw: 0px;
+  background: radial-gradient(
+    circle var(--rd, 0px) at var(--cx, 0) var(--cy, 0),
+    transparent 0 92%,
+    rgba(255, 150, 50, 0.5) 95%,
+    rgba(255, 220, 160, 1) 96.6%,
+    rgba(255, 120, 40, 0.7) 98.4%,
+    transparent 103%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--ix, 0) var(--iy, 0),
+    transparent calc(var(--rw) - 120px),
+    #000 calc(var(--rw) - 40px),
+    transparent var(--rw)
+  );
+  mask-image: radial-gradient(
+    circle at var(--ix, 0) var(--iy, 0),
+    transparent calc(var(--rw) - 120px),
+    #000 calc(var(--rw) - 40px),
+    transparent var(--rw)
+  );
+}
+
+.experience__ripple--late {
+  background: radial-gradient(
+    circle var(--rd, 0px) at var(--cx, 0) var(--cy, 0),
+    transparent 0 92%,
+    rgba(74, 155, 255, 0.45) 95%,
+    rgba(190, 220, 255, 0.95) 96.6%,
+    rgba(74, 155, 255, 0.55) 98.4%,
+    transparent 103%
+  );
+}
+
+/* The point of contact: a small box (canvas for sparks/embers) centred on it */
+.experience__impact {
+  position: absolute;
+  left: var(--ix, 80%);
+  top: var(--iy, 80%);
+  width: 420px;
+  height: 340px;
+  translate: -50% -50%;
+}
+
+.experience__impact-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.experience__impact-flash,
+.experience__impact-halo,
+.experience__impact-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+.experience__impact-flash {
+  width: 240px;
+  height: 240px;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle closest-side,
+    #fff 0,
+    #fff6d8 9%,
+    rgba(255, 196, 90, 0.95) 24%,
+    rgba(255, 110, 20, 0.5) 48%,
+    transparent 100%
+  );
+}
+
+.experience__impact-halo {
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 244, 214, 0.95) 0,
+    rgba(255, 176, 74, 0.6) 30%,
+    rgba(255, 110, 30, 0.22) 62%,
+    transparent 100%
+  );
+}
+
+.experience__impact-ring {
+  width: 90px;
+  height: 90px;
+  border: 2px solid rgba(255, 214, 140, 0.95);
+  box-shadow:
+    0 0 14px rgba(255, 140, 40, 0.8),
+    inset 0 0 12px rgba(255, 140, 40, 0.5);
+}
+
+.experience__impact-ring--late {
+  border-color: rgba(159, 192, 255, 0.9);
+  box-shadow:
+    0 0 14px rgba(74, 155, 255, 0.8),
+    inset 0 0 12px rgba(74, 155, 255, 0.4);
 }
 
 .experience__list {
@@ -254,10 +420,22 @@
   color: var(--bone);
 }
 
-/* The bend toward Earth: draws itself with scroll (p on the wrapper) */
+/* The bend toward Earth. The wrapper only reserves space and anchors the SVG;
+   draw progress comes from the tracker, which reaches well below it so the
+   line arrives over a longer scroll distance. */
 .experience__curve {
-  height: clamp(110px, 16vw, 170px);
+  position: relative;
+  height: clamp(170px, 30vw, 280px);
   margin: -1px 0 0 1px;
+}
+
+.experience__curve-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 190%;
+  pointer-events: none;
 }
 
 .experience__curve-svg {
@@ -267,9 +445,22 @@
   overflow: visible;
 }
 
-.experience__curve-svg path {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 0;
+.experience__curve-glow {
+  opacity: 0.2;
+}
+
+.experience__curve-head {
+  opacity: 0;
+  transition: opacity 0.35s linear;
+}
+
+/* Reduced motion: the full line, a warm limb and a static glowing contact */
+.experience__limb[data-motion="reduced"] .experience__heat {
+  opacity: 0.6;
+}
+
+.experience__limb[data-motion="reduced"] .experience__impact-halo {
+  opacity: 1;
 }
 
 @media (min-width: 900px) {
@@ -291,13 +482,8 @@
     transform: translateY(calc(var(--p, 1) * 100% - 100%));
   }
 
-  .experience__limb-glow,
-  .experience__limb-disc {
+  .experience__planet {
     transform: translateY(calc((1 - var(--p, 1)) * 48px));
-  }
-
-  .experience__curve-svg path {
-    stroke-dashoffset: calc(1 - var(--p, 1));
   }
 
   /* Ambient */
@@ -311,6 +497,55 @@
 
   .experience__node-ring {
     animation: waypoint-pulse 2.4s ease-out infinite;
+  }
+
+  /* Impact: one-shot, driven by data-impact (useImpactBurst). Replays toggle
+     burst -> after -> burst, which restarts every animation below. */
+  /* Afterglow: the heated limb holds for a beat, then slowly cools to blue. */
+  .experience__heat {
+    transition: opacity 3.6s cubic-bezier(0.45, 0, 0.55, 1) 0.9s;
+  }
+
+  .experience__impact-halo {
+    transition: opacity 3.2s cubic-bezier(0.45, 0, 0.55, 1) 0.6s;
+  }
+
+  [data-impact="burst"] .experience__heat {
+    opacity: 1;
+    transition-duration: 0.16s;
+    transition-delay: 0s;
+  }
+
+  [data-impact="burst"] .experience__impact-halo {
+    opacity: 0.9;
+    transition-duration: 0.1s;
+    transition-delay: 0s;
+  }
+
+  [data-impact="burst"] .experience__planet {
+    animation: planet-recoil 900ms linear;
+  }
+
+  [data-impact="burst"] .experience__impact-flash {
+    animation: impact-flash 1000ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  }
+
+  [data-impact="burst"] .experience__impact-ring {
+    animation: impact-ring 1200ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  }
+
+  [data-impact="burst"] .experience__impact-ring--late {
+    animation-delay: 170ms;
+    animation-duration: 1500ms;
+  }
+
+  [data-impact="burst"] .experience__ripple {
+    animation: impact-ripple 1500ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  }
+
+  [data-impact="burst"] .experience__ripple--late {
+    animation-delay: 220ms;
+    animation-duration: 2000ms;
   }
 
   /* Entrance: one ring ping as each node pops in */
@@ -378,5 +613,82 @@
   to {
     opacity: 0;
     transform: scale(1.5);
+  }
+}
+
+@keyframes planet-recoil {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  7% {
+    translate: calc(var(--nx, -0.8) * -7px) calc(var(--ny, -0.6) * -7px);
+    scale: 1.012;
+  }
+
+  18% {
+    translate: calc(var(--nx, -0.8) * 3.5px) calc(var(--ny, -0.6) * 3.5px);
+    scale: 0.997;
+  }
+
+  32% {
+    translate: calc(var(--nx, -0.8) * -2.4px) calc(var(--ny, -0.6) * -2.4px);
+    scale: 1.004;
+  }
+
+  50% {
+    translate: calc(var(--nx, -0.8) * 1.2px) calc(var(--ny, -0.6) * 1.2px);
+    scale: 0.999;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes impact-flash {
+  0% {
+    opacity: 0;
+    scale: 0.15;
+  }
+
+  10% {
+    opacity: 1;
+    scale: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes impact-ring {
+  0% {
+    opacity: 1;
+    scale: 0.2;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 4.4;
+  }
+}
+
+@keyframes impact-ripple {
+  0% {
+    --rw: 0px;
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.75;
+  }
+
+  100% {
+    --rw: 760px;
+    opacity: 0;
   }
 }
