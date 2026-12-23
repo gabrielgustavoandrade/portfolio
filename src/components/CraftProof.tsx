@@ -42,6 +42,7 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
 
       <SectionHead
         id="craft-label"
+        log={t.craft.log}
         kicker={t.craft.kicker}
         title={t.craft.label}
       />

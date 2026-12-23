@@ -17,6 +17,9 @@
   overflow: clip;
   mix-blend-mode: screen;
   pointer-events: none;
+  /* The clipped halo must not start as a line at the section top. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 160px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 160px);
 }
 
 .work__drift {

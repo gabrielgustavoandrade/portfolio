@@ -24,6 +24,7 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
     >
       <SectionHead
         id="about-label"
+        log={t.about.log}
         kicker={t.about.kicker}
         title={t.about.label}
       />

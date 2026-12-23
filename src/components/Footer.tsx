@@ -63,6 +63,9 @@ export function Footer() {
           <span className="footer__rule" data-r="rule" aria-hidden="true" />
           <span>{t.footer.kicker}</span>
         </div>
+        <p className="footer__log" data-r="rise">
+          {t.footer.log}
+        </p>
 
         <nav className="footer__cols" aria-label={t.footer.label}>
           <div className="footer__col">

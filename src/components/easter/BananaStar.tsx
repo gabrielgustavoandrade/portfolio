@@ -12,6 +12,12 @@ interface Burst {
 
 const BURST_MS = 1500;
 
+/** Wisp phase offsets (turns): four curls leaving the banana out of step. */
+const WISPS = [0, 0.25, 0.5, 0.75];
+
+/** Black-matter ripples on tap (staggered by index in CSS). */
+const RIPPLES = [0, 1, 2];
+
 function Ray({ angle, label }: { angle: number; label: string }) {
   // Keep the label upright on the left half of the circle.
   const flip = Math.cos((angle * Math.PI) / 180) < 0;
@@ -96,20 +102,59 @@ export function BananaStar({
         aria-label={copy.trigger}
         onClick={onClick}
       >
+        {/* Black-matter aura: a slow obsidian/violet swirl and wisps that
+            curl away from the banana. Loops carry .amb (paused offscreen and
+            in hidden tabs) and only run under no-preference. */}
+        <span className="egg-banana__aura amb" aria-hidden="true" />
+        <span className="egg-banana__wisps" aria-hidden="true">
+          {WISPS.map((w) => (
+            <span
+              key={w}
+              className="egg-banana__wisp amb"
+              style={{ '--w': w } as CSSProperties}
+            />
+          ))}
+        </span>
         <svg
           className="egg-banana__glyph"
-          viewBox="0 0 12 12"
-          width="9"
-          height="9"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
           aria-hidden="true"
           focusable="false"
         >
+          {/* Curved banana: stem up top, the body sweeping down to a brown
+              tip, a pale ridge along the back and a deeper inner edge. */}
           <path
-            d="M2.2 2.4C2.4 7.6 6.2 10.6 10.6 9.2C7.2 8.8 4.6 6.4 4.2 2.2Z"
-            fill="#FFE14D"
+            d="M15.6 4.4C16.6 10.4 13 16.4 5 18.4C3.8 18.7 3.6 20.4 4.8 20.8C15.2 22.6 22.6 14.2 19.6 4.2C19.3 3.2 15.4 3.3 15.6 4.4Z"
+            fill="#FFD93B"
+            stroke="#A87A08"
+            strokeWidth="0.8"
+            strokeLinejoin="round"
           />
-          <circle cx="3.2" cy="2.3" r="0.85" fill="#6B4A1E" />
-          <circle cx="10.6" cy="9.2" r="0.85" fill="#6B4A1E" />
+          <path
+            d="M18.8 6.6C19.6 12.8 15.8 18.4 8.6 20.4"
+            fill="none"
+            stroke="#FFF3A6"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+          <path
+            d="M16.4 6.4C16.8 11.6 13.6 16.2 7.2 18.6"
+            fill="none"
+            stroke="#D9A514"
+            strokeWidth="0.8"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <path
+            d="M17.6 4L18.6 1.2"
+            stroke="#9C8A3A"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="4.4" cy="19.7" r="1.1" fill="#7A5A24" />
         </svg>
       </button>
 
@@ -122,6 +167,14 @@ export function BananaStar({
                 style={{ left: burst.x, top: burst.y }}
               >
                 <span className="egg-banana__flash" />
+                {RIPPLES.map((i) => (
+                  <span
+                    key={i}
+                    className="egg-banana__ripple"
+                    data-ripple=""
+                    style={{ '--i': i } as CSSProperties}
+                  />
+                ))}
                 <Ray angle={burst.angle} label={copy.rays} />
                 <Ray angle={burst.angle + 180} label={copy.rays} />
               </div>

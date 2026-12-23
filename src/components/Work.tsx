@@ -40,6 +40,7 @@ export function Work({ reducedMotion }: { reducedMotion: boolean }) {
       </div>
       <SectionHead
         id="work-label"
+        log={t.work.log}
         kicker={t.work.kicker}
         title={t.work.label}
       />

@@ -45,6 +45,29 @@
 .maw *::after {
   box-sizing: border-box;
 }
+/* Seam: the bottom of the hero dissolves into the black of the journey
+   below. Painted over the canvas (same z, later in order) and under the
+   overlay (z 1), so the name, lines and "Work" cue are untouched. Eased
+   stops avoid a visible band. */
+.maw::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 0;
+  height: 13%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.06) 22%,
+    rgba(0, 0, 0, 0.2) 42%,
+    rgba(0, 0, 0, 0.42) 60%,
+    rgba(0, 0, 0, 0.68) 78%,
+    rgba(0, 0, 0, 0.88) 91%,
+    #000 100%
+  );
+}
 @media (min-aspect-ratio: 19 / 20) {
   .maw {
     background-image: url(/maw/poster-desk.webp);

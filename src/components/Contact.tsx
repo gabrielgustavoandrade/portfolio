@@ -23,6 +23,7 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
     >
       <SectionHead
         id="contact-label"
+        log={t.contact.log}
         kicker={t.contact.kicker}
         title={t.contact.label}
       />

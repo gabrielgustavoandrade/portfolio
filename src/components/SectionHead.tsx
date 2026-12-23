@@ -60,6 +60,8 @@ interface SectionHeadProps {
   title: string;
   /** Optional index shown beside the kicker ("01"). */
   index?: string;
+  /** One-line voyage logbook entry under the kicker row. */
+  log?: string;
   /** Extra controls on the kicker row (e.g. an easter-egg trigger). */
   aside?: ReactNode;
   /** Cap on the fitted size, px. */
@@ -103,6 +105,7 @@ export function SectionHead({
   kicker,
   title,
   index,
+  log,
   aside,
   maxSize,
   className = '',
@@ -141,6 +144,11 @@ export function SectionHead({
           </div>
         ) : null}
       </div>
+      {log ? (
+        <p className="section-head__log" data-r="fade" data-r-delay="380">
+          {log}
+        </p>
+      ) : null}
       <h2
         id={id}
         className="section-head__title"

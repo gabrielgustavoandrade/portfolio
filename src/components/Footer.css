@@ -55,6 +55,17 @@
   background: var(--earth);
 }
 
+/* Voyage logbook line (same voice as .section-head__log). */
+.footer__log {
+  max-width: 46ch;
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--bone-3);
+  text-wrap: pretty;
+}
+
 /* ---------- nav ---------- */
 .footer__cols {
   display: grid;
@@ -131,6 +142,11 @@
    negative margin, so the layout is the same as without it. */
 .footer__earth {
   --reach: 120px;
+  /* Bottom clearance: iOS Safari / in-app browsers float a toolbar over the
+     last ~90px. The globe keeps drawing into this room (the SVG layers
+     overflow their frame), so the Earth simply continues under the toolbar
+     and every label sits above it. */
+  --earth-clear: calc(92px + env(safe-area-inset-bottom, 0px));
   position: relative;
   z-index: 1;
   margin-block-start: calc(-1 * var(--reach));
@@ -146,11 +162,28 @@
   display: block;
   width: 100%;
   margin: 0;
+  padding-block-end: var(--earth-clear);
   line-height: 0;
   /* The atmosphere halo is sliced by the frame's top edge: fade it in so it
      never reads as a hard line in the sky (static mask, not animated). */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 120px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 120px);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 120px,
+    #000 calc(100% - var(--earth-clear)),
+    rgba(0, 0, 0, 0.3) calc(100% - var(--earth-clear) * 0.5),
+    transparent 100%
+  );
+  /* ...and in the bottom clearance the globe dissolves into the night, so
+     the coarse coastline out there never reads as a shape. */
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 120px,
+    #000 calc(100% - var(--earth-clear)),
+    rgba(0, 0, 0, 0.3) calc(100% - var(--earth-clear) * 0.5),
+    transparent 100%
+  );
 }
 
 .night-earth__frame {
@@ -218,7 +251,7 @@
 
 .footer__caption {
   position: absolute;
-  inset-block-end: 14px;
+  inset-block-end: calc(14px + var(--earth-clear));
   inset-inline-start: var(--inset);
   z-index: 1;
   max-width: calc(100% - 2 * var(--inset));
@@ -240,8 +273,15 @@
     font-stretch: 90%;
   }
 
+  .footer__earth {
+    --earth-clear: calc(
+      clamp(40px, 4vw, 64px) +
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+
   .footer__caption {
-    inset-block-end: 22px;
+    inset-block-end: calc(22px + var(--earth-clear));
   }
 }
 

@@ -20,6 +20,12 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
+  /* Before the sky sticks, its top edge is the hero seam: embers drawn
+     there were sliced into a hard line. A short static feather lets them
+     rise out of the black instead (once stuck, this band sits under the
+     browser bar). */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 72px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 72px);
 }
 
 .sky__ember,
@@ -40,6 +46,10 @@
     transparent 75%
   );
   opacity: clamp(0, calc(1 - var(--leg, 9) / 1.2), 1);
+  /* Feathered top: before the sky sticks it sits right under the hero, and
+     an unmasked glow there drew a hard amber line across the seam. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 34%);
 }
 
 /* Earth blue rising from the bottom edge from leg 4 to 7. */

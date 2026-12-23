@@ -63,6 +63,7 @@ const en = {
   work: {
     label: 'Work',
     kicker: 'Departure',
+    log: 'Log 01 · Slipped the black hole’s pull. Course set for home.',
     highlights: 'Highlights',
     links: 'Links',
     tryLive: 'Try it live ↓',
@@ -97,6 +98,7 @@ const en = {
   harness: {
     label: 'Agent harness',
     kicker: 'Deep space',
+    log: 'Log 02 · Nothing but dark out here. Something small and yellow just drifted past the window.',
     status: 'Still in progress',
     lede: 'A factory-style harness for coding agents. An orchestration system routes work between a lead agent and worker agents, and hidden evals grade what they ship.',
     note: 'Private repository while the project is still in progress.',
@@ -117,6 +119,7 @@ const en = {
   craft: {
     label: 'Open source',
     kicker: 'First light',
+    log: 'Log 03 · First light on the horizon. Instruments tested, published, working.',
     lede: 'React/TypeScript date and time input with natural-language parsing and keyboard navigation, published as an npm component.',
     keyboard: 'Keyboard',
     keysHint: 'Move through suggestions and select',
@@ -134,6 +137,7 @@ const en = {
   },
   fourier: {
     label: 'Side project',
+    log: 'Log 04 · Course plotted in circles. Orbital anomaly ahead: three bodies, no closed-form answer.',
     heading: 'Fourier',
     title: 'Fourier series drawing',
     lede: 'An outline drawn with a Fourier series. Each axis is a chain of rotating circles, and the shape gets more accurate as terms are added.',
@@ -147,6 +151,7 @@ const en = {
   experience: {
     label: 'Experience',
     kicker: 'Approach',
+    log: 'Log 05 · Approach. Every leg of the route so far, in order.',
     current: 'Current',
     items: {
       InteractiveAI: {
@@ -194,16 +199,19 @@ const en = {
   about: {
     label: 'About',
     kicker: 'Atmosphere',
+    log: 'Log 06 · Into the atmosphere. Time to say who’s flying.',
     text: "Senior full stack engineer with seven years of experience in consumer platforms, e-commerce and financial services. I've led modernization projects, improved performance on high-traffic systems and mentored developers.",
   },
   contact: {
     label: 'Contact',
     kicker: 'Landing',
+    log: 'Log 07 · Landing. One channel open.',
     lede: 'Email is the best way to reach me.',
   },
   footer: {
     label: 'Footer',
     kicker: 'Home',
+    log: 'Log 08 · Home. Far behind, one faint ember: the black hole, still glowing.',
     email: 'Email',
     sections: 'On this page',
     contact: 'Contact',
@@ -245,9 +253,10 @@ const en = {
         'Simulation of three bodies orbiting under their mutual gravity.',
     },
     banana: {
-      trigger: 'A small yellow star',
+      trigger: 'A banana adrift in deep space',
       title: 'Antimatter banana',
       facts: [
+        'That dark swirl is artistic licence: no banana has ever been caught emitting dark matter. What it really emits is stranger: antimatter.',
         'Bananas contain potassium-40 (K-40). Roughly once every 1–2 hours, a K-40 atom in a banana emits a positron: an antielectron.',
         'The positron meets an electron and both annihilate into two 511 keV gamma rays, flying out in opposite directions.',
         'Your body does it too: about 150 positrons per hour.',
@@ -297,6 +306,7 @@ const pt: Messages = {
   work: {
     label: 'Trabalhos',
     kicker: 'Partida',
+    log: 'Diário 01 · Escapamos da gravidade do buraco negro. Agora é volta pra casa.',
     highlights: 'Destaques',
     links: 'Links',
     tryLive: 'Testar ao vivo ↓',
@@ -331,6 +341,7 @@ const pt: Messages = {
   harness: {
     label: 'Harness de agentes',
     kicker: 'Espaço profundo',
+    log: 'Diário 02 · Só escuridão por aqui. Algo pequeno e amarelo acabou de passar pela janela.',
     status: 'Em andamento',
     lede: 'Um harness no estilo fábrica para agentes de código. Um sistema de orquestração distribui o trabalho entre um agente líder e agentes workers, e evals ocultos avaliam o que eles entregam.',
     note: 'Repositório privado enquanto o projeto está em andamento.',
@@ -351,6 +362,7 @@ const pt: Messages = {
   craft: {
     label: 'Open source',
     kicker: 'Primeira luz',
+    log: 'Diário 03 · Primeira luz no horizonte. Instrumentos testados, publicados e funcionando.',
     lede: 'Campo de data e hora em React/TypeScript que entende linguagem natural e tem navegação por teclado, publicado como componente no npm.',
     keyboard: 'Teclado',
     keysHint: 'Navegue pelas sugestões e selecione',
@@ -368,6 +380,7 @@ const pt: Messages = {
   },
   fourier: {
     label: 'Projeto paralelo',
+    log: 'Diário 04 · Rota traçada em círculos. Anomalia orbital à frente: três corpos, nenhuma fórmula fechada.',
     heading: 'Fourier',
     title: 'Desenho com série de Fourier',
     lede: 'Um contorno desenhado com uma série de Fourier. Cada eixo é uma cadeia de círculos girando, e a forma fica mais precisa a cada termo adicionado.',
@@ -381,6 +394,7 @@ const pt: Messages = {
   experience: {
     label: 'Experiência',
     kicker: 'Aproximação',
+    log: 'Diário 05 · Aproximação. Cada trecho da rota até aqui, em ordem.',
     current: 'Atual',
     items: {
       InteractiveAI: {
@@ -432,16 +446,19 @@ const pt: Messages = {
   about: {
     label: 'Sobre',
     kicker: 'Atmosfera',
+    log: 'Diário 06 · Entrando na atmosfera. Hora de dizer quem está pilotando.',
     text: 'Engenheiro full stack sênior com sete anos de experiência em plataformas de consumo, e-commerce e serviços financeiros. Liderei projetos de modernização, melhorei a performance de sistemas de alto tráfego e fiz mentoria de outros desenvolvedores.',
   },
   contact: {
     label: 'Contato',
     kicker: 'Pouso',
+    log: 'Diário 07 · Pouso. Um canal aberto.',
     lede: 'O melhor jeito de falar comigo é por e-mail.',
   },
   footer: {
     label: 'Rodapé',
     kicker: 'Casa',
+    log: 'Diário 08 · Em casa. Lá atrás, uma brasa fraca: o buraco negro, ainda brilhando.',
     email: 'E-mail',
     sections: 'Nesta página',
     contact: 'Contato',
@@ -481,9 +498,10 @@ const pt: Messages = {
       canvasLabel: 'Simulação de três corpos orbitando sob a gravidade mútua.',
     },
     banana: {
-      trigger: 'Uma pequena estrela amarela',
+      trigger: 'Uma banana à deriva no espaço profundo',
       title: 'Banana de antimatéria',
       facts: [
+        'Esse redemoinho escuro é licença poética: nenhuma banana foi pega emitindo matéria escura. O que ela emite de verdade é ainda mais estranho: antimatéria.',
         'Bananas contêm potássio-40 (K-40). Mais ou menos uma vez a cada 1–2 horas, um átomo de K-40 em uma banana emite um pósitron: um antielétron.',
         'O pósitron encontra um elétron e os dois se aniquilam em dois raios gama de 511 keV, que saem em direções opostas.',
         'Seu corpo também faz isso: cerca de 150 pósitrons por hora.',

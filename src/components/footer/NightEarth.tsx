@@ -12,8 +12,9 @@ import {
 } from './nightEarth';
 
 // Lights just outside the viewBox are kept so the tilted ground can slide
-// them in while the Earth settles.
-const SPILL = 110;
+// them in while the Earth settles, and so the globe keeps its lights in the
+// bottom clearance below the frame (Footer.css --earth-clear).
+const SPILL = 200;
 
 const SCENES = {
   phone: buildScene(PHONE.view, SPILL),

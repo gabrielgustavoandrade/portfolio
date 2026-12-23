@@ -23,6 +23,7 @@ export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
     >
       <SectionHead
         id="fourier-label"
+        log={t.fourier.log}
         kicker={t.fourier.label}
         title={t.fourier.heading}
         aside={<ThreeBodyTrigger />}
