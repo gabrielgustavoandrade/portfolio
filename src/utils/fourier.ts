@@ -52,6 +52,8 @@ export const HOLD_SECONDS = 0.9;
 export const STAGE_SECONDS = DRAW_SECONDS + HOLD_SECONDS;
 /** Ends on the last stage's finished trace (its hold is the resting state). */
 export const TOTAL_SECONDS = (STAGES.length - 1) * STAGE_SECONDS + DRAW_SECONDS;
+/** After the build the epicycles keep orbiting: one revolution per this. */
+export const ORBIT_SECONDS = 9;
 
 type Point = [number, number];
 
@@ -173,12 +175,23 @@ export const easeInOutCubic = (u: number) =>
 export interface FourierFrameState {
   stage: number;
   terms: number;
-  /** Angle drawn so far, 0 … 2π. */
+  /** Angle drawn so far, 0 … 2π (in orbit: the tip's angle on the loop). */
   angle: number;
+  /** True once the build is over and the finished outline keeps orbiting. */
+  orbit?: boolean;
 }
 
 /** Timeline position (seconds) → which stage and how far it has drawn. */
 export function frameAt(seconds: number): FourierFrameState {
+  if (seconds > TOTAL_SECONDS) {
+    const turns = (seconds - TOTAL_SECONDS) / ORBIT_SECONDS;
+    return {
+      stage: STAGES.length - 1,
+      terms: STAGES[STAGES.length - 1],
+      angle: 2 * Math.PI * (turns - Math.floor(turns)),
+      orbit: true,
+    };
+  }
   const clamped = Math.min(TOTAL_SECONDS, Math.max(0, seconds));
   const stage = Math.min(
     STAGES.length - 1,

@@ -1,4 +1,8 @@
+import { useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { useReveal } from '../hooks/useReveal';
+import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useI18n } from '../i18n/I18nProvider';
 import { starTile } from '../utils/stars';
 import './Footer.css';
@@ -27,6 +31,16 @@ const SKY_STARS = [
 
 export function Footer() {
   const { t } = useI18n();
+  const reducedMotion = usePrefersReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+  const earthRef = useRef<HTMLDivElement>(null);
+
+  // The footer sits at the very bottom of the page, inside the reveal
+  // trigger band of the other sections, so it observes with no bottom inset.
+  useReveal(footerRef, { skip: reducedMotion, rootMargin: '0px' });
+  // anchor 1: p reaches 1 exactly when the viewport bottom meets the Earth's
+  // bottom, which is the end of the page.
+  useScrollProgress(earthRef, { mode: { anchor: 1 }, skip: reducedMotion });
 
   const nav = [
     { href: '#work', label: t.nav.work },
@@ -37,25 +51,25 @@ export function Footer() {
   ];
 
   return (
-    <footer className="footer">
+    <footer className="footer" ref={footerRef}>
       <div
-        className="footer__stars"
+        className="footer__stars static-stars"
         aria-hidden="true"
         style={{ backgroundImage: SKY_STARS }}
       />
 
       <div className="footer__sky">
         <div className="footer__kicker">
-          <span className="footer__rule" aria-hidden="true" />
+          <span className="footer__rule" data-r="rule" aria-hidden="true" />
           <span>{t.footer.kicker}</span>
         </div>
 
         <nav className="footer__cols" aria-label={t.footer.label}>
           <div className="footer__col">
             <p className="footer__h micro">{t.footer.sections}</p>
-            <ul>
+            <ul data-r-group="" data-r-stagger="50">
               {nav.map((item) => (
-                <li key={item.href}>
+                <li key={item.href} data-r="wipe">
                   <a href={item.href}>{item.label}</a>
                 </li>
               ))}
@@ -63,12 +77,12 @@ export function Footer() {
           </div>
           <div className="footer__col">
             <p className="footer__h micro">{t.footer.contact}</p>
-            <ul>
-              <li>
+            <ul data-r-group="" data-r-stagger="50">
+              <li data-r="wipe">
                 <a href={`mailto:${EMAIL}`}>{t.footer.email}</a>
               </li>
               {contactLinks.map((link) => (
-                <li key={link.url}>
+                <li key={link.url} data-r="wipe">
                   <a href={link.url} target="_blank" rel="noreferrer">
                     {link.label}
                   </a>
@@ -78,7 +92,7 @@ export function Footer() {
           </div>
         </nav>
 
-        <div className="footer__meta micro">
+        <div className="footer__meta micro" data-r="rise">
           <span>{t.footer.built}</span>
           {/* The prerender bakes in the build year; the client may be newer. */}
           <span suppressHydrationWarning>
@@ -94,9 +108,11 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="footer__earth">
+      <div className="footer__earth" ref={earthRef}>
         <NightEarth />
-        <p className="footer__caption micro">{t.footer.caption}</p>
+        <p className="footer__caption micro r-m" data-r="mask">
+          <span className="r-t">{t.footer.caption}</span>
+        </p>
       </div>
     </footer>
   );

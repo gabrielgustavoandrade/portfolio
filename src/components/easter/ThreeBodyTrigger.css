@@ -21,6 +21,30 @@
   transition: transform 600ms var(--ease-out, ease-out);
 }
 
+/* One slow turn per 24 s while the section is live. The individual `rotate`
+   property composes with the hover `transform`, so neither fights. The
+   trigger markup is frozen, so the play state is gated on the live host. */
+@media (prefers-reduced-motion: no-preference) {
+  .egg-3body-trigger__glyph {
+    animation: egg-3body-turn 24s linear infinite;
+    animation-play-state: paused;
+  }
+
+  [data-live="on"] .egg-3body-trigger__glyph {
+    animation-play-state: running;
+  }
+}
+
+@keyframes egg-3body-turn {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
+}
+
 .egg-3body-trigger:hover,
 .egg-3body-trigger:focus-visible {
   opacity: 1;

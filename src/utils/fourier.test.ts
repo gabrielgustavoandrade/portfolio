@@ -3,6 +3,7 @@ import {
   evaluate,
   frameAt,
   MAX_TERMS,
+  ORBIT_SECONDS,
   parseSeek,
   STAGES,
   TOTAL_SECONDS,
@@ -21,6 +22,20 @@ describe('fourier', () => {
     const end = frameAt(TOTAL_SECONDS);
     expect(end.terms).toBe(STAGES[STAGES.length - 1]);
     expect(end.angle).toBeCloseTo(Math.PI * 2);
+  });
+
+  it('keeps orbiting the finished outline after the build', () => {
+    const last = STAGES[STAGES.length - 1];
+    const start = frameAt(TOTAL_SECONDS + 0.001);
+    expect(start.orbit).toBe(true);
+    expect(start.terms).toBe(last);
+    expect(start.angle).toBeLessThan(0.01);
+    const quarter = frameAt(TOTAL_SECONDS + ORBIT_SECONDS / 4);
+    expect(quarter.angle).toBeCloseTo(Math.PI / 2);
+    expect(quarter.terms).toBe(last);
+    const wrapped = frameAt(TOTAL_SECONDS + ORBIT_SECONDS * 3.25);
+    expect(wrapped.angle).toBeCloseTo(Math.PI / 2);
+    expect(frameAt(TOTAL_SECONDS).orbit).toBeUndefined();
   });
 
   it('parses seek params', () => {

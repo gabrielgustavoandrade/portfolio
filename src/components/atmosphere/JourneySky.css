@@ -1,4 +1,6 @@
-/* STUB (coordinator): Builder A owns this file. */
+/* JourneySky: one sticky full-viewport atmosphere behind the whole trip.
+   Occupies no flow space (margin-bottom cancels its height), so document
+   scrollHeight / scrollWidth are identical with and without it. */
 .voyage__sky {
   position: sticky;
   top: 0;
@@ -12,9 +14,68 @@
   overflow: hidden;
 }
 
+.sky__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .sky__ember,
 .sky__earthshine {
   position: absolute;
   inset: 0;
   opacity: 0;
+  will-change: opacity;
+}
+
+/* Amber glow from the upper right (the lookback hole). Fades out by leg 1.2.
+   The fallback leg of 9 keeps it invisible when no JS has written --leg. */
+.sky__ember {
+  background: radial-gradient(
+    ellipse 85% 60% at 100% 0%,
+    rgb(255 176 74 / 0.28),
+    rgb(255 176 74 / 0.08) 45%,
+    transparent 75%
+  );
+  opacity: clamp(0, calc(1 - var(--leg, 9) / 1.2), 1);
+}
+
+/* Earth blue rising from the bottom edge from leg 4 to 7. */
+.sky__earthshine {
+  background: radial-gradient(
+    ellipse 120% 55% at 50% 100%,
+    rgb(159 192 255 / 0.3),
+    rgb(159 192 255 / 0.1) 50%,
+    transparent 78%
+  );
+  opacity: clamp(0, calc((var(--leg, 0) - 4) / 3), 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Slow breath of the two lights (individual `scale`, so it composes with
+     the leg-driven transform; opacity stays owned by --leg). */
+  .sky__ember {
+    transform-origin: 100% 0;
+    animation: sky-breathe 9s ease-in-out infinite alternate;
+  }
+
+  .sky__earthshine {
+    transform-origin: 50% 100%;
+    animation: sky-breathe 7s ease-in-out infinite alternate;
+    transform: translateY(
+      calc((1 - clamp(0, (var(--leg, 0) - 4) / 3, 1)) * 18%)
+    );
+  }
+}
+
+@keyframes sky-breathe {
+  from {
+    scale: 1 1;
+  }
+
+  to {
+    scale: 1.1 1.22;
+  }
 }

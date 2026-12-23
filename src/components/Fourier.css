@@ -80,6 +80,11 @@
   color: var(--amber-soft);
 }
 
+.fourier__count-n {
+  display: inline-block;
+  transform-origin: 0 60%;
+}
+
 .fourier__count-unit {
   font-size: var(--text-sm);
   font-weight: 400;

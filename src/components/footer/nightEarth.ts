@@ -548,19 +548,45 @@ export const TOWNS: readonly Town[] = buildTowns();
 
 // ---------------------------------------------------------------- scene build
 
-export type SceneCity = { name: string; x: number; y: number; weight: number };
+/**
+ * Shimmer thirds: lights are split by data index (not by position, so a town
+ * keeps its group in every framing). `a` and `b` twinkle on their own layers;
+ * `steady` stays on the ground layer.
+ */
+export type Twinkle = 'steady' | 'a' | 'b';
+
+export const TWINKLE_GROUPS: readonly Twinkle[] = ['steady', 'a', 'b'];
+
+export function twinkleOf(index: number): Twinkle {
+  const n = index % 3;
+  return n === 0 ? 'a' : n === 1 ? 'b' : 'steady';
+}
+
+export type SceneCity = {
+  name: string;
+  x: number;
+  y: number;
+  weight: number;
+  group: Twinkle;
+};
+
+export type DotTiers = [string, string, string];
 
 export type Scene = {
   land: string[];
   /** Town dots as one path per brightness tier (dim, mid, bright). */
-  dots: [string, string, string];
+  dots: DotTiers;
+  /** The same dots, split into shimmer thirds (see `twinkleOf`). */
+  dotsBy: Record<Twinkle, DotTiers>;
   cities: SceneCity[];
   madrid: { x: number; y: number };
 };
 
-/** Project the whole data set for one framing. */
-export function buildScene(view: View): Scene {
-  const margin = 6;
+/**
+ * Project the whole data set for one framing. `margin` keeps lights that sit
+ * just outside the viewBox, so a rotating ground layer can slide them in.
+ */
+export function buildScene(view: View, margin = 6): Scene {
   const inside = (p: Projected) =>
     p.visible &&
     p.x > -margin &&
@@ -579,22 +605,45 @@ export function buildScene(view: View): Scene {
   }
 
   const tiers: Projected[][] = [[], [], []];
-  for (const t of TOWNS) {
+  const split: Record<Twinkle, Projected[][]> = {
+    steady: [[], [], []],
+    a: [[], [], []],
+    b: [[], [], []],
+  };
+  TOWNS.forEach((t, i) => {
     const p = project(t.lat, t.lon, view);
-    if (inside(p)) tiers[t.tier].push(p);
-  }
+    if (!inside(p)) return;
+    tiers[t.tier].push(p);
+    split[twinkleOf(i)][t.tier].push(p);
+  });
+  const tierPaths = (g: Projected[][]): DotTiers => [
+    dotsD(g[0]),
+    dotsD(g[1]),
+    dotsD(g[2]),
+  ];
 
   const cities: SceneCity[] = [];
-  for (const c of CITIES) {
+  CITIES.forEach((c, i) => {
     const p = project(c.lat, c.lon, view);
     if (inside(p))
-      cities.push({ name: c.name, x: p.x, y: p.y, weight: c.weight });
-  }
+      cities.push({
+        name: c.name,
+        x: p.x,
+        y: p.y,
+        weight: c.weight,
+        group: twinkleOf(i),
+      });
+  });
 
   const m = project(MADRID.lat, MADRID.lon, view);
   return {
     land,
-    dots: [dotsD(tiers[0]), dotsD(tiers[1]), dotsD(tiers[2])],
+    dots: tierPaths(tiers),
+    dotsBy: {
+      steady: tierPaths(split.steady),
+      a: tierPaths(split.a),
+      b: tierPaths(split.b),
+    },
     cities,
     madrid: { x: m.x, y: m.y },
   };
@@ -644,6 +693,24 @@ export const PHONE: Framing = {
   leader: { x: 240, y: 276, labelX: 250 },
   dawn: { angle: 11, from: 3, to: 16.5, radius: 210 },
 };
+
+/**
+ * Percent-of-frame geometry for the layers that turn about the globe centre
+ * (ground tilt, satellite): the centre as a CSS transform-origin, the
+ * satellite's height above the limb, and the sweep (degrees either side of
+ * straight up) that carries it just past both frame edges.
+ */
+export function pivot(view: View, altitude = 14) {
+  const pct = (n: number) => `${(Math.round(n * 1000) / 1000).toString()}%`;
+  const orbitR = view.r + altitude;
+  const half = Math.asin(Math.min(1, view.w / 2 / orbitR)) / D;
+  return {
+    cx: pct((view.cx / view.w) * 100),
+    cy: pct((view.cy / view.h) * 100),
+    satY: pct(((view.cy - orbitR) / view.h) * 100),
+    sweep: `${Math.round((half + 3) * 10) / 10}deg`,
+  };
+}
 
 /** Point on the globe's limb at `angle` degrees clockwise from straight up. */
 export function limbPoint(view: View, angle: number) {

@@ -17,6 +17,18 @@
   pointer-events: none;
 }
 
+/* Scroll layer (--p from .craft__sky) and ambient drift layer are separate
+   wrappers so their transforms never fight. */
+.craft__parallax,
+.craft__drift {
+  position: absolute;
+  inset: 0;
+}
+
+.craft {
+  --drift: 1.5vw;
+}
+
 .craft__band {
   position: absolute;
   top: calc(var(--section-y) - 20px);
@@ -24,7 +36,7 @@
   width: max(1300px, 150vw);
   max-width: none;
   height: auto;
-  opacity: 0.7;
+  opacity: 0.8;
   mix-blend-mode: screen;
   transform: translateX(-50%) rotate(-13deg);
   transform-origin: 50% 50%;
@@ -146,9 +158,212 @@
 }
 
 @media (max-width: 720px) {
+  .craft {
+    --drift: 3.5vw;
+  }
+
   .craft__band {
     top: calc(var(--section-y) - 40px);
     width: max(900px, 230vw);
-    opacity: 0.65;
+  }
+}
+
+/* ---------- panel stage, glow, key caps ---------- */
+.craft__stage {
+  position: relative;
+}
+
+.craft__glow {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: calc(-1 * var(--inset));
+  block-size: clamp(110px, 18vw, 220px);
+  background: radial-gradient(
+    ellipse 55% 100% at 50% 100%,
+    rgba(243, 235, 216, 0.3),
+    rgba(243, 235, 216, 0.08) 55%,
+    transparent 75%
+  );
+  opacity: 0.55;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.craft__keys-row kbd {
+  position: relative;
+}
+
+/* Fill flash; the pseudo inherits .amb's play state (App.css). */
+.craft__keys-row kbd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bone);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* First light: the band slides and brightens as the section enters. */
+  .craft__parallax {
+    transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 90px), 0);
+  }
+
+  .craft__band {
+    opacity: calc(0.25 + min(1, var(--p, 0.5) * 2) * 0.55);
+  }
+
+  .craft__drift {
+    animation: craft-drift 46s ease-in-out infinite alternate;
+  }
+
+  .craft__glow {
+    animation: craft-glow 6s ease-in-out infinite;
+  }
+
+  /* Four caps press in sequence over 5.6 s (1.4 s apart). */
+  .craft__keys-row kbd,
+  .craft__keys-row kbd::after {
+    animation-duration: 5.6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .craft__keys-row kbd {
+    animation-name: craft-key-press;
+  }
+
+  .craft__keys-row kbd::after {
+    animation-name: craft-key-flash;
+  }
+
+  .craft__keys-row kbd:nth-of-type(2),
+  .craft__keys-row kbd:nth-of-type(2)::after {
+    animation-delay: 1.4s;
+  }
+
+  .craft__keys-row kbd:nth-of-type(3),
+  .craft__keys-row kbd:nth-of-type(3)::after {
+    animation-delay: 2.8s;
+  }
+
+  .craft__keys-row kbd:nth-of-type(4),
+  .craft__keys-row kbd:nth-of-type(4)::after {
+    animation-delay: 4.2s;
+  }
+
+  /* Panel contents rise once the slit has opened (one-shot, CSS-keyed on
+     the reveal state so LiveSmartDateInput's markup stays untouched). */
+  .craft__panel[data-reveal="in"] .live-sdi__head,
+  .craft__panel[data-reveal="in"] .live-sdi__chip,
+  .craft__panel[data-reveal="in"] .live-sdi__field,
+  .craft__panel[data-reveal="in"] .live-sdi__out,
+  .craft__panel[data-reveal="in"] .craft__caption {
+    animation: craft-rise 800ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1))
+      backwards;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__head {
+    animation-delay: 500ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip {
+    animation-delay: 620ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip:nth-child(2) {
+    animation-delay: 680ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip:nth-child(3) {
+    animation-delay: 740ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip:nth-child(4) {
+    animation-delay: 800ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip:nth-child(5) {
+    animation-delay: 860ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__chip:nth-child(n + 6) {
+    animation-delay: 920ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__field {
+    animation-delay: 900ms;
+  }
+
+  .craft__panel[data-reveal="in"] .live-sdi__out {
+    animation-delay: 1000ms;
+  }
+
+  .craft__panel[data-reveal="in"] .craft__caption {
+    animation-delay: 1100ms;
+  }
+}
+
+@keyframes craft-drift {
+  from {
+    transform: translate3d(calc(-1 * var(--drift)), 0, 0);
+  }
+
+  to {
+    transform: translate3d(var(--drift), 0, 0);
+  }
+}
+
+@keyframes craft-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleY(0.82);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes craft-key-press {
+  0%,
+  16%,
+  100% {
+    transform: translateY(0);
+  }
+
+  4%,
+  9% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes craft-key-flash {
+  0%,
+  18%,
+  100% {
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 0.42;
+  }
+
+  9% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes craft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

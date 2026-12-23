@@ -1,7 +1,7 @@
-/* Atmosphere: pure black, one large statement, and the limb of Earth seen
-   edge-on as a blue hairline along the bottom. */
+/* Atmosphere: one large statement that lights word by word as you descend,
+   and the limb of Earth seen edge-on as a blue hairline along the bottom.
+   The sky shows through (no opaque background). */
 .about {
-  background: #000;
   overflow: clip;
   padding-bottom: clamp(120px, 18vw, 240px);
 }
@@ -16,11 +16,6 @@
   color: var(--bone);
   text-wrap: pretty;
   overflow-wrap: break-word;
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
 }
 
 @media (min-width: 900px) {
@@ -29,21 +24,23 @@
   }
 }
 
-.about__text.is-in {
-  opacity: 1;
-  transform: none;
-}
-
-/* Soft glow above the hairline */
-.about::before {
-  content: "";
+/* Atmosphere limb: a real element so the glow can grow on approach.
+   `.about .about__limb` beats `.section > *` (position: relative). */
+.about .about__limb {
   position: absolute;
   z-index: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
   height: clamp(70px, 12vw, 150px);
+  overflow-x: clip;
   pointer-events: none;
+}
+
+/* Soft glow above the hairline (rest look = scaleY(1)) */
+.about__limb-glow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
   background: radial-gradient(
     60% 100% at 50% 100%,
     rgba(74, 155, 255, 0.3),
@@ -53,15 +50,11 @@
 }
 
 /* Full-bleed 1px atmosphere line */
-.about::after {
-  content: "";
+.about__limb-line {
   position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
   height: 1px;
-  pointer-events: none;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -72,10 +65,77 @@
   );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .about__text {
+/* Photon: a 72px band (full-width carrier, translated) */
+.about__photon {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  opacity: 0;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      #cfe0ff 70%,
+      #fff,
+      transparent
+    )
+    no-repeat 0 0 / 72px 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll: words light from 20% to 100%; all lit before the paragraph
+     centre reaches mid-viewport. */
+  .about__word {
+    opacity: clamp(
+      0.2,
+      calc((var(--p, 1) * 1.25 - var(--w, 0)) * 8 + 0.2),
+      1
+    );
+  }
+
+  .about__limb-glow {
+    transform: scaleY(calc(0.6 + 0.7 * var(--p, 0.571)));
+  }
+
+  /* Ambient */
+  .about__limb {
+    animation: atmosphere-breathe 8s ease-in-out infinite;
+  }
+
+  .about__photon {
+    animation: atmosphere-photon 9s linear infinite;
+  }
+}
+
+@keyframes atmosphere-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
     opacity: 1;
-    transform: none;
-    transition: none;
+  }
+}
+
+@keyframes atmosphere-photon {
+  0% {
+    opacity: 0;
+    transform: translateX(-72px);
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  42%,
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
   }
 }

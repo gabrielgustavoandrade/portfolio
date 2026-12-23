@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useInView } from '../hooks/useInView';
+import { useFrame } from '../hooks/useLive';
 import { useI18n } from '../i18n/I18nProvider';
 import {
   buildCapybaraSeries,
@@ -32,6 +32,15 @@ type Trace = Float32Array;
 function hexAlpha(hex: string, alpha: number) {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** Counter pop on each stage change: scale 1.12 -> 1 over 160 ms. */
+function popCounter(el: HTMLElement) {
+  if (typeof el.animate !== 'function') return;
+  el.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], {
+    duration: 160,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  });
 }
 
 /** Phasor chain; rotation 0 → the horizontal component is the signal. */
@@ -96,7 +105,7 @@ function drawFrame(
   cache: Map<number, Trace>,
   seconds: number,
 ) {
-  const { terms, angle } = frameAt(seconds);
+  const { terms, angle, orbit } = frameAt(seconds);
   g.clearRect(0, 0, W, H);
 
   // Target silhouette
@@ -109,11 +118,13 @@ function drawFrame(
   g.fillStyle = hexAlpha(BONE, 0.05);
   g.fill();
 
-  // Trace so far: bone behind, amber at the moving tip.
+  // Trace so far: bone behind, amber at the moving tip. In orbit the whole
+  // outline is drawn and the amber tail wraps around its start.
   const trace = traceFor(series, terms, cache);
   const [px, py] = evaluate(series, terms, angle);
   const last = Math.floor((angle / (2 * Math.PI)) * TRACE_STEPS);
-  const tailStart = Math.max(0, last - TAIL_STEPS);
+  const tailStart = orbit ? last - TAIL_STEPS : Math.max(0, last - TAIL_STEPS);
+  const at = (i: number) => ((i % TRACE_STEPS) + TRACE_STEPS) % TRACE_STEPS;
   g.save();
   g.lineJoin = 'round';
   g.lineCap = 'round';
@@ -121,7 +132,8 @@ function drawFrame(
   g.strokeStyle = hexAlpha(BONE, 0.7);
   g.beginPath();
   g.moveTo(OX + trace[0], OY + trace[1]);
-  for (let i = 1; i <= tailStart; i++) {
+  const baseEnd = orbit ? TRACE_STEPS : tailStart;
+  for (let i = 1; i <= baseEnd; i++) {
     g.lineTo(OX + trace[i * 2], OY + trace[i * 2 + 1]);
   }
   g.stroke();
@@ -139,9 +151,9 @@ function drawFrame(
     );
     g.shadowBlur = warm > 0.66 ? 14 : 0;
     g.beginPath();
-    g.moveTo(OX + trace[from * 2], OY + trace[from * 2 + 1]);
+    g.moveTo(OX + trace[at(from) * 2], OY + trace[at(from) * 2 + 1]);
     for (let i = from + 1; i <= to; i++) {
-      g.lineTo(OX + trace[i * 2], OY + trace[i * 2 + 1]);
+      g.lineTo(OX + trace[at(i) * 2], OY + trace[at(i) * 2 + 1]);
     }
     if (to >= last) g.lineTo(OX + px, OY + py);
     g.stroke();
@@ -208,9 +220,11 @@ function drawFrame(
 }
 
 /**
- * Live epicycle drawing. Plays once when scrolled into view, holds the
- * finished capybara. `seek` (0–1) freezes the timeline for screenshots;
- * reduced motion shows the finished drawing.
+ * Live epicycle drawing. Builds the capybara when scrolled into view, then
+ * never stops: the epicycles keep orbiting the finished outline until the
+ * section leaves the screen or the tab is hidden (useFrame pauses both).
+ * `seek` (0–1) freezes the timeline for screenshots; reduced motion shows
+ * the finished drawing.
  */
 export function FourierCanvas({
   reducedMotion,
@@ -220,13 +234,16 @@ export function FourierCanvas({
   seek?: number | null;
 }) {
   const { t } = useI18n();
-  const boxRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
+  const paintRef = useRef<((seconds: number) => void) | null>(null);
+  const secondsRef = useRef(0);
+  const startedRef = useRef(false);
+  const doneRef = useRef(false);
   const [run, setRun] = useState(0);
   const [done, setDone] = useState(false);
   const frozen = reducedMotion || seek !== null;
-  const inView = useInView(boxRef, { threshold: 0.35, skip: frozen });
 
   // `run` restarts the timeline (Replay).
   // biome-ignore lint/correctness/useExhaustiveDependencies: run is a restart key
@@ -246,68 +263,74 @@ export function FourierCanvas({
       g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     };
 
-    let seconds = frozen ? (seek ?? 1) * TOTAL_SECONDS : 0;
-    const paint = () => {
+    secondsRef.current = frozen ? (seek ?? 1) * TOTAL_SECONDS : 0;
+    doneRef.current = frozen;
+    let shownTerms = 0;
+    const paint = (seconds: number) => {
       const terms = drawFrame(g, series, cache, seconds);
-      if (counterRef.current) {
-        counterRef.current.textContent = String(terms);
-      }
+      const counter = counterRef.current;
+      if (!counter) return;
+      counter.textContent = String(terms);
+      if (shownTerms && terms !== shownTerms && !frozen) popCounter(counter);
+      shownTerms = terms;
     };
+    paintRef.current = paint;
 
     fitCanvas();
-    paint();
+    paint(secondsRef.current);
     const resize =
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(() => {
             fitCanvas();
-            paint();
+            paint(secondsRef.current);
           });
     resize?.observe(canvas);
 
-    if (frozen || !inView) {
-      setDone(frozen);
-      return () => resize?.disconnect();
-    }
-
-    setDone(false);
-    let frame = 0;
-    let last = 0;
-    let visible = true;
-    const visibility =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            if (visible && !frame && seconds < TOTAL_SECONDS) {
-              last = 0;
-              frame = requestAnimationFrame(tick);
-            }
-          });
-    const tick = (now: number) => {
-      frame = 0;
-      if (!visible) return;
-      seconds += last ? Math.min(0.05, (now - last) / 1000) : 0;
-      last = now;
-      paint();
-      if (seconds >= TOTAL_SECONDS) {
-        setDone(true);
-        return;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    visibility?.observe(canvas);
-
+    setDone(frozen);
     return () => {
-      cancelAnimationFrame(frame);
-      visibility?.disconnect();
+      paintRef.current = null;
       resize?.disconnect();
     };
-  }, [frozen, seek, inView, run]);
+  }, [frozen, seek, run]);
+
+  // Start the build once the stage is well in view (the loop itself runs
+  // whenever the stage is live, a little before that).
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (frozen || !stage) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      startedRef.current = true;
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        startedRef.current = true;
+        observer.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [frozen]);
+
+  useFrame(
+    stageRef,
+    (dt) => {
+      if (!startedRef.current) return;
+      secondsRef.current += dt;
+      paintRef.current?.(secondsRef.current);
+      if (!doneRef.current && secondsRef.current >= TOTAL_SECONDS) {
+        doneRef.current = true;
+        setDone(true);
+      }
+    },
+    !frozen,
+  );
 
   return (
-    <div ref={boxRef} className="fourier__stage">
+    <div ref={stageRef} className="fourier__stage">
       <canvas
         ref={canvasRef}
         className="fourier__canvas"
@@ -316,7 +339,10 @@ export function FourierCanvas({
       />
       <div className="fourier__hud">
         <p className="fourier__count">
-          N = <span ref={counterRef}>{STAGES[STAGES.length - 1]}</span>
+          N ={' '}
+          <span ref={counterRef} className="fourier__count-n">
+            {STAGES[STAGES.length - 1]}
+          </span>
           <span className="fourier__count-unit"> {t.fourier.unit}</span>
         </p>
         {!frozen ? (

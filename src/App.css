@@ -258,6 +258,25 @@
   animation-play-state: running !important;
 }
 
+/* The easter-egg glints predate `.amb` (easter/* is frozen): gate them the
+   same way so hidden tabs and off-screen legs stop them too. */
+.voyage .egg-banana__glyph,
+.voyage .egg-hawking__dot {
+  animation-play-state: paused !important;
+}
+
+.voyage [data-live="on"] .egg-banana__glyph,
+.voyage [data-live="on"] .egg-hawking__dot {
+  animation-play-state: running !important;
+}
+
+/* animation-play-state is not inherited: pseudo-element loops on an `.amb`
+   host follow the host. */
+.amb::before,
+.amb::after {
+  animation-play-state: inherit !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .section-head__glint {
     animation: photon-glint var(--glint-period) linear infinite;

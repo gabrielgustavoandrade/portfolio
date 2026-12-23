@@ -8,22 +8,76 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
-  background-repeat: repeat, repeat;
+  overflow: clip;
   pointer-events: none;
 }
 
+.harness__stars {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat, repeat;
+}
+
+/* Parallax wrapper: only moves, never rotates, so it can't fight the spin. */
 .harness__galaxy {
   position: absolute;
   right: -34%;
   bottom: -70px;
   width: 400px;
-  height: auto;
   aspect-ratio: 1;
-  max-width: none;
   opacity: 0.6;
   mix-blend-mode: screen;
+}
+
+/* Circular mask: the rotating square never shows its corners. */
+.harness__galaxy-clip {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: clip;
+}
+
+.harness__galaxy-breath {
+  width: 100%;
+  height: 100%;
+}
+
+.harness__galaxy-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   transform: rotate(-14deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .harness__galaxy {
+    transform: translateY(calc((0.5 - var(--p, 0.5)) * 60px));
+  }
+
+  .harness__galaxy-breath {
+    animation: galaxy-breath 11s ease-in-out infinite;
+  }
+
+  .harness__galaxy-img {
+    animation: galaxy-spin 320s linear infinite;
+  }
+}
+
+@keyframes galaxy-spin {
+  from {
+    transform: rotate(-14deg);
+  }
+
+  to {
+    transform: rotate(346deg);
+  }
+}
+
+@keyframes galaxy-breath {
+  50% {
+    opacity: 0.62;
+  }
 }
 
 /* Open sky below the caption, left of the galaxy. Never over text. */
@@ -90,23 +144,39 @@
 }
 
 .status-badge__dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 10px 1px var(--amber);
+}
+
+.status-badge__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--amber);
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .status-badge__dot {
-    animation: beacon-pulse 2.4s ease-in-out infinite;
+  .status-badge__dot::after {
+    animation: beacon-ring 2.4s ease-out infinite;
+    animation-play-state: inherit;
   }
 }
 
-@keyframes beacon-pulse {
-  50% {
-    opacity: 0.3;
-    box-shadow: 0 0 0 0 var(--amber);
+@keyframes beacon-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+
+  70%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
   }
 }
 
@@ -140,6 +210,25 @@
   min-height: 44px;
   padding: 0 var(--space-16);
   border-bottom: 1px solid var(--bone-16);
+}
+
+.terminal__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.terminal__led {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bone);
+}
+
+.terminal[data-state='typing'] .terminal__led {
+  background: var(--amber);
 }
 
 .terminal__title {
@@ -205,7 +294,22 @@
   margin-left: 1px;
   vertical-align: text-bottom;
   background: var(--bone);
-  animation: terminal-caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .terminal__caret {
+    animation: terminal-caret 1s steps(1) infinite;
+  }
+
+  .terminal[data-state='typing'] .terminal__led {
+    animation: led-pulse 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes led-pulse {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .terminal__output {
@@ -219,12 +323,6 @@
 @keyframes terminal-caret {
   50% {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .terminal__caret {
-    animation: none;
   }
 }
 

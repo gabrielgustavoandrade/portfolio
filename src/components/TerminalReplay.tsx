@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TerminalStep } from '../data/harness';
-import { useInView } from '../hooks/useInView';
+import { useFrame, useLive } from '../hooks/useLive';
 import { useI18n } from '../i18n/I18nProvider';
 import {
   buildTimeline,
@@ -33,8 +33,6 @@ export function TerminalReplay({
   const rootRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLElement>(null);
   const followRef = useRef(true);
-  const [run, setRun] = useState(0);
-  const inView = useInView(rootRef, { threshold: 0.35, skip: frozen });
   const [frame, setFrame] = useState<ReplayFrame>(() =>
     replayFrameAt(
       steps,
@@ -42,33 +40,40 @@ export function TerminalReplay({
       frozen ? (seek ?? 1) * timeline.duration : 0,
     ),
   );
+  const elapsedRef = useRef(0);
+  const currentRef = useRef(frame);
+  currentRef.current = frame;
 
-  // `run` restarts the replay (Replay button).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run is a restart key
+  // Mirrors data-live on the root so `.amb` carets blink only while on screen.
+  useLive(rootRef);
+
+  // Frozen output (reduced motion or ?replay=): show the requested frame.
   useEffect(() => {
     if (frozen) {
       setFrame(replayFrameAt(steps, timeline, (seek ?? 1) * timeline.duration));
-      return;
     }
-    if (!inView) return;
+  }, [frozen, seek, steps, timeline]);
 
-    followRef.current = true;
-    let raf = 0;
-    let start = 0;
-    let current = replayFrameAt(steps, timeline, 0);
-    setFrame(current);
-    const tick = (now: number) => {
-      if (!start) start = now;
-      const next = replayFrameAt(steps, timeline, now - start);
-      if (!sameFrame(next, current)) {
-        current = next;
+  // The shared frame only runs while the terminal is on screen, so time
+  // accumulates (and the replay starts) once it first comes into view.
+  useFrame(
+    rootRef,
+    (dt) => {
+      elapsedRef.current += dt * 1000;
+      const next = replayFrameAt(steps, timeline, elapsedRef.current);
+      if (!sameFrame(next, currentRef.current)) {
+        currentRef.current = next;
         setFrame(next);
       }
-      if (!next.done) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [frozen, seek, inView, steps, timeline, run]);
+    },
+    !frozen && !frame.done,
+  );
+
+  const restart = () => {
+    elapsedRef.current = 0;
+    followRef.current = true;
+    setFrame(replayFrameAt(steps, timeline, 0));
+  };
 
   // Keep the newest line in view unless the visitor scrolled up.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs per frame
@@ -88,14 +93,22 @@ export function TerminalReplay({
   const shown = steps.slice(0, frame.step + 1);
 
   return (
-    <div ref={rootRef} className="terminal">
+    <div
+      ref={rootRef}
+      className="terminal"
+      data-r="rise"
+      data-state={frame.done ? 'done' : 'typing'}
+    >
       <div className="terminal__chrome">
-        <span className="terminal__title">{title}</span>
+        <span className="terminal__id">
+          <span className="terminal__led amb" aria-hidden="true" />
+          <span className="terminal__title">{title}</span>
+        </span>
         {!frozen ? (
           <button
             type="button"
             className="terminal__replay"
-            onClick={() => setRun((value) => value + 1)}
+            onClick={restart}
             disabled={!frame.done}
           >
             {t.terminal.replay}
@@ -123,7 +136,7 @@ export function TerminalReplay({
             <div key={index} className="terminal__step">
               <div className="terminal__command">
                 <span className="terminal__prompt">{PROMPT}</span> {command}
-                {typing ? <span className="terminal__caret" /> : null}
+                {typing ? <span className="terminal__caret amb" /> : null}
               </div>
               {output.length ? (
                 <pre className="terminal__output">{output.join('\n')}</pre>
@@ -131,6 +144,12 @@ export function TerminalReplay({
             </div>
           );
         })}
+        {frame.done && !reducedMotion ? (
+          <div className="terminal__command terminal__idle" aria-hidden="true">
+            <span className="terminal__prompt">{PROMPT}</span>{' '}
+            <span className="terminal__caret amb" />
+          </div>
+        ) : null}
       </section>
     </div>
   );

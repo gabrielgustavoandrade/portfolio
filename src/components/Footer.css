@@ -3,7 +3,14 @@
   position: relative;
   isolation: isolate;
   overflow-x: clip;
-  background: linear-gradient(180deg, #030b1d 0%, #020814 55%, #020814 100%);
+  /* #030b1d -> #020814 as alpha over the black .voyage, so the sky shows
+     through to the last pixel. */
+  background: linear-gradient(
+    180deg,
+    rgba(26, 97, 255, 0.114) 0%,
+    rgba(26, 102, 255, 0.078) 55%,
+    rgba(26, 102, 255, 0.078) 100%
+  );
   color: var(--bone);
 }
 
@@ -117,10 +124,21 @@
   color: var(--bone);
 }
 
-/* ---------- Earth ---------- */
+/* ---------- Earth ----------
+   The clip wrapper owns all the room the Earth moves in (tilt, rise, the
+   satellite) so none of it can change the page's scroll size. Its top 120px
+   is the atmosphere's glow spilling up into the sky: pulled back with a
+   negative margin, so the layout is the same as without it. */
 .footer__earth {
+  --reach: 120px;
   position: relative;
   z-index: 1;
+  margin-block-start: calc(-1 * var(--reach));
+  padding-block-start: var(--reach);
+  overflow: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: hidden is the fallback */
+  overflow: clip;
+  pointer-events: none;
 }
 
 .night-earth {
@@ -129,6 +147,10 @@
   width: 100%;
   margin: 0;
   line-height: 0;
+  /* The atmosphere halo is sliced by the frame's top edge: fade it in so it
+     never reads as a hard line in the sky (static mask, not animated). */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 120px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 120px);
 }
 
 .night-earth__frame {
@@ -146,17 +168,40 @@
   aspect-ratio: 1600 / 500;
 }
 
-.night-earth__svg {
+/* Every layer shares the frame's viewBox box, so they register exactly. */
+.night-earth__layer {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  /* The atmospheric glow may spill up into the sky, but nothing below. */
   overflow: visible;
-  clip-path: inset(-120px 0 0 0);
+}
+
+.night-earth__ground,
+.night-earth__dawn {
+  position: absolute;
+  inset: 0;
+}
+
+/* The pivot of the tilt is the globe centre (a % of the frame, from JS). */
+.night-earth__ground {
+  transform-origin: var(--cx) var(--cy);
+}
+
+.night-earth__ping {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.night-earth__orbit {
+  display: none;
 }
 
 .night-earth__label {
   position: absolute;
+  margin: 0;
   transform: translateY(-50%);
   padding: 2px 6px;
   border-left: 1px solid rgba(243, 235, 216, 0.5);
@@ -204,5 +249,150 @@
   .footer__cols {
     grid-template-columns: repeat(2, minmax(0, 300px));
     column-gap: var(--space-40);
+  }
+}
+
+/* ---------- motion ----------
+   Everything below is declared for no-preference only; under reduce (and
+   without JS) the Earth is at rest, exactly as it was. `--p` is written on
+   .footer__earth by useScrollProgress (anchor 1: it is 1 when the viewport
+   bottom meets the page bottom). */
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll: the Earth rises into place, the land slides under you and
+     settles level at the end of the page, the dawn comes up. */
+  .night-earth {
+    transform: translateY(calc((1 - var(--p, 1)) * 14%));
+    will-change: transform;
+  }
+
+  .night-earth__ground {
+    transform: rotate(calc((1 - var(--p, 1)) * 3.5deg));
+    will-change: transform;
+  }
+
+  .night-earth__dawn {
+    opacity: calc(0.45 + 0.55 * var(--p, 1));
+  }
+
+  /* City shimmer: two thirds of the lights, out of step. */
+  .night-earth__twinkle {
+    will-change: opacity;
+  }
+
+  .night-earth__twinkle--a {
+    animation: night-twinkle 3.7s ease-in-out infinite;
+  }
+
+  .night-earth__twinkle--b {
+    animation: night-twinkle 5.3s ease-in-out -2.1s infinite;
+  }
+
+  .night-earth__dawn-art {
+    will-change: opacity;
+    animation: night-dawn 9s ease-in-out infinite;
+  }
+
+  /* Madrid pings outward every 3.2 s. */
+  .night-earth__ping {
+    animation: night-ping 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  /* A satellite crosses along the limb every 26 s. */
+  .night-earth__orbit {
+    position: absolute;
+    inset: -60px 0 0;
+    display: block;
+    overflow: hidden;
+    /* biome-ignore lint/suspicious/noDuplicateProperties: hidden is the fallback */
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .night-earth__spin {
+    position: absolute;
+    inset: 60px 0 0;
+    transform-origin: var(--cx) var(--cy);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: night-orbit 26s linear 1.5s infinite;
+  }
+
+  .night-earth__sat {
+    position: absolute;
+    inset-block-start: var(--sat-y);
+    inset-inline-start: var(--cx);
+    inline-size: 2px;
+    block-size: 2px;
+    margin: -1px 0 0 -1px;
+    border-radius: 50%;
+    background: #fff1d6;
+  }
+
+  .night-earth__sat::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 100%;
+    inline-size: 34px;
+    block-size: 1px;
+    margin-block-start: -0.5px;
+    background: linear-gradient(
+      to left,
+      rgba(255, 241, 214, 0.8),
+      rgba(255, 241, 214, 0)
+    );
+  }
+}
+
+@keyframes night-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes night-dawn {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes night-ping {
+  0% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(4.6);
+  }
+}
+
+@keyframes night-orbit {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--sweep) * -1));
+  }
+
+  3%,
+  38% {
+    opacity: 1;
+  }
+
+  41%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--sweep));
   }
 }

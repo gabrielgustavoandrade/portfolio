@@ -8,43 +8,74 @@ export function WorkRow({ project }: { project: Project }) {
   if (!copy) return null;
   const titleId = `work-${project.slug}`;
   const hasLinks = Boolean(project.links?.length || project.demo);
+  const isCurrent = project.slug === 'interactive-ai';
 
   return (
-    <article className="work-row" aria-labelledby={titleId}>
+    <article
+      className={`work-row${isCurrent ? ' work-row--current' : ''}`}
+      aria-labelledby={titleId}
+      data-r-group=""
+    >
       <span className="work-row__index" aria-hidden="true">
-        {project.index}
+        <span className="r-m" data-r="mask">
+          <span className="r-t">{project.index}</span>
+        </span>
       </span>
 
       <div className="work-row__main">
-        <p className="work-row__tag">{copy.tag}</p>
+        <p className="work-row__tag">
+          <span className="r-m" data-r="mask">
+            <span className="r-t">{copy.tag}</span>
+          </span>
+        </p>
         <h3
           id={titleId}
           className={`work-row__title${project.nowrapTitle ? ' work-row__title--nowrap' : ''}`}
         >
-          {project.name}
+          <span className="r-m" data-r="mask">
+            <span className="r-t">{project.name}</span>
+          </span>
         </h3>
-        <p className="work-row__descriptor">{copy.descriptor}</p>
+        <p className="work-row__descriptor" data-r="rise">
+          {copy.descriptor}
+        </p>
         {copy.summary ? (
-          <p className="work-row__summary">{copy.summary}</p>
+          <p className="work-row__summary" data-r="rise">
+            {copy.summary}
+          </p>
         ) : null}
       </div>
 
       <p className="work-row__figure">
-        <span className="work-row__value">{copy.figure.value}</span>
-        <span className="work-row__label">{copy.figure.label}</span>
+        {isCurrent ? (
+          <span className="work-row__glow amb" aria-hidden="true" />
+        ) : null}
+        <span className="work-row__value r-m" data-r="count">
+          <span className="r-t">{copy.figure.value}</span>
+        </span>
+        <span className="work-row__label" data-r="rise">
+          {copy.figure.label}
+        </span>
       </p>
 
       {copy.highlights?.length || hasLinks ? (
         <div className="work-row__aside">
           {copy.highlights?.length ? (
-            <ul className="work-row__highlights" aria-label={t.work.highlights}>
+            <ul
+              className="work-row__highlights"
+              aria-label={t.work.highlights}
+              data-r-group=""
+              data-r-stagger="60"
+            >
               {copy.highlights.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} data-r="wipe">
+                  {item}
+                </li>
               ))}
             </ul>
           ) : null}
           {hasLinks ? (
-            <div className="work-row__links">
+            <div className="work-row__links" data-r-group="">
               {project.links?.map((link) => (
                 <a
                   key={link.url}
@@ -52,12 +83,13 @@ export function WorkRow({ project }: { project: Project }) {
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
+                  data-r="rise"
                 >
                   {link.label} <span aria-hidden="true">↗</span>
                 </a>
               ))}
               {project.demo ? (
-                <a className="text-link" href={project.demo}>
+                <a className="text-link" href={project.demo} data-r="rise">
                   {t.work.tryLive}
                 </a>
               ) : null}

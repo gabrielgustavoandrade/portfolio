@@ -5,17 +5,24 @@
   padding-bottom: clamp(48px, 8vw, 96px);
 }
 
-/* Earth: only a thin atmospheric rim and a soft glow reach into the corner */
-.experience::before,
-.experience::after {
-  content: "";
+/* Earth: only a thin atmospheric rim and a soft glow reach into the corner.
+   Real elements (not pseudos) so they can rise with scroll. The wrapper is
+   section-sized and clipped; `.experience .` beats `.section > *`. */
+.experience .experience__limb {
   position: absolute;
+  inset: 0;
   z-index: 0;
-  border-radius: 50%;
+  overflow: clip;
   pointer-events: none;
 }
 
-.experience::before {
+.experience__limb-glow,
+.experience__limb-disc {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.experience__limb-glow {
   width: min(150vw, 1500px);
   aspect-ratio: 1;
   right: calc(min(150vw, 1500px) * -0.58);
@@ -29,7 +36,7 @@
   );
 }
 
-.experience::after {
+.experience__limb-disc {
   width: min(120vw, 1200px);
   aspect-ratio: 1;
   right: calc(min(120vw, 1200px) * -0.62);
@@ -48,14 +55,20 @@
   padding-left: clamp(30px, 5vw, 64px);
 }
 
-/* The vertical run of the trajectory */
-.experience__list::before {
-  content: "";
+/* The vertical run of the trajectory: dim track, lit track (grows with
+   scroll) and a craft dot riding the lit end. `--p` is written on the rail. */
+.experience__rail {
   position: absolute;
   top: 8px;
   bottom: 0;
   left: 0;
   width: 2px;
+}
+
+.experience__rail-track,
+.experience__rail-lit {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     180deg,
     var(--amber) 0%,
@@ -66,21 +79,61 @@
   );
 }
 
-.experience__item {
-  position: relative;
-  display: grid;
-  gap: var(--space-16);
-  padding: 0 0 clamp(40px, 6vw, 72px);
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 600ms var(--ease-out) calc(var(--i, 0) * 110ms),
-    transform 600ms var(--ease-out) calc(var(--i, 0) * 110ms);
+.experience__rail-track {
+  opacity: 0.2;
 }
 
-.experience__list.is-in .experience__item {
-  opacity: 1;
-  transform: none;
+.experience__rail-lit {
+  transform-origin: 50% 0;
+}
+
+/* Same box as the lit track, so the travelling pulse is clipped to it */
+.experience__rail-pulse {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  transform-origin: 50% 0;
+}
+
+.experience__rail-pulse-band {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    rgba(243, 235, 216, 0.95) 40px,
+    transparent 80px
+  );
+}
+
+/* Full-height carrier moved by p; the dot is pinned to its bottom edge */
+.experience__rail-dot {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.experience__rail-craft {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bone);
+  transform: translate(-50%, 50%);
+}
+
+.experience__rail-craft::before {
+  content: "";
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  height: 28px;
+  margin-inline-start: -1px;
+  background: linear-gradient(180deg, transparent, var(--bone));
 }
 
 .experience__node {
@@ -94,45 +147,32 @@
   border: 2px solid #000;
   outline: 1px solid var(--node, var(--bone));
   outline-offset: -1px;
-  transform: translate(-50%, 0);
-}
-
-.experience__item:nth-child(1) {
-  --node: var(--amber);
+  translate: -50% 0;
 }
 
 .experience__item:nth-child(2) {
-  --node: var(--amber-soft);
+  --node: var(--amber);
 }
 
 .experience__item:nth-child(3) {
-  --node: var(--bone);
+  --node: var(--amber-soft);
 }
 
 .experience__item:nth-child(4) {
+  --node: var(--bone);
+}
+
+.experience__item:nth-child(5) {
   --node: var(--earth-soft);
 }
 
-/* InteractiveAI: the current waypoint pulses */
-.experience__item.is-current .experience__node::after {
-  content: "";
+/* InteractiveAI: the current waypoint keeps its ring */
+.experience__node-ring {
   position: absolute;
   inset: -7px;
   border-radius: 50%;
   border: 1px solid var(--amber);
-  animation: waypoint-pulse 2.4s ease-out infinite;
-}
-
-@keyframes waypoint-pulse {
-  from {
-    opacity: 0.9;
-    transform: scale(0.5);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(1.5);
-  }
+  opacity: 0.6;
 }
 
 .experience__head {
@@ -214,13 +254,22 @@
   color: var(--bone);
 }
 
-/* The bend toward Earth */
+/* The bend toward Earth: draws itself with scroll (p on the wrapper) */
 .experience__curve {
-  display: block;
-  width: calc(100% - 1px);
   height: clamp(110px, 16vw, 170px);
   margin: -1px 0 0 1px;
+}
+
+.experience__curve-svg {
+  display: block;
+  width: calc(100% - 1px);
+  height: 100%;
   overflow: visible;
+}
+
+.experience__curve-svg path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
 }
 
 @media (min-width: 900px) {
@@ -231,16 +280,103 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .experience__item {
-    opacity: 1;
-    transform: none;
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll: everything at p = 1 is the resting look */
+  .experience__rail-lit,
+  .experience__rail-pulse {
+    transform: scaleY(var(--p, 1));
   }
 
-  .experience__item.is-current .experience__node::after {
-    animation: none;
-    opacity: 0.6;
+  .experience__rail-dot {
+    transform: translateY(calc(var(--p, 1) * 100% - 100%));
+  }
+
+  .experience__limb-glow,
+  .experience__limb-disc {
+    transform: translateY(calc((1 - var(--p, 1)) * 48px));
+  }
+
+  .experience__curve-svg path {
+    stroke-dashoffset: calc(1 - var(--p, 1));
+  }
+
+  /* Ambient */
+  .experience__rail-pulse-band {
+    animation: rail-pulse 5s linear infinite;
+  }
+
+  .experience__limb-glow {
+    animation: limb-breathe 7s ease-in-out infinite;
+  }
+
+  .experience__node-ring {
+    animation: waypoint-pulse 2.4s ease-out infinite;
+  }
+
+  /* Entrance: one ring ping as each node pops in */
+  .experience__item[data-reveal="in"] .experience__node::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1px solid var(--node, var(--bone));
+    pointer-events: none;
+    animation: node-ping 1100ms var(--ease-expo) 120ms backwards;
+  }
+}
+
+@keyframes rail-pulse {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes limb-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes node-ping {
+  from {
+    opacity: 0.9;
     transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes waypoint-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }

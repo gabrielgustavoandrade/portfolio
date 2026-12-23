@@ -2,23 +2,16 @@
 .contact__body {
   display: grid;
   gap: clamp(24px, 3vw, 40px);
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 600ms var(--ease-out),
-    transform 600ms var(--ease-out);
-}
-
-.contact__body.is-in {
-  opacity: 1;
-  transform: none;
 }
 
 /* 31 characters, ~0.56em average advance at weight 650: N = 18.5 leaves
    margin so it never wraps or overflows from 320px up. */
 .contact__email {
+  position: relative;
   display: block;
   max-width: 100%;
+  /* The glint carrier slides past the right edge; keep it from scrolling */
+  overflow-x: clip;
   font-size: min(
     64px,
     calc(
@@ -33,8 +26,32 @@
   white-space: nowrap;
   color: var(--bone);
   padding-block: 6px;
-  background:
-    linear-gradient(var(--earth), var(--earth)) no-repeat 0 100% / 100% 1px;
+}
+
+/* The underline is a real element: it draws in, then a glint crosses it */
+.contact__email-rule,
+.contact__email-glint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.contact__email-rule {
+  background: var(--earth);
+  transform-origin: 0 50%;
+}
+
+.contact__email-glint {
+  opacity: 0;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      #cfe0ff 70%,
+      #fff,
+      transparent
+    )
+    no-repeat 0 0 / 72px 100%;
 }
 
 .contact__links {
@@ -43,6 +60,8 @@
 }
 
 .contact__links a {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto;
   align-items: center;
@@ -69,6 +88,30 @@
 .contact__link-arrow {
   font-size: 20px;
   color: var(--earth-soft);
+  transition: transform var(--release-ms) var(--ease-expo);
+}
+
+/* Touch: a 10% blue bar fills from the left (180ms); release eases back */
+.contact__links a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(74, 155, 255, 0.1);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--release-ms) var(--ease-expo);
+  pointer-events: none;
+}
+
+.contact__links a:active::before {
+  transform: scaleX(1);
+  transition-duration: var(--press-ms);
+}
+
+.contact__links a:active .contact__link-arrow {
+  transform: translate(3px, -3px);
+  transition-duration: var(--press-ms);
 }
 
 @media (hover: hover) {
@@ -103,10 +146,48 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .contact__body {
+@media (prefers-reduced-motion: no-preference) {
+  /* Ambient: a blue glint crosses the email underline every 6s */
+  .contact__email[data-reveal="in"] .contact__email-glint {
+    animation: email-glint 6s linear infinite 1.6s;
+  }
+
+  /* Entrance: arrows slide in from the lower left as their row wipes in */
+  .contact__links li[data-reveal="in"] .contact__link-arrow {
+    animation: arrow-in 800ms var(--ease-expo) 280ms backwards;
+  }
+}
+
+@keyframes email-glint {
+  0% {
+    opacity: 0;
+    transform: translateX(-72px);
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  34% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  36%,
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes arrow-in {
+  from {
+    opacity: 0;
+    transform: translate(-12px, 12px);
+  }
+
+  to {
     opacity: 1;
     transform: none;
-    transition: none;
   }
 }

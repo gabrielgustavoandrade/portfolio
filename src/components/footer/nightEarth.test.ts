@@ -9,8 +9,11 @@ import {
   limbPoint,
   PHONE,
   pathD,
+  pivot,
   project,
   TOWNS,
+  TWINKLE_GROUPS,
+  twinkleOf,
 } from './nightEarth';
 
 describe('nightEarth projection', () => {
@@ -60,6 +63,51 @@ describe('nightEarth projection', () => {
     expect(buildScene(DESKTOP.view)).toEqual(buildScene(DESKTOP.view));
     expect(buildScene(PHONE.view).dots).toEqual(buildScene(PHONE.view).dots);
     expect(TOWNS.length).toBeGreaterThan(150);
+  });
+
+  it('splits the lights into deterministic shimmer thirds', () => {
+    const count = (tiers: readonly string[]) =>
+      tiers.reduce((n, d) => n + (d.match(/h0/g)?.length ?? 0), 0);
+    for (const { view } of [DESKTOP, PHONE]) {
+      const scene = buildScene(view, 110);
+      const total = count(scene.dots);
+      const parts = TWINKLE_GROUPS.map((g) => count(scene.dotsBy[g]));
+      expect(parts.reduce((a, b) => a + b, 0)).toBe(total);
+      for (const n of parts) expect(n).toBeGreaterThan(total / 5);
+      expect(buildScene(view, 110).dotsBy).toEqual(scene.dotsBy);
+      for (const c of scene.cities) {
+        expect(TWINKLE_GROUPS).toContain(c.group);
+      }
+    }
+    expect([0, 1, 2, 3, 4, 5].map(twinkleOf)).toEqual([
+      'a',
+      'b',
+      'steady',
+      'a',
+      'b',
+      'steady',
+    ]);
+  });
+
+  it('only widens the scene when asked to keep spill-over lights', () => {
+    const tight = buildScene(PHONE.view);
+    const wide = buildScene(PHONE.view, 110);
+    expect(wide.dots.join('').length).toBeGreaterThanOrEqual(
+      tight.dots.join('').length,
+    );
+    expect(wide.cities.length).toBeGreaterThanOrEqual(tight.cities.length);
+    expect(wide.madrid).toEqual(tight.madrid);
+  });
+
+  it('gives the pivot as percentages of the frame', () => {
+    const p = pivot(PHONE.view);
+    expect(p.cx).toBe('50%');
+    expect(Number.parseFloat(p.cy)).toBeGreaterThan(100);
+    expect(Number.parseFloat(p.sweep)).toBeGreaterThan(17);
+    const d = pivot(DESKTOP.view);
+    expect(Number.parseFloat(d.sweep)).toBeGreaterThan(
+      Number.parseFloat(p.sweep),
+    );
   });
 
   it('builds compact path strings', () => {
