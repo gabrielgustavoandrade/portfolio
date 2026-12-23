@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
+import { useReveal } from '../hooks/useReveal';
 
 /**
  * Advance widths (em) of Archivo 900 at 125% width, uppercase, measured in
@@ -66,7 +67,37 @@ interface SectionHeadProps {
   className?: string;
 }
 
-/** Photon hairline, kicker row and the expanded uppercase section title. */
+/**
+ * Title split for the masked letter rise (same move as the hero name): each
+ * word is a clip mask (`.w`), each character a `.ch`. Spaces stay plain text
+ * nodes, so `textContent` is unchanged and line breaking still happens only
+ * between words. Done in markup (SSR) so hydration never shifts layout.
+ */
+function splitTitle(title: string) {
+  const parts = title.split(/(\s+)/);
+  return parts.map((part, wi) => {
+    if (!part) return null;
+    if (/^\s+$/.test(part)) return part;
+    return (
+      // biome-ignore lint/suspicious/noArrayIndexKey: static split of a string
+      <span className="w" key={wi}>
+        {Array.from(part).map((ch, ci) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static split of a string
+          <span className="ch" key={ci}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    );
+  });
+}
+
+/**
+ * Photon hairline, kicker row and the expanded uppercase section title.
+ * The header is one reveal group (hooks/useReveal): the rule draws in, the
+ * kicker rises out of its mask (+120 ms), the title letters rise (+200 ms),
+ * the aside fades in (+500 ms). A glint then travels the rule every 7 s.
+ */
 export function SectionHead({
   id,
   kicker,
@@ -76,26 +107,49 @@ export function SectionHead({
   maxSize,
   className = '',
 }: SectionHeadProps) {
+  const headRef = useRef<HTMLElement>(null);
+  useReveal(headRef);
   const style = {
     '--fit': fitWidth(title).toFixed(2),
     ...(maxSize ? { '--title-max': `${maxSize}px` } : null),
   } as CSSProperties;
 
   return (
-    <header className={`section-head ${className}`.trim()}>
+    <header
+      ref={headRef}
+      className={`section-head ${className}`.trim()}
+      data-r-group=""
+      data-r-stagger="0"
+    >
+      <span className="section-head__rule" data-r="rule" aria-hidden="true">
+        <span className="section-head__glint amb" />
+      </span>
       <div className="section-head__row">
-        <p className="section-head__kicker">
-          {index ? (
-            <span className="section-head__index" aria-hidden="true">
-              {index}
-            </span>
-          ) : null}
-          <span>{kicker}</span>
+        <p className="section-head__kicker r-m" data-r="mask" data-r-delay="120">
+          <span className="r-t section-head__kicker-t">
+            {index ? (
+              <span className="section-head__index" aria-hidden="true">
+                {index}
+              </span>
+            ) : null}
+            <span>{kicker}</span>
+          </span>
         </p>
-        {aside}
+        {aside ? (
+          <div className="section-head__aside" data-r="fade" data-r-delay="500">
+            {aside}
+          </div>
+        ) : null}
       </div>
-      <h2 id={id} className="section-head__title" style={style}>
-        {title}
+      <h2
+        id={id}
+        className="section-head__title"
+        style={style}
+        aria-label={title}
+        data-r="chars"
+        data-r-delay="200"
+      >
+        {splitTitle(title)}
       </h2>
     </header>
   );

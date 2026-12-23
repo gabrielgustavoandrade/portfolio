@@ -65,6 +65,27 @@
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --hover-ms: 200ms;
 
+  /* Motion grammar shared with the Maw hero (mawRuntime.ts). JS reveal
+     values live in utils/reveal.ts and mirror these. */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-inout: cubic-bezier(0.87, 0, 0.13, 1);
+  --dur-chars: 1050ms;
+  --dur-mask: 850ms;
+  --dur-rise: 800ms;
+  --dur-rule: 800ms;
+  --dur-wipe: 700ms;
+  --stagger-chars: 45ms;
+  --stagger-mask: 100ms;
+  --stagger-rise: 70ms;
+  --stagger-wipe: 60ms;
+  /* Rhythms for ambient loops (the hero beacon is 2.4 s). */
+  --beat: 2.4s;
+  --glint-period: 7s;
+  /* Press feedback (touch) */
+  --press-ms: 180ms;
+  --release-ms: 400ms;
+
   color-scheme: dark;
 }
 
@@ -186,11 +207,40 @@ a {
   top: var(--space-16);
 }
 
-/* Held until useStaggerReveal plays the entrance. */
-[data-reveal="pending"] {
+/* Held until useReveal plays the entrance (pending is only ever set by JS). */
+[data-r][data-reveal="pending"] {
   opacity: 0;
 }
 
-[data-reveal] {
-  transform-origin: 50% 60%;
+/* Zero-specificity helpers: any component class may override them. */
+:where([data-r="rule"]) {
+  transform-origin: 0 50%;
+}
+
+:where([data-r="rule-y"]) {
+  transform-origin: 50% 0;
+}
+
+/* Clip masks for `mask` / `count` reveals. Padded and pulled back with a
+   negative margin so accents (Ê, Ç) and descenders are never cropped. */
+:where(.r-m) {
+  display: block;
+  overflow: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: hidden is the fallback */
+  overflow: clip;
+  padding-block: 0.18em 0.14em;
+  margin-block: -0.18em -0.14em;
+}
+
+:where(.r-m--inline) {
+  display: inline-block;
+  vertical-align: top;
+}
+
+:where(.r-t) {
+  display: block;
+}
+
+:where(.r-m--inline > .r-t) {
+  display: inline-block;
 }

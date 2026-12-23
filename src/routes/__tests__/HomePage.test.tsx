@@ -132,6 +132,23 @@ describe('HomePage', () => {
     expect(document.querySelector('img[src*="/textures/"]')).toBeNull();
   });
 
+  it('wraps the trip in one voyage with the sky behind it', () => {
+    renderHomePage();
+    const voyage = document.querySelector('.voyage') as HTMLElement;
+    expect(voyage).not.toBeNull();
+    expect(voyage.firstElementChild).toHaveClass('voyage__sky');
+    expect(voyage.querySelector('main#main-content')).not.toBeNull();
+    expect(voyage.querySelector('footer')).not.toBeNull();
+    // Hero stays outside the voyage.
+    expect(voyage.querySelector('header.maw')).toBeNull();
+    for (const leg of [
+      ...document.querySelectorAll('section[id]'),
+      document.querySelector('footer'),
+    ]) {
+      expect(leg).toHaveAttribute('data-live');
+    }
+  });
+
   it('walks the trip home in order', () => {
     renderHomePage();
     const order = Array.from(document.querySelectorAll('section[id]')).map(
@@ -370,8 +387,13 @@ describe('HomePage', () => {
         expect(row).toHaveAttribute('data-reveal', 'in');
       }
       expect(screen.queryByRole('button', { name: 'Replay' })).toBeNull();
-      expect(document.querySelector('.experience__list')).toHaveClass('is-in');
-      expect(document.querySelector('.about__text')).toHaveClass('is-in');
+      // Nothing is held back: every reveal is already at rest.
+      expect(document.querySelector('[data-reveal="pending"]')).toBeNull();
+      for (const el of document.querySelectorAll('[data-r]')) {
+        expect(el).toHaveAttribute('data-reveal', 'in');
+      }
+      // No frame loop runs.
+      expect(document.querySelector('[data-loop="running"]')).toBeNull();
     } finally {
       restore();
     }
