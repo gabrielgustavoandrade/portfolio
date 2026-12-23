@@ -1,0 +1,198 @@
+.egg-3body {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  background: rgba(0, 0, 0, 0.92);
+  overscroll-behavior: contain;
+}
+
+.egg-3body__panel {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh fallback */
+  block-size: 100dvh;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  color: #f3ebd8;
+  font-family: var(--font, "Archivo", system-ui, sans-serif);
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  outline: none;
+}
+
+.egg-3body__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 18px 4px;
+  min-block-size: 52px;
+  flex: none;
+}
+
+.egg-3body__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffb04a;
+}
+
+.egg-3body__close {
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f3ebd8;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg-3body__close:hover {
+  color: #ff7a1a;
+}
+
+.egg-3body__stage {
+  position: relative;
+  flex: 1 1 320px;
+  min-block-size: 260px;
+  border-block: 1px solid rgba(243, 235, 216, 0.16);
+  background: #000;
+}
+
+.egg-3body__canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.egg-3body__canvas:active {
+  cursor: grabbing;
+}
+
+.egg-3body__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 18px;
+  flex: none;
+}
+
+.egg-3body__modes,
+.egg-3body__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.egg-3body__btn {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border: 1px solid rgba(243, 235, 216, 0.16);
+  border-radius: 0;
+  background: transparent;
+  color: rgba(243, 235, 216, 0.68);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 200ms var(--ease-out, ease-out),
+    border-color 200ms var(--ease-out, ease-out),
+    background-color 200ms var(--ease-out, ease-out);
+}
+
+.egg-3body__btn:hover {
+  color: #f3ebd8;
+  border-color: rgba(243, 235, 216, 0.4);
+}
+
+.egg-3body__btn[aria-pressed="true"] {
+  color: #fff1d6;
+  border-color: #ff7a1a;
+  background: rgba(255, 122, 26, 0.12);
+}
+
+.egg-3body__btn:focus-visible,
+.egg-3body__close:focus-visible {
+  outline: 1px solid #ffb04a;
+  outline-offset: 2px;
+}
+
+.egg-3body__text {
+  display: grid;
+  gap: 10px;
+  padding: 4px 18px 20px;
+  flex: none;
+}
+
+.egg-3body__text p {
+  margin: 0;
+}
+
+.egg-3body__note {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(243, 235, 216, 0.9);
+  max-inline-size: 64ch;
+}
+
+.egg-3body__hint {
+  font-size: 12px;
+  color: #ffb04a;
+}
+
+.egg-3body__caption {
+  padding-block-start: 10px;
+  border-block-start: 1px solid rgba(243, 235, 216, 0.16);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(243, 235, 216, 0.68);
+  max-inline-size: 70ch;
+}
+
+@media (min-width: 768px) {
+  .egg-3body {
+    place-items: center;
+    padding: 24px;
+  }
+
+  .egg-3body__panel {
+    max-inline-size: 880px;
+    block-size: auto;
+    max-block-size: 100%;
+    border: 1px solid rgba(243, 235, 216, 0.16);
+    padding-block: 0;
+  }
+
+  .egg-3body__stage {
+    flex: none;
+    block-size: min(52vh, 480px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-3body__btn {
+    transition: none;
+  }
+}

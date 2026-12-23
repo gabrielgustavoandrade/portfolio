@@ -1,346 +1,208 @@
-/* Footer: link band on black, then the black-hole scene (the page's finale). */
+/* Footer: "Home". Night sky above, the night side of Earth below. */
 .footer {
   position: relative;
-  z-index: 2;
+  isolation: isolate;
   overflow-x: clip;
-  background: linear-gradient(to bottom, transparent, var(--void) 220px);
+  background: linear-gradient(180deg, #030b1d 0%, #020814 55%, #020814 100%);
+  color: var(--bone);
 }
 
-.footer__band {
-  padding: var(--space-96) var(--inset) var(--space-64);
+.footer__stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size:
+    700px 700px,
+    1100px 1100px;
+  background-repeat: repeat;
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 160px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 160px);
 }
 
-/* Wordmark: letters are spread edge to edge; font-size is tuned so the two
-   words nearly fill the content width and space-between takes up the slack. */
-.footer__wordmark {
+.footer__sky {
+  position: relative;
+  z-index: 2;
+  max-width: calc(var(--measure) + 2 * var(--inset));
+  margin-inline: auto;
+  padding: clamp(56px, 7vw, 104px) var(--inset) clamp(88px, 9vw, 120px);
+}
+
+/* ---------- kicker ---------- */
+.footer__kicker {
   display: flex;
-  justify-content: space-between;
-  gap: 0.28em;
-  font-size: calc((100vw - 2 * var(--inset)) / 11.8);
-  font-stretch: var(--stretch-display);
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: var(--track-display);
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cream);
-  user-select: none;
+  color: var(--earth);
 }
 
-.footer__word {
-  display: flex;
+.footer__rule {
   flex: 1 1 auto;
-  justify-content: space-between;
+  max-width: 96px;
+  height: 1px;
+  background: var(--earth);
 }
 
-.footer__mask {
-  display: block;
-  overflow: hidden;
-  padding-block: 0.06em;
-}
-
-.footer__ch {
-  display: block;
-  transition:
-    transform 900ms var(--ease-enter),
-    opacity 900ms var(--ease-enter);
-  transition-delay: calc(var(--i, 0) * 38ms);
-}
-
-.footer.is-armed:not(.is-band-in) .footer__ch {
-  transform: translateY(108%);
-}
-
-.footer__grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--space-24);
-  align-items: start;
-  margin-block-start: var(--space-64);
-}
-
-.footer__lede {
-  grid-column: 1 / span 7;
-}
-
-.footer__meta-end {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-16) var(--space-40);
-}
-
-.footer__meta-end a {
-  font-size: inherit;
-}
-
-.footer__email {
-  display: block;
-  white-space: nowrap;
-  font-size: clamp(18px, 2.1vw, 32px) !important;
-  font-stretch: var(--stretch-display);
-  font-weight: 700;
-  letter-spacing: var(--track-tight);
-}
-
+/* ---------- nav ---------- */
 .footer__cols {
-  grid-column: 8 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--space-24);
-  align-items: start;
+  margin-top: clamp(28px, 4vw, 48px);
 }
 
-.footer__band {
+.footer__h {
+  padding-bottom: 10px;
+  color: var(--bone-3);
+}
+
+.footer__col ul {
+  list-style: none;
+}
+
+.footer__col li {
+  border-top: 1px solid var(--bone-16);
+}
+
+.footer__col li:last-child {
+  border-bottom: 1px solid var(--bone-16);
+}
+
+.footer__col li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--bone);
+}
+
+.footer .footer__col li a:hover,
+.footer .footer__top:hover {
+  color: var(--earth-soft);
+}
+
+/* ---------- meta ---------- */
+.footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px var(--space-24);
+  margin-top: var(--space-24);
+}
+
+/* ---------- ascend: back to top, and the black hole left far behind ---------- */
+.footer__ascend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: clamp(28px, 4vw, 48px);
+  /* The Hawking dot reveals a note under itself: keep this area unclipped. */
+  overflow: visible;
+}
+
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+/* ---------- Earth ---------- */
+.footer__earth {
   position: relative;
   z-index: 1;
 }
 
-.footer__cols ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer__h {
-  margin: 0 0 var(--space-16);
-  color: var(--mute);
-}
-
-.footer a {
-  color: var(--cream);
-  font-size: var(--text-body);
-  transition: color var(--hover-ms) var(--ease-out);
-}
-
-.footer a:hover {
-  color: var(--dust);
-}
-
-.footer__meta {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-16) var(--space-24);
-  flex-wrap: wrap;
-  margin-block-start: var(--space-64);
-  padding-block-start: var(--space-16);
-  border-block-start: 1px solid var(--hairline);
-  color: var(--mute);
-}
-
-/* ---------- Scene ---------- */
-
-.footer-scene {
+.night-earth {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: clamp(520px, 78vh, 860px);
-  /* Lift the scene under the meta row so the disk glow rises right below it. */
-  margin-block-start: calc(-1 * clamp(80px, 16vh, 170px));
-  background: var(--void);
-}
-
-.footer-scene__art img {
-  background: #000;
-  color: transparent;
-  font-size: 0;
-}
-
-.footer-scene__canvas {
   display: block;
   width: 100%;
-  height: 100%;
-}
-
-.footer-scene__art,
-.footer-scene__live {
-  position: absolute;
-  inset: 0;
-}
-
-.footer-scene__art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Hole sits at 50% x / 58% y of the poster; this keeps it at 58% of the scene. */
-  object-position: 50% 58%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-}
-
-.footer-scene__live {
-  opacity: 0;
-  transition: opacity 900ms var(--ease-out);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-}
-
-.footer-scene__live.is-ready {
-  opacity: 1;
-}
-
-.footer-scene__live canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Soft wash: atmosphere blue and accretion amber bleeding up from the limb. */
-.footer-scene__wash {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      70% 26% at 50% 100%,
-      rgba(255, 176, 74, 0.2),
-      transparent 70%
-    ),
-    radial-gradient(
-      110% 34% at 50% 100%,
-      rgba(159, 192, 255, 0.14),
-      transparent 72%
-    );
-  transition: opacity 1400ms var(--ease-enter);
-}
-
-.footer.is-armed:not(.is-in) .footer-scene__wash {
-  opacity: 0;
-}
-
-.footer-scene__planet {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1600 / 400;
-  pointer-events: none;
-}
-
-.fs-ink path {
-  fill: none;
-  stroke: var(--cream);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Draw-in: pathLength is 1, so a single dash of 1 animates every path. */
-.fs-draw path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1200ms var(--ease-enter);
-  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 45ms);
-}
-
-.footer.is-armed:not(.is-in) .fs-draw path {
-  stroke-dashoffset: 1;
-}
-
-.fs-glow,
-.fs-dome {
-  transition: opacity 1200ms var(--ease-enter);
-  transition-delay: var(--d, 0ms);
-}
-
-.footer.is-armed:not(.is-in) .fs-glow,
-.footer.is-armed:not(.is-in) .fs-dome {
-  opacity: 0;
-}
-
-.footer-scene__caption {
-  position: absolute;
-  inset-inline-start: var(--inset);
-  inset-block-end: var(--space-24);
   margin: 0;
-  color: var(--mute);
-  text-shadow: 0 0 12px #000;
+  line-height: 0;
 }
 
-/* ---------- Phones ---------- */
+.night-earth__frame {
+  position: relative;
+  width: 100%;
+}
 
-@media (max-width: 720px) {
-  .footer__band {
-    padding-block: var(--space-64) var(--space-40);
+.night-earth__frame--phone {
+  display: block;
+  aspect-ratio: 520 / 320;
+}
+
+.night-earth__frame--desktop {
+  display: none;
+  aspect-ratio: 1600 / 500;
+}
+
+.night-earth__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The atmospheric glow may spill up into the sky, but nothing below. */
+  overflow: visible;
+  clip-path: inset(-120px 0 0 0);
+}
+
+.night-earth__label {
+  position: absolute;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-left: 1px solid rgba(243, 235, 216, 0.5);
+  background: rgba(2, 6, 17, 0.8);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-stretch: 86%;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--bone);
+  pointer-events: none;
+}
+
+.footer__caption {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline-start: var(--inset);
+  z-index: 1;
+  max-width: calc(100% - 2 * var(--inset));
+  line-height: 1.3;
+  color: var(--bone-2);
+}
+
+@media (min-width: 700px) {
+  .night-earth__frame--phone {
+    display: none;
   }
 
-  .footer__wordmark {
-    flex-direction: column;
-    gap: 0.04em;
-    font-size: calc((100vw - 2 * var(--inset)) / 5.7);
+  .night-earth__frame--desktop {
+    display: block;
   }
 
-  .footer__grid {
-    grid-template-columns: 1fr;
-    row-gap: var(--space-40);
-    margin-block-start: var(--space-40);
+  .night-earth__label {
+    font-size: 13px;
+    font-stretch: 90%;
   }
 
-  .footer__lede,
-  .footer__cols {
-    grid-column: 1;
-  }
-
-  .footer__email {
-    font-stretch: 100%;
-    font-size: calc((100vw - 2 * var(--inset)) / 17) !important;
-  }
-
-  .footer__cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: var(--space-24);
-  }
-
-  .footer__meta-end {
-    flex-direction: column;
-    gap: var(--space-16);
-  }
-
-  .footer__meta {
-    margin-block-start: var(--space-40);
-    flex-direction: column;
-  }
-
-  .footer-scene {
-    height: 122vw;
-    min-height: 0;
-    margin-block-start: -64px;
-  }
-
-  /* Slice the planet so it stays tall enough on a narrow screen. */
-  .footer-scene__caption {
-    max-inline-size: 52%;
-  }
-
-  .footer-scene__planet {
-    height: 200px;
-    aspect-ratio: auto;
-  }
-
-  /* No per-path dash animation on phones: fade and lift whole groups. */
-  .fs-draw path {
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-    transition: none;
-  }
-
-  .fs-g {
-    transition:
-      opacity 1000ms var(--ease-enter),
-      transform 1000ms var(--ease-enter);
-    transition-delay: var(--d, 0ms);
-  }
-
-  .footer.is-armed:not(.is-in) .fs-g {
-    opacity: 0;
-    transform: translateY(8px);
+  .footer__caption {
+    inset-block-end: 22px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .footer *,
-  .footer-scene__wash {
-    transition: none !important;
+@media (min-width: 900px) {
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    column-gap: var(--space-40);
   }
 }

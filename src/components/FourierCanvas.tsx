@@ -20,10 +20,12 @@ const XCY = 330;
 const YCX = 230;
 const TRACE_STEPS = 600;
 
-const CREAM = '#eceef6';
-const DUST = '#9fc0ff';
-const MUTE = '#7d86d9';
-const AMBER = '#ffb04a';
+const BONE = '#f3ebd8';
+const AMBER = '#ff7a1a';
+const AMBER_SOFT = '#ffb04a';
+/** Trailing steps of the trace that glow amber before cooling to bone. */
+const TAIL_STEPS = 120;
+const TAIL_BANDS = 6;
 
 type Trace = Float32Array;
 
@@ -47,8 +49,8 @@ function drawChain(
   let x = ox;
   let y = oy;
   g.lineWidth = 1.4;
-  const ring = hexAlpha(color, 0.3);
-  const arm = hexAlpha(color, 0.85);
+  const ring = hexAlpha(color, 0.16);
+  const arm = hexAlpha(color, 0.5);
   for (let k = 1; k <= terms; k++) {
     const r = Math.hypot(cos[k], sin[k]);
     if (r < 0.3 && k > 12) continue;
@@ -104,27 +106,46 @@ function drawFrame(
     else g.moveTo(OX + x, OY + y);
   });
   g.closePath();
-  g.fillStyle = hexAlpha(CREAM, 0.06);
+  g.fillStyle = hexAlpha(BONE, 0.05);
   g.fill();
 
-  // Trace so far
+  // Trace so far: bone behind, amber at the moving tip.
   const trace = traceFor(series, terms, cache);
   const [px, py] = evaluate(series, terms, angle);
   const last = Math.floor((angle / (2 * Math.PI)) * TRACE_STEPS);
+  const tailStart = Math.max(0, last - TAIL_STEPS);
   g.save();
-  g.strokeStyle = DUST;
-  g.lineWidth = 4;
   g.lineJoin = 'round';
   g.lineCap = 'round';
-  g.shadowColor = hexAlpha(DUST, 0.55);
-  g.shadowBlur = 14;
+  g.lineWidth = 4;
+  g.strokeStyle = hexAlpha(BONE, 0.7);
   g.beginPath();
   g.moveTo(OX + trace[0], OY + trace[1]);
-  for (let i = 1; i <= last; i++) {
+  for (let i = 1; i <= tailStart; i++) {
     g.lineTo(OX + trace[i * 2], OY + trace[i * 2 + 1]);
   }
-  g.lineTo(OX + px, OY + py);
   g.stroke();
+  // Tail: bands warm from bone to amber toward the tip.
+  const bandLen = Math.ceil((last - tailStart) / TAIL_BANDS) || 1;
+  g.shadowColor = hexAlpha(AMBER, 0.6);
+  for (let b = 0; b < TAIL_BANDS; b++) {
+    const from = tailStart + b * bandLen;
+    const to = Math.min(last, from + bandLen);
+    if (from >= last && b > 0) break;
+    const warm = (b + 1) / TAIL_BANDS;
+    g.strokeStyle = hexAlpha(
+      warm > 0.66 ? AMBER_SOFT : BONE,
+      0.55 + warm * 0.45,
+    );
+    g.shadowBlur = warm > 0.66 ? 14 : 0;
+    g.beginPath();
+    g.moveTo(OX + trace[from * 2], OY + trace[from * 2 + 1]);
+    for (let i = from + 1; i <= to; i++) {
+      g.lineTo(OX + trace[i * 2], OY + trace[i * 2 + 1]);
+    }
+    if (to >= last) g.lineTo(OX + px, OY + py);
+    g.stroke();
+  }
   g.restore();
 
   const sx = OX + px;
@@ -138,7 +159,7 @@ function drawFrame(
     OX + series.a[0],
     XCY,
     0,
-    DUST,
+    BONE,
   );
   const [fx, fy] = drawChain(
     g,
@@ -149,33 +170,39 @@ function drawFrame(
     YCX,
     OY + series.c[0],
     Math.PI / 2,
-    MUTE,
+    BONE,
   );
 
   g.setLineDash([10, 10]);
   g.lineWidth = 1.6;
-  g.strokeStyle = hexAlpha(DUST, 0.5);
+  g.strokeStyle = hexAlpha(BONE, 0.3);
   g.beginPath();
   g.moveTo(ex, ey);
   g.lineTo(sx, sy);
-  g.stroke();
-  g.strokeStyle = hexAlpha(MUTE, 0.6);
-  g.beginPath();
   g.moveTo(fx, fy);
   g.lineTo(sx, sy);
   g.stroke();
   g.setLineDash([]);
 
-  for (const [x, y, color] of [
-    [ex, ey, DUST],
-    [fx, fy, MUTE],
-    [sx, sy, AMBER],
+  g.fillStyle = hexAlpha(BONE, 0.8);
+  for (const [x, y] of [
+    [ex, ey],
+    [fx, fy],
   ] as const) {
-    g.fillStyle = color;
     g.beginPath();
-    g.arc(x, y, 7, 0, Math.PI * 2);
+    g.arc(x, y, 6, 0, Math.PI * 2);
     g.fill();
   }
+
+  // The tracing point, with a soft amber glow.
+  g.save();
+  g.fillStyle = AMBER;
+  g.shadowColor = hexAlpha(AMBER, 0.9);
+  g.shadowBlur = 26;
+  g.beginPath();
+  g.arc(sx, sy, 9, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
 
   return terms;
 }
@@ -295,7 +322,7 @@ export function FourierCanvas({
         {!frozen ? (
           <button
             type="button"
-            className="pill fourier__replay"
+            className="fourier__replay"
             onClick={() => setRun((value) => value + 1)}
             disabled={!done}
           >

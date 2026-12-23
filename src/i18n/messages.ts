@@ -472,14 +472,13 @@ const pt: Messages = {
           'Um começo desequilibrado. Diferenças mínimas agora viram trajetórias completamente diferentes depois.',
       },
       caption:
-        'Gravidade newtoniana, integrada passo a passo. O problema dos três corpos não tem solução geral em forma fechada, então a maioria dos pontos de partida só pode ser acompanhada numericamente.',
+        'Gravidade newtoniana, integrada passo a passo. O problema dos três corpos segue sem solução geral em forma fechada, então a maioria dos pontos de partida só pode ser acompanhada numericamente.',
       drag: 'Arraste um corpo para movê-lo e depois solte.',
       play: 'Continuar',
       pause: 'Pausar',
       reset: 'Reiniciar',
       close: 'Fechar',
-      canvasLabel:
-        'Simulação de três corpos orbitando sob a gravidade mútua.',
+      canvasLabel: 'Simulação de três corpos orbitando sob a gravidade mútua.',
     },
     banana: {
       trigger: 'Uma pequena estrela amarela',

@@ -5,22 +5,21 @@
 */
 
 .live-sdi {
-  --sdi-ink: #05060a;
-  --sdi-soft: #4a5060;
-  --sdi-line: rgba(5, 6, 10, 0.14);
-  --sdi-field-line: rgba(5, 6, 10, 0.2);
-  --sdi-focus: #3b82f6;
+  --sdi-ink: #0a0a0a;
+  --sdi-soft: #4a463c;
+  --sdi-line: rgba(10, 10, 10, 0.16);
+  --sdi-field-line: rgba(10, 10, 10, 0.5);
+  --sdi-focus: #0a0a0a;
 
+  /* Sits on the bone panel from CraftProof: no card of its own. */
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-24);
-  border-radius: var(--radius-card);
-  background: var(--cream);
+  padding: 0;
+  background: transparent;
   color: var(--sdi-ink);
   font-family: var(--font);
-  box-shadow: var(--shadow-panel);
 }
 
 .live-sdi__head {
@@ -33,7 +32,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1;
-  font-stretch: var(--stretch-label);
+  font-stretch: 82%;
   color: var(--sdi-soft);
 }
 
@@ -50,9 +49,10 @@
 }
 
 .live-sdi__chip {
+  min-height: 36px;
   padding: var(--space-8) 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(5, 6, 10, 0.18);
+  border-radius: 0;
+  border: 1px solid var(--sdi-field-line);
   background: transparent;
   color: var(--sdi-ink);
   font: 500 12px / 1 var(--font);
@@ -65,7 +65,7 @@
 
 .live-sdi__chip:hover {
   background: var(--sdi-ink);
-  color: var(--cream);
+  color: var(--bone);
 }
 
 .live-sdi__chip:focus-visible {
@@ -97,28 +97,26 @@
   height: 44px;
   padding: 0 64px 0 12px;
   border: 1px solid var(--sdi-field-line);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 0;
+  background: #fffaf0;
   color: var(--sdi-ink);
   font: 400 15px / 1.4 var(--font);
-  transition:
-    border-color var(--hover-ms) ease,
-    box-shadow var(--hover-ms) ease;
+  transition: border-color var(--hover-ms) ease;
 }
 
 .live-sdi .live-sdi__input::placeholder {
-  color: #7a7f8c;
+  color: #6b675c;
 }
 
 .live-sdi .live-sdi__input:focus,
 .live-sdi .live-sdi__input:focus-visible {
-  outline: none;
-  border-color: var(--sdi-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  outline: 2px solid var(--sdi-ink);
+  outline-offset: 0;
+  border-color: var(--sdi-ink);
 }
 
 .live-sdi .live-sdi__input.border-green-300 {
-  border-color: #86efac;
+  border-color: #3f8f5c;
 }
 
 .live-sdi .live-sdi__input.border-green-300:focus {
@@ -136,7 +134,8 @@
 .live-sdi__field select {
   font: inherit;
   color: inherit;
-  background: #fff;
+  background: #fffaf0;
+  border-radius: 0;
 }
 
 .live-sdi svg {
@@ -256,7 +255,7 @@
   font-weight: 500;
 }
 .live-sdi .rounded-md {
-  border-radius: 6px;
+  border-radius: 0;
 }
 .live-sdi .border {
   border: 1px solid var(--sdi-line);
@@ -277,28 +276,28 @@
   border-left-color: #fb923c;
 }
 .live-sdi .border-l-blue-500 {
-  border-left-color: #3b82f6;
+  border-left-color: var(--sdi-ink);
 }
 .live-sdi .bg-white {
-  background: #fff;
+  background: #fffaf0;
 }
 .live-sdi .bg-gray-50 {
-  background: #f9fafb;
+  background: #f1e9d6;
 }
 .live-sdi .bg-blue-50 {
-  background: #eff6ff;
+  background: #ebe1c9;
 }
 .live-sdi .bg-primary {
   background: var(--sdi-ink);
-  color: var(--cream);
+  color: var(--bone);
 }
 .live-sdi .hover\:bg-gray-50:hover {
-  background: #f3f4f6;
+  background: #ebe1c9;
 }
+/* Popovers: a 1px ink line instead of a shadow. */
 .live-sdi .shadow-lg {
-  box-shadow:
-    0 10px 24px rgba(5, 6, 10, 0.12),
-    0 4px 8px rgba(5, 6, 10, 0.06);
+  border: 1px solid var(--sdi-ink);
+  box-shadow: none;
 }
 .live-sdi .z-50 {
   z-index: 50;
@@ -331,28 +330,28 @@
   cursor: pointer;
 }
 .live-sdi .text-gray-500 {
-  color: #6b7280;
+  color: #5e5a50;
 }
 .live-sdi .text-gray-600 {
-  color: #4b5563;
+  color: #4a463c;
 }
 .live-sdi .text-green-600 {
-  color: #16a34a;
+  color: #1f6b3a;
 }
 .live-sdi .text-yellow-600 {
-  color: #ca8a04;
+  color: #7a5a00;
 }
 .live-sdi .text-orange-600 {
-  color: #ea580c;
+  color: #a8420a;
 }
 .live-sdi .text-red-600 {
-  color: #dc2626;
+  color: #b3261e;
 }
 .live-sdi .text-blue-600 {
-  color: #2563eb;
+  color: var(--sdi-ink);
 }
 .live-sdi .text-purple-600 {
-  color: #9333ea;
+  color: var(--sdi-soft);
 }
 .live-sdi .disabled\:opacity-50:disabled {
   opacity: 0.5;
@@ -361,37 +360,30 @@
 /* Calendar trigger and day buttons need visible edges on cream. */
 .live-sdi .h-9.w-9 {
   border: 1px solid var(--sdi-field-line);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 0;
+  background: #fffaf0;
   height: 44px;
   width: 44px;
 }
 
 .live-sdi .h-9.w-9:hover {
-  background: #f3f4f6;
+  background: #ebe1c9;
 }
 
 .live-sdi select.h-9 {
   height: 36px;
   border: 1px solid var(--sdi-field-line);
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .live-sdi button:focus-visible,
 .live-sdi select:focus-visible {
-  outline: 2px solid var(--sdi-focus);
+  outline: 2px solid var(--sdi-ink);
   outline-offset: 1px;
 }
 
 .live-sdi .h-9.px-3 {
   height: 32px;
   padding-inline: 12px;
-  border-radius: 6px;
-}
-
-@media (max-width: 720px) {
-  .live-sdi {
-    padding: var(--space-16);
-    box-shadow: none;
-  }
+  border-radius: 0;
 }

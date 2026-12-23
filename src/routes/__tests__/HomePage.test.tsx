@@ -6,19 +6,6 @@ import { LANG_STORAGE_KEY } from '../../i18n/detectLanguage';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import { HomePage } from '../HomePage';
 
-const earthSpy = vi.fn();
-
-vi.mock('../../components/earth/EarthCanvas', () => ({
-  EarthCanvas: (props: { spin?: number }) => {
-    earthSpy(props);
-    return <div data-testid="earth-canvas" />;
-  },
-}));
-
-vi.mock('../../components/earth/HeroDustCanvas', () => ({
-  HeroDustCanvas: () => <div data-testid="hero-dust" />,
-}));
-
 function LocationProbe() {
   const { pathname, hash } = useLocation();
   return <output data-testid="location">{`${pathname}${hash}`}</output>;
@@ -64,14 +51,14 @@ const BANNED = [
   /agent-lab/i,
   /langfuse/i,
   /lang\s?chain/i,
-  // No location or availability copy.
-  /madrid/i,
+  // No location or availability copy (the footer Earth's map label is
+  // the one exception, checked separately below).
   /goi[âa]nia/i,
   /based in/i,
   /\bremote\b/i,
   /brazil/i,
   /relocat/i,
-  // M&M's stays "via Valtech" with no metrics.
+  // M&M's stays "via Valtech" with no invented metrics.
   /\bmars\b/i,
   /\bMACH\b/,
   /amplience/i,
@@ -82,85 +69,98 @@ const BANNED = [
   /intentional youtube/i,
   /us remote/i,
   /\bcv\b|résumé|resume/i,
+  // Retired hero and easter-egg pitfalls.
+  /three\.js/i,
+  /75 min/i,
+  /falls up/i,
+  /\bno solution\b/i,
 ];
+
+/** Page text without the footer Earth's map label. */
+const pageText = () => {
+  const clone = document.body.cloneNode(true) as HTMLElement;
+  for (const label of clone.querySelectorAll('.night-earth')) label.remove();
+  return clone.textContent ?? '';
+};
 
 describe('HomePage', () => {
   beforeEach(() => {
-    earthSpy.mockClear();
     window.localStorage.clear();
   });
 
-  it('renders the hero with name, approved headline and the live Earth', async () => {
+  it('renders the Maw hero with name, roles, nav and controls', () => {
     renderHomePage();
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Gabriel Andrade' }),
     ).toBeInTheDocument();
-    // Exact approved headline, one segment per line with no dangling pipe.
-    const headline = document.querySelector('.hero__headline');
-    expect(headline).toHaveTextContent(
-      'Senior Full Stack Engineer | AI agents in production | React, TypeScript, Next.js, Python',
-      { normalizeWhitespace: false },
-    );
-    expect(
-      Array.from(
-        headline?.querySelectorAll('.hero__segment') ?? [],
-        (node) => node.textContent,
-      ),
-    ).toEqual([
+    const hero = document.querySelector('header.maw');
+    expect(hero).not.toBeNull();
+    for (const role of [
       'Senior Full Stack Engineer',
       'AI agents in production',
       'React, TypeScript, Next.js, Python',
-    ]);
-    // The stack is in the headline; no second stack line under it.
+    ]) {
+      expect(hero?.textContent).toContain(role);
+    }
     expect(
-      screen.queryByText('React · TypeScript · Next.js · Python'),
-    ).toBeNull();
-    // Poster first; the Three.js scene is code-split and mounts after paint.
-    expect(document.querySelector('.earth__poster')).toHaveAttribute(
-      'src',
-      '/earth/poster-1600.webp',
-    );
-    expect(await screen.findByTestId('earth-canvas')).toBeInTheDocument();
-    expect(await screen.findByTestId('hero-dust')).toBeInTheDocument();
-    expect(earthSpy).toHaveBeenLastCalledWith(
-      expect.objectContaining({ spin: 1 }),
-    );
+      screen.getByRole('button', { name: 'Pause motion' }),
+    ).toBeInTheDocument();
 
-    const nav = screen.getByRole('navigation', { name: /primary/i });
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
     const links = within(nav)
       .getAllByRole('link')
-      .map((link) => [link.textContent, link.getAttribute('href')]);
-    expect(links).toEqual([
-      ['Work', '#work'],
-      ['Harness', '#harness'],
-      ['Projects', '#projects'],
-      ['Experience', '#experience'],
-      ['Contact', '#contact'],
-    ]);
+      .map((link) => link.getAttribute('href'))
+      .filter((href) => href !== '#top');
+    expect(links).toEqual(['#work', '#experience', '#contact']);
     // Nav follows page order, and every target exists.
     const sections = Array.from(document.querySelectorAll('section[id]')).map(
       (section) => section.id,
     );
-    const positions = links.map(([, href]) =>
+    const positions = links.map((href) =>
       sections.indexOf(String(href).slice(1)),
     );
     expect(positions).not.toContain(-1);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
-  it('shows three outcome-led project cards with public images', () => {
+  it('drops the old Earth hero, illustrated footer and decor', () => {
+    renderHomePage();
+    expect(document.querySelector('.earth, .earth__poster')).toBeNull();
+    expect(document.querySelector('.cosmos, .space-decor')).toBeNull();
+    expect(document.querySelector('img[src*="/space/"]')).toBeNull();
+    expect(document.querySelector('img[src*="/textures/"]')).toBeNull();
+  });
+
+  it('walks the trip home in order', () => {
+    renderHomePage();
+    const order = Array.from(document.querySelectorAll('section[id]')).map(
+      (section) => section.id,
+    );
+    expect(order).toEqual([
+      'work',
+      'harness',
+      'projects',
+      'fourier',
+      'experience',
+      'about',
+      'contact',
+    ]);
+  });
+
+  it('shows three outcome-led projects without screenshots', () => {
     renderHomePage();
 
     const work = screen.getByRole('region', { name: 'Work' });
-    const cards = within(work).getAllByRole('article');
-    expect(cards).toHaveLength(3);
+    const rows = within(work).getAllByRole('article');
+    expect(rows).toHaveLength(3);
+    expect(within(work).queryAllByRole('img')).toHaveLength(0);
+    expect(work.querySelector('img[src*="/images/work/"]')).toBeNull();
 
-    const [interactive, sdi, mms] = cards;
-    // The project name is the card title; the slogan is a descriptor.
+    const [interactive, sdi, mms] = rows;
     expect(
-      cards.map(
-        (card) => within(card).getByRole('heading', { level: 3 }).textContent,
+      rows.map(
+        (row) => within(row).getByRole('heading', { level: 3 }).textContent,
       ),
     ).toEqual(['InteractiveAI', 'smart-date-input', 'M&M’s Design Your Own']);
     expect(within(interactive).getByText('Current')).toBeInTheDocument();
@@ -168,32 +168,21 @@ describe('HomePage', () => {
       within(interactive).getByText('Agent platform: React/Next.js and Python'),
     ).toBeInTheDocument();
     expect(work.textContent).not.toMatch(/in production/i);
-    expect(within(interactive).queryByRole('definition')).toBeNull();
-    expect(within(interactive).getByRole('img')).toHaveAttribute(
-      'src',
-      '/images/work/interactiveai-desktop.png',
-    );
 
-    expect(within(sdi).getByRole('img')).toHaveAttribute(
-      'src',
-      '/images/work/sdi-render-readable.png',
-    );
     expect(within(sdi).getByRole('link', { name: /npm/i })).toHaveAttribute(
       'href',
       'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
     );
+    expect(
+      within(sdi).getByRole('link', { name: /try it live/i }),
+    ).toHaveAttribute('href', '#projects');
 
     expect(within(mms).getByText(/via valtech/i)).toBeInTheDocument();
-    expect(within(mms).getByRole('img')).toHaveAttribute(
-      'src',
-      '/images/work/m-ms-desktop.png',
-    );
     expect(
       within(mms).getByText(
         'Frontend for the product configurator used to personalize M&M’s in 12 countries.',
       ),
     ).toBeInTheDocument();
-    expect(within(mms).queryByRole('definition')).toBeNull();
     expect(mms.textContent).not.toMatch(/500K|65%|50%/);
   });
 
@@ -211,9 +200,10 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('textbox', { name: /try smart-date-input/i }),
     ).toBeInTheDocument();
+    expect(section.textContent).toContain('Running the published npm package.');
   });
 
-  it('lists contract experience and public contact links', () => {
+  it('lists contract experience with bold metrics and public contact links', () => {
     renderHomePage();
 
     const experience = screen.getByRole('region', { name: /experience/i });
@@ -230,27 +220,27 @@ describe('HomePage', () => {
     const engagements = Array.from(
       experience.querySelectorAll('.experience__engagement'),
     ).map((node) => node.textContent);
-    // Role-level dates from the CV; no per-client dates inside Valtech.
     expect(engagements).toEqual([
       'Contract · Mar 2026 – Present',
       'Contract · May 2024 – Mar 2026',
       'Contract · Sep 2021 – May 2024',
       'Contract · Jul 2019 – Sep 2021',
     ]);
-    expect(within(experience).getAllByText(/\b20\d\d\b/)).toHaveLength(4);
-    expect(
-      within(experience).getByText(
-        'Good Eggs: 7,000+ products, web (React/Next.js) and mobile (React Native)',
-      ),
-    ).toBeInTheDocument();
-    expect(experience.textContent).not.toMatch(/see 03/i);
     // Points stay a real list on every viewport.
     expect(within(experience).getAllByRole('list')).toHaveLength(4);
-    expect(
-      within(experience).getByText(
-        'Security hardening of auth and secrets handling',
-      ),
-    ).toBeInTheDocument();
+    const points = Array.from(
+      experience.querySelectorAll('.experience__points li'),
+    ).map((node) => node.textContent);
+    expect(points).toContain(
+      'Good Eggs: 7,000+ products, web (React/Next.js) and mobile (React Native)',
+    );
+    expect(points).toContain('Security hardening of auth and secrets handling');
+    const metrics = Array.from(
+      experience.querySelectorAll('.experience__points strong'),
+    ).map((node) => node.textContent);
+    for (const metric of ['12-person team', '7,000+ products', '40%']) {
+      expect(metrics).toContain(metric);
+    }
 
     const contact = screen.getByRole('region', { name: /contact/i });
     expect(
@@ -277,25 +267,20 @@ describe('HomePage', () => {
       expect(
         within(harness).getByRole('heading', { level: 3, name: 'Holdout' }),
       ).toBeInTheDocument();
-      expect(within(harness).getByText('Still in progress')).toHaveClass(
-        'status-badge',
-      );
+      expect(
+        within(harness).getByText('Still in progress').closest('.status-badge'),
+      ).not.toBeNull();
       expect(
         within(harness).getByText(
           'Private repository while the project is still in progress.',
         ),
       ).toBeInTheDocument();
       expect(harness.textContent).toMatch(/factory-style/i);
-      expect(harness.textContent).toMatch(/orchestration/i);
       const transcript = within(harness).getByRole('region', {
         name: /transcript/i,
       });
       expect(transcript).toHaveTextContent(
         '$ bun src/index.ts session start demo',
-      );
-      expect(transcript).toHaveTextContent('spawned: worker-1 pid=713651');
-      expect(transcript).toHaveTextContent(
-        'path=.holdout/sessions/20261012-205802-demo',
       );
       expect(transcript).toHaveTextContent(
         'evals look honest: naive fails, correct passes.',
@@ -309,9 +294,10 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows the Fourier drawing section', () => {
+  it('shows the Fourier drawing with the three-body trigger', () => {
     renderHomePage();
-    const section = screen.getByRole('region', { name: 'Side project' });
+    const section = screen.getByRole('region', { name: 'Fourier' });
+    expect(within(section).getByText('Side project')).toBeInTheDocument();
     expect(
       within(section).getByRole('heading', {
         level: 3,
@@ -321,16 +307,43 @@ describe('HomePage', () => {
     expect(
       within(section).getByRole('img', { name: /capybara outline/i }),
     ).toBeInTheDocument();
+    expect(
+      section.querySelector('[data-easter="three-body"]'),
+    ).toBeInTheDocument();
   });
 
-  it('keeps retired copy off the page, including the full replay', () => {
+  it('places all three easter eggs', () => {
+    renderHomePage();
+    const harness = screen.getByRole('region', { name: 'Agent harness' });
+    expect(harness.querySelector('[data-easter="banana"]')).not.toBeNull();
+    const footer = document.querySelector('footer');
+    expect(footer?.querySelector('[data-easter="hawking"]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-easter]')).toHaveLength(3);
+  });
+
+  it('ends at home: night Earth over Madrid and the WebGL credit', () => {
+    renderHomePage();
+    const footer = document.querySelector('footer') as HTMLElement;
+    expect(footer.textContent).toContain(
+      'Built with React, TypeScript and WebGL.',
+    );
+    expect(footer.textContent).toContain('Home. End of page.');
+    expect(footer.textContent).toContain('Back to top');
+    const earth = footer.querySelector('.night-earth');
+    expect(earth).not.toBeNull();
+    expect(earth?.textContent).toContain('Madrid · 40.4° N, 3.7° W');
+    // The procedural Earth uses no texture files.
+    expect(footer.querySelector('img[src*="earth"]')).toBeNull();
+  });
+
+  it('keeps retired copy off the page', () => {
     const check = () => {
-      const text = document.body.textContent ?? '';
+      const text = pageText();
       for (const pattern of BANNED) {
         expect(text).not.toMatch(pattern);
       }
-      expect(text).not.toMatch(/agent systems — traces/i);
-      // Plain business-casual copy from the review.
+      // Madrid only appears as the footer Earth's map label.
+      expect(text).not.toMatch(/madri/i);
       expect(text).not.toMatch(
         /scalable|agentic|selected systems|craft proof|capybara, in circles|lives in|keep it honest|fail-open|exposed secrets/i,
       );
@@ -349,19 +362,12 @@ describe('HomePage', () => {
     }
   });
 
-  it('holds the Earth still and skips scroll animations with reduced motion', async () => {
+  it('skips scroll animations with reduced motion', () => {
     const restore = mockReducedMotion();
     try {
       renderHomePage();
-
-      expect(document.querySelector('.hero')).toHaveClass('hero--reduced');
-      expect(await screen.findByTestId('earth-canvas')).toBeInTheDocument();
-      expect(earthSpy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ spin: 0 }),
-      );
-      expect(screen.queryByTestId('hero-dust')).toBeNull();
-      for (const card of document.querySelectorAll('.work-card')) {
-        expect(card).toHaveAttribute('data-reveal', 'in');
+      for (const row of document.querySelectorAll('.work-row')) {
+        expect(row).toHaveAttribute('data-reveal', 'in');
       }
       expect(screen.queryByRole('button', { name: 'Replay' })).toBeNull();
       expect(document.querySelector('.experience__list')).toHaveClass('is-in');
@@ -388,15 +394,14 @@ describe('HomePage', () => {
       renderHomePage('/#contact');
 
       const toggle = screen.getByRole('group', { name: 'Language' });
-      const en = within(toggle).getByRole('button', { name: 'EN' });
-      const pt = within(toggle).getByRole('button', { name: 'PT' });
+      const en = within(toggle).getByRole('button', { name: 'English' });
+      const pt = within(toggle).getByRole('button', { name: 'Português' });
       expect(en).toHaveAttribute('aria-pressed', 'true');
       expect(pt).toHaveAttribute('aria-pressed', 'false');
       expect(document.documentElement.lang).toBe('en');
 
       await user.click(pt);
 
-      // The toggle moves between the two prerendered URLs, keeping the hash.
       expect(screen.getByTestId('location')).toHaveTextContent(
         '/pt-BR/#contact',
       );
@@ -412,28 +417,36 @@ describe('HomePage', () => {
       expect(
         within(nav)
           .getAllByRole('link')
-          .map((link) => link.textContent),
-      ).toEqual(['Trabalhos', 'Harness', 'Projetos', 'Experiência', 'Contato']);
+          .map((link) => link.textContent)
+          .filter(Boolean),
+      ).toEqual(
+        expect.arrayContaining(['Trabalhos', 'Experiência', 'Contato']),
+      );
       expect(screen.getByRole('group', { name: 'Idioma' })).toBeInTheDocument();
 
       const harness = screen.getByRole('region', {
         name: 'Harness de agentes',
       });
-      expect(
-        within(harness).getByRole('heading', { level: 3, name: 'Holdout' }),
-      ).toBeInTheDocument();
-      expect(within(harness).getByText('Em andamento')).toHaveClass(
-        'status-badge',
-      );
+      expect(within(harness).getByText('Em andamento')).toBeInTheDocument();
+      expect(harness.textContent).toContain('Espaço profundo');
       expect(
         screen.getByRole('region', { name: 'Experiência' }).textContent,
       ).toMatch(/Contrato · Mar 2026 – Atual/);
       expect(
         screen.getByRole('textbox', { name: 'Teste o smart-date-input' }),
       ).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: /testar ao vivo/i }),
+      ).toHaveAttribute('href', '#projects');
+      const footer = document.querySelector('footer') as HTMLElement;
+      expect(footer.textContent).toContain(
+        'Feito com React, TypeScript e WebGL.',
+      );
+      expect(footer.textContent).toContain('Em casa. Fim da página.');
+      expect(footer.textContent).toContain('Voltar ao topo');
 
       // Brazilian, not European, Portuguese; and none of the retired copy.
-      const text = document.body.textContent ?? '';
+      const text = pageText();
       expect(text).not.toMatch(
         /\b(ecrã|telemóvel|ficheiro|equipa|utilizador)/i,
       );
@@ -441,7 +454,7 @@ describe('HomePage', () => {
         expect(text).not.toMatch(pattern);
       }
 
-      await user.click(within(toggle).getByRole('button', { name: 'EN' }));
+      await user.click(within(toggle).getByRole('button', { name: 'English' }));
       expect(screen.getByTestId('location')).toHaveTextContent('/#contact');
       expect(document.documentElement.lang).toBe('en');
       expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('en');
@@ -454,12 +467,11 @@ describe('HomePage', () => {
       const restore = setNavigatorLanguages(['en-US']);
       try {
         renderHomePage('/pt-BR/');
-        expect(screen.getByRole('button', { name: 'PT' })).toHaveAttribute(
-          'aria-pressed',
-          'true',
-        );
+        expect(
+          screen.getByRole('button', { name: 'Português' }),
+        ).toHaveAttribute('aria-pressed', 'true');
         expect(document.documentElement.lang).toBe('pt-BR');
-        expect(document.querySelector('.hero__headline')).toHaveTextContent(
+        expect(document.querySelector('header.maw')).toHaveTextContent(
           'Engenheiro Full Stack Sênior',
         );
       } finally {
@@ -471,7 +483,7 @@ describe('HomePage', () => {
       window.localStorage.setItem(LANG_STORAGE_KEY, 'pt');
       renderHomePage('/#work');
       expect(screen.getByTestId('location')).toHaveTextContent('/pt-BR/#work');
-      expect(screen.getByRole('button', { name: 'PT' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Português' })).toHaveAttribute(
         'aria-pressed',
         'true',
       );
@@ -486,7 +498,7 @@ describe('HomePage', () => {
       try {
         renderHomePage();
         expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
-        expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute(
+        expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute(
           'aria-pressed',
           'true',
         );

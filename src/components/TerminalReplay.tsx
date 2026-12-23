@@ -12,7 +12,7 @@ import {
 const PROMPT = '$';
 
 /**
- * Types a recorded CLI session into a terminal card once it scrolls into
+ * Types a recorded CLI session into a bare terminal once it scrolls into
  * view. `seek` (0–1) freezes the replay; reduced motion shows the final
  * transcript.
  */
@@ -88,13 +88,8 @@ export function TerminalReplay({
   const shown = steps.slice(0, frame.step + 1);
 
   return (
-    <div ref={rootRef} className="terminal card">
+    <div ref={rootRef} className="terminal">
       <div className="terminal__chrome">
-        <span className="terminal__dots" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
         <span className="terminal__title">{title}</span>
         {!frozen ? (
           <button
@@ -105,9 +100,7 @@ export function TerminalReplay({
           >
             {t.terminal.replay}
           </button>
-        ) : (
-          <span />
-        )}
+        ) : null}
       </div>
       <section
         ref={screenRef}

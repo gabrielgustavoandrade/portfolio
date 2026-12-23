@@ -1,24 +1,68 @@
+/* First light: the Milky Way band behind the title, then one bright
+   bone screen running the published package. */
+.craft {
+  /* Clip the oversized band sideways without making a scroll container. */
+  overflow-x: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: hidden is the fallback */
+  overflow-x: clip;
+  padding-bottom: 0;
+}
+
+.craft > .craft__sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.craft__band {
+  position: absolute;
+  top: calc(var(--section-y) - 20px);
+  left: 50%;
+  width: max(1300px, 150vw);
+  max-width: none;
+  height: auto;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  transform: translateX(-50%) rotate(-13deg);
+  transform-origin: 50% 50%;
+}
+
+.craft__copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  justify-items: start;
+}
+
+.craft__title {
+  font-size: var(--text-heading);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+}
+
 .craft__package {
+  max-width: 100%;
   overflow-wrap: anywhere;
-  font-family: var(--mono);
-}
-
-/* Demo leads, copy follows: mirrors the Harness slab. */
-.craft__layout.section__split {
-  grid-template-columns: minmax(0, 640px) minmax(0, 480px);
-  gap: var(--space-64);
-}
-
-.craft__demo {
-  order: -1;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--bone-2);
 }
 
 .craft__keys {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding-top: var(--space-24);
-  border-top: 1px solid var(--hairline);
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 40ch;
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--bone-16);
 }
 
 .craft__keys-row {
@@ -27,7 +71,7 @@
   align-items: center;
   gap: var(--space-8);
   font-size: var(--text-sm);
-  color: var(--mute);
+  color: var(--bone-2);
 }
 
 .craft__keys-row kbd {
@@ -37,67 +81,74 @@
   min-width: 32px;
   height: 32px;
   padding: 0 var(--space-8);
-  border-radius: var(--radius-key);
-  border: 1px solid var(--hairline-strong);
-  background: rgba(0, 0, 0, 0.5);
-  font: 500 var(--text-sm) / 1 var(--font);
-  color: var(--cream);
+  border: 1px solid var(--bone-16);
+  border-radius: 0;
+  font: 600 var(--text-sm) / 1 var(--font);
+  color: var(--bone);
 }
 
-.craft__keys-row span {
+.craft__keys-hint {
   margin-left: var(--space-8);
 }
 
 .craft__links {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+}
+
+/* ---------- the bright screen ---------- */
+.craft__panel {
+  margin: clamp(40px, 5vw, 72px) calc(-1 * var(--inset)) 0;
+  padding: clamp(32px, 4vw, 64px) var(--inset);
+  background: var(--bone);
+  color: var(--ink);
+}
+
+.craft__panel-inner {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-16);
+  max-width: var(--measure);
+  margin-inline: auto;
 }
 
-.craft__links .pill {
-  border-color: rgba(159, 192, 255, 0.35);
-  color: var(--dust);
+.craft__panel .live-sdi {
+  width: 100%;
+  max-width: 640px;
 }
 
-.craft__links .pill:hover {
-  color: var(--cream);
-  border-color: var(--cream);
+.craft__caption {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: rgba(10, 10, 10, 0.68);
 }
 
-@media (max-width: 1100px) {
-  .craft__layout.section__split {
-    grid-template-columns: minmax(0, 1fr);
+.craft__credit {
+  position: relative;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-16) 0 var(--space-24);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--bone-3);
+}
+
+@media (min-width: 1101px) {
+  .craft__copy {
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    column-gap: var(--space-64);
   }
 
-  .craft__demo {
-    order: 0;
+  .craft__copy > * {
+    grid-column: 1;
   }
 }
 
 @media (max-width: 720px) {
-  /* Mobile still: title, lede, live panel, then the links. */
-  .craft .craft__intro {
-    display: contents;
-  }
-
-  .craft__copy {
-    order: 1;
-  }
-
-  .craft__package,
-  .craft__keys {
-    display: none;
-  }
-
-  .craft__demo {
-    order: 2;
-  }
-
-  .craft__links {
-    order: 3;
-  }
-
-  .craft__links .pill {
-    flex: 1;
-    height: 48px;
+  .craft__band {
+    top: calc(var(--section-y) - 40px);
+    width: max(900px, 230vw);
+    opacity: 0.65;
   }
 }

@@ -1,0 +1,49 @@
+.egg-3body-trigger {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.62;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms var(--ease-out, ease-out);
+}
+
+.egg-3body-trigger__glyph {
+  display: block;
+  transform-origin: 50% 50%;
+  transition: transform 600ms var(--ease-out, ease-out);
+}
+
+.egg-3body-trigger:hover,
+.egg-3body-trigger:focus-visible {
+  opacity: 1;
+}
+
+.egg-3body-trigger:hover .egg-3body-trigger__glyph,
+.egg-3body-trigger:focus-visible .egg-3body-trigger__glyph {
+  transform: rotate(120deg);
+}
+
+.egg-3body-trigger:focus-visible {
+  outline: 1px solid #ffb04a;
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-3body-trigger,
+  .egg-3body-trigger__glyph {
+    transition: none;
+  }
+
+  .egg-3body-trigger:hover .egg-3body-trigger__glyph,
+  .egg-3body-trigger:focus-visible .egg-3body-trigger__glyph {
+    transform: none;
+  }
+}

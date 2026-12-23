@@ -43,7 +43,8 @@ export function starTile({
     const bright = rnd() ** 2;
     const r = (minR + bright * (maxR - minR)).toFixed(2);
     const o = (0.35 + bright * 0.65).toFixed(2);
-    const fill = rnd() < tint ? TINTS[Math.floor(rnd() * TINTS.length)] : '#f3ebd8';
+    const fill =
+      rnd() < tint ? TINTS[Math.floor(rnd() * TINTS.length)] : '#f3ebd8';
     body += `<circle cx='${x}' cy='${y}' r='${r}' fill='${fill}' fill-opacity='${o}'/>`;
   }
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'>${body}</svg>`;
@@ -51,7 +52,37 @@ export function starTile({
 }
 
 export const STAR_LAYERS = {
-  far: { image: starTile({ size: 640, count: 120, minR: 0.35, maxR: 0.7, seed: 11, tint: 0.12 }), size: 640 },
-  mid: { image: starTile({ size: 900, count: 55, minR: 0.5, maxR: 1.1, seed: 29, tint: 0.2 }), size: 900 },
-  near: { image: starTile({ size: 1300, count: 22, minR: 0.8, maxR: 1.7, seed: 47, tint: 0.3 }), size: 1300 },
+  far: {
+    image: starTile({
+      size: 640,
+      count: 120,
+      minR: 0.35,
+      maxR: 0.7,
+      seed: 11,
+      tint: 0.12,
+    }),
+    size: 640,
+  },
+  mid: {
+    image: starTile({
+      size: 900,
+      count: 55,
+      minR: 0.5,
+      maxR: 1.1,
+      seed: 29,
+      tint: 0.2,
+    }),
+    size: 900,
+  },
+  near: {
+    image: starTile({
+      size: 1300,
+      count: 22,
+      minR: 0.8,
+      maxR: 1.7,
+      seed: 47,
+      tint: 0.3,
+    }),
+    size: 1300,
+  },
 } as const;

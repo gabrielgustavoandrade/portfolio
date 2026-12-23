@@ -1,129 +1,112 @@
+/* Landing: blue hairlines, one big email on a single line. */
 .contact__body {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(40px, 5vw, 72px);
-  /* Lets the email size itself from the available width (cqi). */
-  container-type: inline-size;
+  display: grid;
+  gap: clamp(24px, 3vw, 40px);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
 }
 
-.contact__lead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
+.contact__body.is-in {
+  opacity: 1;
+  transform: none;
 }
 
-.contact__lead .section__lede {
-  max-width: 36ch;
-  color: var(--mute);
-}
-
-/*
-  The address is one line, never wrapping. 31 characters of Archivo at
-  100% width / 700 average roughly 0.52em each, minus -0.04em tracking, so
-  ~15-16em total. Dividing the container by 18 leaves slack:
-  at 390 the container is 342px -> 19px type -> ~285-300px wide.
-  The vw fallback covers browsers without container units.
-*/
+/* 31 characters, ~0.56em average advance at weight 650: N = 18.5 leaves
+   margin so it never wraps or overflows from 320px up. */
 .contact__email {
   display: block;
-  width: 100%;
-  font-size: min(5vw, 120px);
-  /* biome-ignore lint/suspicious/noDuplicateProperties: vw fallback above */
-  font-size: min(calc(100cqi / 18.6), 120px);
-  font-weight: 700;
+  max-width: 100%;
+  font-size: min(
+    64px,
+    calc(
+      (min(100vw, var(--measure) + 2 * var(--inset)) - 2 * var(--inset)) /
+      18.5
+    )
+  );
+  font-weight: 650;
   font-stretch: 100%;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   white-space: nowrap;
-  color: var(--cream);
-}
-
-.contact__email span {
-  white-space: nowrap;
-}
-
-.contact__email:hover {
-  color: var(--dust);
+  color: var(--bone);
+  padding-block: 6px;
+  background:
+    linear-gradient(var(--earth), var(--earth)) no-repeat 0 100% / 100% 1px;
 }
 
 .contact__links {
   list-style: none;
-  max-width: 880px;
+  border-top: 1px solid rgba(74, 155, 255, 0.5);
 }
 
 .contact__links a {
   display: grid;
-  grid-template-columns: minmax(120px, 0.6fr) 1fr auto;
-  align-items: baseline;
-  gap: var(--space-16);
-  padding: var(--space-24) 0;
-  border-top: 1px solid var(--hairline);
-  font-size: clamp(22px, 2.4vw, 32px);
-  font-weight: var(--weight-display);
-  font-stretch: var(--stretch-display);
-  letter-spacing: var(--track-title);
-  line-height: 1;
-  transition:
-    color var(--hover-ms) ease,
-    padding-left 300ms var(--ease-out);
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-24);
+  min-height: 56px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(74, 155, 255, 0.5);
+  color: var(--bone);
 }
 
-.contact__links a:hover {
-  padding-left: var(--space-8);
-}
-
-.contact__links li:last-child a {
-  border-bottom: 1px solid var(--hairline);
+.contact__link-label {
+  font-size: clamp(18px, 1.2vw + 12px, 28px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .contact__link-url {
+  min-width: 0;
   font-size: var(--text-body);
-  font-weight: 400;
-  font-stretch: 100%;
-  letter-spacing: 0;
-  color: var(--mute);
+  color: var(--bone-2);
+  overflow-wrap: anywhere;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .contact__email {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 700ms var(--ease-enter),
-      transform 1000ms var(--ease-enter),
-      color var(--hover-ms) ease;
+.contact__link-arrow {
+  font-size: 20px;
+  color: var(--earth-soft);
+}
+
+@media (hover: hover) {
+  .contact__links a:hover .contact__link-url {
+    color: var(--bone);
   }
 
-  .contact__links li {
-    opacity: 0;
-    transform: translateY(16px);
-    transition:
-      opacity 700ms var(--ease-enter),
-      transform 900ms var(--ease-enter);
-    transition-delay: calc(300ms + var(--i, 0) * 100ms);
-  }
-
-  .contact__body.is-in .contact__email,
-  .contact__body.is-in .contact__links li {
-    opacity: 1;
-    transform: none;
+  .contact__links a:hover .contact__link-arrow {
+    color: var(--earth);
   }
 }
 
 @media (max-width: 720px) {
   .contact__links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 64px;
-    padding: var(--space-16) 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
   }
 
-  .contact__links a:hover {
-    padding-left: 0;
+  .contact__link-label {
+    grid-column: 1;
   }
 
   .contact__link-url {
-    display: none;
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 14px;
+  }
+
+  .contact__link-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__body {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

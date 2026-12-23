@@ -25,7 +25,10 @@
 
 .section {
   position: relative;
-  padding: var(--section-y) var(--inset) 0;
+  /* No padding-bottom here: each section sets its own, and a shorthand would
+     override it depending on stylesheet order. */
+  padding-block-start: var(--section-y);
+  padding-inline: var(--inset);
   scroll-margin-top: 0;
   background: transparent;
 }
@@ -46,8 +49,11 @@
   --photon: var(--amber);
   --tone-accent: var(--amber);
   background:
-    radial-gradient(120% 60% at 85% 0%, rgba(200, 65, 15, 0.34), transparent 62%),
-    linear-gradient(180deg, #1c0a03 0%, #0d0502 34%, #000 100%);
+    radial-gradient(
+      120% 60% at 85% 0%,
+      rgba(200, 65, 15, 0.34),
+      transparent 62%
+    ), linear-gradient(180deg, #1c0a03 0%, #0d0502 34%, #000 100%);
 }
 
 .tone-deep {
@@ -132,7 +138,10 @@
   color: var(--bone);
   font-size: min(
     var(--title-max, 152px),
-    calc((min(100vw, var(--measure) + 2 * var(--inset)) - 2 * var(--inset)) / var(--fit, 7))
+    calc(
+      (min(100vw, var(--measure) + 2 * var(--inset)) - 2 * var(--inset)) /
+      var(--fit, 7)
+    )
   );
   overflow-wrap: normal;
   word-break: keep-all;
@@ -216,7 +225,9 @@
   min-height: 44px;
   font-weight: 600;
   color: var(--bone);
-  background: linear-gradient(var(--photon), var(--photon)) no-repeat 0 calc(100% - 10px) / 100% 1px;
+  background:
+    linear-gradient(var(--photon), var(--photon)) no-repeat 0 calc(100% - 10px)
+    / 100% 1px;
   transition: color var(--hover-ms) ease;
 }
 

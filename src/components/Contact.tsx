@@ -2,9 +2,8 @@ import { type CSSProperties, useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useInView } from '../hooks/useInView';
 import { useI18n } from '../i18n/I18nProvider';
+import { SectionHead } from './SectionHead';
 import './Contact.css';
-
-const [emailUser, emailDomain] = EMAIL.split('@');
 
 export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -14,34 +13,35 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section
       id="contact"
-      className="section contact"
+      className="section tone-landing contact"
       aria-labelledby="contact-label"
     >
-      <h2 id="contact-label" className="section__label micro">
-        {t.contact.label}
-      </h2>
+      <SectionHead
+        id="contact-label"
+        kicker={t.contact.kicker}
+        title={t.contact.label}
+      />
       <div
         ref={bodyRef}
         className={`section__body contact__body${inView ? ' is-in' : ''}`}
       >
-        <div className="contact__lead">
-          <p className="section__lede">{t.contact.lede}</p>
-          <a
-            className="contact__email"
-            href={`mailto:${EMAIL}`}
-            aria-label={EMAIL}
-          >
-            <span>{emailUser}</span>
-            <span>@{emailDomain}</span>
-          </a>
-        </div>
+        <p className="section__lede">{t.contact.lede}</p>
+        <a
+          className="contact__email"
+          href={`mailto:${EMAIL}`}
+          aria-label={EMAIL}
+        >
+          {EMAIL}
+        </a>
         <ul className="contact__links">
           {contactLinks.map((link, order) => (
             <li key={link.url} style={{ '--i': order } as CSSProperties}>
               <a href={link.url} target="_blank" rel="noreferrer">
                 <span className="contact__link-label">{link.label}</span>
                 <span className="contact__link-url">{link.display}</span>
-                <span aria-hidden="true">↗</span>
+                <span className="contact__link-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             </li>
           ))}

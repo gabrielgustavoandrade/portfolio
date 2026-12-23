@@ -1,7 +1,9 @@
 import { useSeekParam } from '../hooks/useSeekParam';
 import { useI18n } from '../i18n/I18nProvider';
 import { STAGES } from '../utils/fourier';
+import { ThreeBodyTrigger } from './easter/ThreeBodyTrigger';
 import { FourierCanvas } from './FourierCanvas';
+import { SectionHead } from './SectionHead';
 import './Fourier.css';
 
 export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
@@ -12,40 +14,52 @@ export function Fourier({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section
       id="fourier"
-      className="section section--frame fourier"
+      className="section tone-bone fourier"
       aria-labelledby="fourier-label"
     >
-      <h2 id="fourier-label" className="section__label">
-        {t.fourier.label}
-      </h2>
+      <SectionHead
+        id="fourier-label"
+        kicker={t.fourier.label}
+        title={t.fourier.heading}
+        aside={<ThreeBodyTrigger />}
+      />
 
-      <div className="section__body section__split fourier__layout">
-        <div className="section__intro">
-          <div className="section__copy">
-            <h3 className="section__title">{t.fourier.title}</h3>
-            <p className="section__lede">{t.fourier.lede}</p>
-          </div>
+      <div className="section__body fourier__layout">
+        <div className="fourier__copy">
+          <h3 className="fourier__title">{t.fourier.title}</h3>
+          <p className="section__lede">{t.fourier.lede}</p>
 
-          <ul className="section__facts fourier__facts">
+          <ul className="rows fourier__facts">
             <li>
-              <var>x</var>(<var>t</var>) = Σ (<var>a</var>
-              <sub>k</sub> cos <var>kt</var> + <var>b</var>
-              <sub>k</sub> sin <var>kt</var>)
+              <span className="rows__n">01</span>
+              <span>
+                <var>x</var>(<var>t</var>) = Σ (<var>a</var>
+                <sub>k</sub> cos <var>kt</var> + <var>b</var>
+                <sub>k</sub> sin <var>kt</var>)
+              </span>
             </li>
             <li>
-              <var>y</var>(<var>t</var>) = Σ (<var>c</var>
-              <sub>k</sub> cos <var>kt</var> + <var>d</var>
-              <sub>k</sub> sin <var>kt</var>)
+              <span className="rows__n">02</span>
+              <span>
+                <var>y</var>(<var>t</var>) = Σ (<var>c</var>
+                <sub>k</sub> cos <var>kt</var> + <var>d</var>
+                <sub>k</sub> sin <var>kt</var>)
+              </span>
             </li>
             <li>
-              {STAGES.join(' → ')} {t.fourier.stages}
+              <span className="rows__n">03</span>
+              <span>
+                {STAGES.join(' → ')} {t.fourier.stages}
+              </span>
             </li>
           </ul>
         </div>
 
-        <figure className="section__figure fourier__figure">
+        <figure className="fourier__figure">
           <FourierCanvas reducedMotion={reducedMotion} seek={seek} />
-          <figcaption>{t.fourier.caption}</figcaption>
+          <figcaption className="fourier__caption">
+            {t.fourier.caption}
+          </figcaption>
         </figure>
       </div>
     </section>

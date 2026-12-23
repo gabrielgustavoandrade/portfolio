@@ -1,39 +1,81 @@
-/* About: one quiet, large statement. */
+/* Atmosphere: pure black, one large statement, and the limb of Earth seen
+   edge-on as a blue hairline along the bottom. */
 .about {
-  padding-top: clamp(72px, 9vw, 168px);
+  background: #000;
+  overflow: clip;
+  padding-bottom: clamp(120px, 18vw, 240px);
 }
 
 .about__text {
-  max-width: 30ch;
-  font-size: clamp(24px, 3.4vw, 48px);
-  font-weight: 300;
+  max-width: 24ch;
+  font-size: clamp(26px, 6.6vw, 64px);
+  font-weight: 560;
   font-stretch: 100%;
-  letter-spacing: var(--track-tight);
-  line-height: 1.25;
-  color: rgba(236, 238, 246, 0.9);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--bone);
   text-wrap: pretty;
+  overflow-wrap: break-word;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
 }
 
-/* Wide screens: a narrower, taller measure, offset from the title. */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   .about__text {
-    max-width: 24ch;
-    font-size: clamp(36px, 3.4vw, 52px);
-    margin-left: 35%;
+    max-width: 30ch;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .about__text {
-    opacity: 0.3;
-    transform: translateY(24px);
-    transition:
-      opacity 900ms var(--ease-enter),
-      transform 1100ms var(--ease-enter);
-  }
+.about__text.is-in {
+  opacity: 1;
+  transform: none;
+}
 
-  .about__text.is-in {
+/* Soft glow above the hairline */
+.about::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(70px, 12vw, 150px);
+  pointer-events: none;
+  background: radial-gradient(
+    60% 100% at 50% 100%,
+    rgba(74, 155, 255, 0.3),
+    rgba(74, 155, 255, 0.1) 45%,
+    transparent 100%
+  );
+}
+
+/* Full-bleed 1px atmosphere line */
+.about::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--earth-soft) 30%,
+    var(--earth) 50%,
+    var(--earth-soft) 70%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__text {
     opacity: 1;
     transform: none;
+    transition: none;
   }
 }

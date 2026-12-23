@@ -1,0 +1,488 @@
+/*
+  Maw hero: the black hole at the farthest point of the trip home.
+  Ported from the approved prototype (css/site.css). Every selector is scoped
+  under .maw and every generic class carries the maw- prefix.
+*/
+
+.maw {
+  --maw-pad: 18px;
+  --maw-fs: min(13.3vw, 10.7svh);
+  --maw-bm: max(calc(env(safe-area-inset-bottom, 0px) + 24px), 5.3svh);
+  --maw-rs: 16.5px;
+  --maw-l1: 26px;
+  --maw-l2: 25px;
+  --maw-l3: 25px;
+  --maw-cg: 14px;
+  --maw-ch: 42px;
+  --maw-mh: calc(
+    var(--maw-l1) +
+    var(--maw-l2) +
+    var(--maw-l3) +
+    var(--maw-cg) +
+    var(--maw-ch)
+  );
+  --maw-ngap: 14px;
+  --maw-navfs: 13px;
+  --maw-navgap: 12px;
+  --maw-langw: 35px;
+
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: vh fallback */
+  height: 100svh;
+  overflow: clip;
+  background: #000 url(/maw/poster-phone.webp) 50% 0 / cover no-repeat;
+  color: var(--bone);
+  font-family:
+    "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+.maw *,
+.maw *::before,
+.maw *::after {
+  box-sizing: border-box;
+}
+@media (min-aspect-ratio: 19 / 20) {
+  .maw {
+    background-image: url(/maw/poster-desk.webp);
+  }
+}
+
+.maw .maw-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: vh fallback */
+  height: 100lvh;
+  display: block;
+  touch-action: pan-y;
+  z-index: 0;
+}
+/* no WebGL2 (or it failed): the same composition as a still, the CSS poster */
+.maw[data-webgl="false"] .maw-canvas {
+  display: none;
+}
+
+.maw .maw-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.maw .maw-overlay a,
+.maw .maw-overlay button {
+  pointer-events: auto;
+}
+
+.maw a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.maw button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.maw p,
+.maw h1 {
+  margin: 0;
+}
+.maw :focus {
+  outline: none;
+}
+.maw :focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* hidden start state until the runtime builds the intro or shows the still */
+@media (prefers-reduced-motion: no-preference) {
+  .maw[data-intro="pending"] .maw-ch,
+  .maw[data-intro="pending"] .maw-t,
+  .maw[data-intro="pending"] .maw-reveal,
+  .maw[data-intro="pending"] .maw-arrow,
+  .maw[data-intro="pending"] .maw-cue-line {
+    visibility: hidden;
+  }
+}
+
+/* ---------- bar ---------- */
+.maw .maw-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(calc(env(safe-area-inset-top, 0px) + 18px), 5.7svh)
+    calc(var(--maw-pad) - 2px) 0 var(--maw-pad);
+  height: auto;
+}
+.maw .maw-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--maw-navgap);
+  min-width: 0;
+}
+.maw .maw-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.maw .maw-ga {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  overflow: clip;
+  margin-right: 2px;
+}
+.maw .maw-ga-t {
+  display: inline-block;
+  line-height: 1.2;
+}
+
+.maw .maw-nl {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  font-size: var(--maw-navfs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--bone);
+  transition: color 0.2s;
+}
+.maw .maw-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  max-width: 100%;
+}
+.maw .maw-mask .maw-t {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+.maw .maw-nl .maw-mask {
+  padding-bottom: 3px;
+  margin-top: 3px;
+  background:
+    linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* language switch */
+.maw .maw-lang {
+  position: relative;
+  display: flex;
+  height: 40px;
+}
+.maw .maw-lang::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  bottom: 4px;
+  border: 1px solid rgba(243, 235, 216, 0.28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+.maw .maw-lb {
+  position: relative;
+  isolation: isolate;
+  width: var(--maw-langw);
+  height: 40px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--bone-2);
+  transition: color 0.2s;
+}
+.maw .maw-lb .maw-pill {
+  position: absolute;
+  z-index: -1;
+  left: 3px;
+  right: 3px;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 999px;
+  background: var(--bone);
+  opacity: 0;
+}
+/* the runtime animates the pill inline; this is the still / no-script state */
+.maw .maw-lb[aria-pressed="true"] .maw-pill {
+  opacity: 1;
+}
+.maw .maw-lb[aria-pressed="true"] {
+  color: var(--ink);
+}
+.maw .maw-lb:active {
+  scale: 0.97;
+}
+
+.maw .maw-pause {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--bone);
+}
+.maw .maw-pause::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(243, 235, 216, 0.28);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+}
+.maw .maw-pause svg {
+  position: relative;
+  fill: currentColor;
+  overflow: visible;
+}
+.maw .maw-pause:active svg {
+  scale: 0.97;
+}
+.maw .maw-pause .maw-ic-pause,
+.maw .maw-pause .maw-ic-play {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.maw .maw-pause .maw-ic-play {
+  opacity: 0;
+}
+/* the runtime animates the icons inline; this is the still / no-script state */
+.maw .maw-pause[aria-pressed="true"] .maw-ic-pause {
+  opacity: 0;
+}
+.maw .maw-pause[aria-pressed="true"] .maw-ic-play {
+  opacity: 1;
+}
+.maw .maw-pause,
+.maw .maw-lang,
+.maw .maw-lb {
+  border-radius: 999px;
+}
+.maw .maw-pause:focus-visible {
+  border-radius: 50%;
+}
+
+/* ---------- name ---------- */
+.maw .maw-name {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: var(--maw-fs);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  color: var(--bone);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.maw .maw-nline {
+  position: absolute;
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+  height: 0.86em;
+  line-height: 0.86;
+  overflow: clip;
+  left: var(--maw-pad);
+}
+.maw .maw-nline-a {
+  top: max(calc(19.5svh - 0.764em), 66px);
+}
+.maw .maw-nline-b {
+  bottom: calc(var(--maw-bm) + var(--maw-mh) + var(--maw-ngap));
+}
+.maw .maw-ch {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 0% 100%;
+}
+
+/* ---------- meta ---------- */
+.maw .maw-meta {
+  position: absolute;
+  left: var(--maw-pad);
+  bottom: var(--maw-bm);
+  height: var(--maw-mh);
+}
+.maw .maw-role {
+  font-size: var(--maw-rs);
+  white-space: nowrap;
+}
+.maw .maw-role-1 {
+  height: var(--maw-l1);
+  line-height: var(--maw-l1);
+  font-weight: 700;
+  color: var(--bone);
+}
+.maw .maw-role-2 {
+  height: var(--maw-l2);
+  line-height: var(--maw-l2);
+  font-weight: 400;
+  color: var(--bone-2);
+}
+.maw .maw-role-3 {
+  height: var(--maw-l3);
+  line-height: var(--maw-l3);
+  font-weight: 400;
+  color: var(--bone-2);
+}
+.maw .maw-role .maw-mask {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+}
+
+.maw .maw-cue {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: var(--maw-ch);
+  margin-top: var(--maw-cg);
+  padding-top: 10px;
+  font-size: var(--maw-rs);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--bone);
+}
+.maw .maw-cue-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+.maw .maw-cue .maw-mask {
+  height: 20px;
+}
+.maw .maw-arrow {
+  display: block;
+  flex: none;
+}
+.maw .maw-cue-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--bone);
+  transform-origin: 0 50%;
+}
+
+@media (hover: hover) {
+  .maw .maw-nl:hover .maw-mask {
+    background-size: 100% 1px;
+  }
+  .maw .maw-nl:hover {
+    color: #fff;
+  }
+  .maw .maw-lb:not([aria-pressed="true"]):hover {
+    color: var(--bone);
+  }
+}
+
+/* PT strings are longer: tighten on phones */
+@media (max-width: 430px) {
+  html[lang="pt-BR"] .maw {
+    --maw-navfs: 12.5px;
+    --maw-navgap: 8px;
+  }
+  html[lang="pt-BR"] .maw .maw-ga {
+    font-size: 17px;
+  }
+}
+@media (max-width: 380px) {
+  .maw {
+    --maw-pad: 14px;
+    --maw-navfs: 13px;
+    --maw-navgap: 11px;
+    --maw-langw: 31px;
+  }
+  html[lang="pt-BR"] .maw {
+    --maw-navfs: 11.5px;
+    --maw-navgap: 6px;
+  }
+  .maw .maw-tools {
+    gap: 2px;
+  }
+  .maw .maw-ga {
+    font-size: 16px;
+  }
+}
+
+/* ---------- desktop landscape ---------- */
+@media (min-width: 900px) and (min-aspect-ratio: 5 / 4) {
+  .maw {
+    --maw-pad: 48px;
+    --maw-fs: min(6.67vw, 10.7svh);
+    --maw-rs: 19.5px;
+    --maw-l1: 29px;
+    --maw-l2: 28px;
+    --maw-l3: 28px;
+    --maw-cg: 15px;
+    --maw-ch: 46px;
+    --maw-bm: 6.8svh;
+    --maw-navfs: 14.5px;
+    --maw-navgap: 28px;
+  }
+  .maw .maw-bar {
+    padding-top: 23px;
+  }
+  .maw .maw-nav {
+    gap: var(--maw-navgap);
+  }
+  .maw .maw-ga {
+    margin-right: 16px;
+    font-size: 18px;
+  }
+  .maw .maw-role-2,
+  .maw .maw-role-3 {
+    font-size: 18px;
+  }
+  .maw .maw-cue {
+    font-size: 17px;
+  }
+  .maw .maw-nline-a {
+    top: calc(21svh - 0.764em);
+    left: var(--maw-pad);
+  }
+  .maw .maw-nline-b {
+    bottom: auto;
+    left: auto;
+    right: var(--maw-pad);
+    top: calc(87.8svh - 0.764em);
+  }
+}
+
+/* ?capture=1: deterministic frames, no CSS transitions */
+.maw[data-capture] *,
+.maw[data-capture] *::before,
+.maw[data-capture] *::after {
+  transition: none !important;
+}
