@@ -21,6 +21,8 @@
 
   /* ---------- scene layout, in shadow radii from the hole (unlensed positions) ---------- */
   // gal: cell, x, y, half-size, roll (deg), squash, gain, near (0 = far, full lensing; 1 = nearer, gentle bend), share of the camera swing it ignores
+  // earth: x, y, r in shadow radii. With `edge` the centre follows the right page edge, that far inside it, between x and `far`: the globe keeps
+  // clear of the ring on any wide page. `hold` = share of the camera swing it ignores, so the gap to the ring holds while the sky drifts.
   // tide: the galaxy being pulled into the hole. `at` is where its core sits for the camera at rest (shadow radii from the hole), `depth` how far
   // toward the camera (negative: behind the hole). With `hang` the core is hung from the first name line instead, so it stays clear of the text:
   // px from the left edge and below the name, on a 390 px page (they scale with the hole). The rest is explained at bakeTide.
@@ -37,13 +39,14 @@
     },
     desk: {
       cy: .5, shadow: .19, skyK: 1, outer: 8.25, dust: 1.2, shadowBy: 'h', incl: 6.8, roll: 8, lensK: .72, earthK: .08, milky: [-34, 17, 24],
-      earth: { x: 3.85, y: .72, r: 1.2, lon: -62, lat: 14, tilt: -18 },
+      earth: { x: 4.05, edge: .4, far: 4.6, hold: .75, y: 1.0, r: .85, lon: -62, lat: 14, tilt: -18 },
+      // Only far galaxies here, so each one goes through the full lens: the big one behind the hole is drawn into the ring, the small one
+      // just off the axis into a thin arc beside it, with its mirrored twin across the hole. No unlensed galaxies near the hole or the Earth.
       gal: [
-        [0, .36, .42, .92, 24, 1, 1.35, 0], [1, 3.2, -1.1, .42, 16, 1, .8, 1], [4, -2.0, 1.6, .5, 0, 1, 1.0, 0], [5, 4.1, -1.0, .26, 30, 1, .9, 1],
-        [6, .3, -2.25, .42, -14, 1, .8, 1], [6, -1.1, .9, .2, 10, 1, .8, 0]
+        [0, .36, .42, .92, 24, 1, 1.35, 0], [3, .7, -.2, .22, 0, 1, 1.1, 0, .5]
       ],
-      tide: { at: [-2.05, .65], depth: -3.5, size: .7, incl: 48, turn: 70, pitch: [17, 58], open: [.6, 1.2], exit: 1.05, tail: 2.2,
-        sweep: 125, rin: 3.9, fall: 1.4, land: .4, dive: 1.2, va: .16, wide: [.20, .04, .06], dust: 1, boost: 1, feed: 1.2, melt: .15, puff: 1.8, oval: .2, reach: 2.2, gain: 1 }
+      tide: { at: [-3.35, 1.0], depth: -3.5, size: .78, incl: 48, turn: 70, pitch: [17, 58], open: [.6, 1.2], exit: 1.05, tail: 2.2,
+        sweep: 125, rin: 3.9, fall: 1.4, land: .4, dive: 1.2, va: .16, wide: [.17, .04, .06], dust: 1, boost: 1, feed: 1.2, melt: .15, puff: 1.8, oval: .2, reach: 2.2, gain: 1 }
     }
   };
   var CELLS = [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .25, .25], [.75, .5, .25, .25], [.5, .75, .25, .25], [.75, .75, .25, .25]];
@@ -466,6 +469,7 @@
       var sk = g[7] ? L.skyK : 1, fo = (g[8] || 0) / K, d = dir(g[1] * sk - fo * A, g[2] * sk - fo * E), f = frame(d, g[4]), sz = g[3] * K * sk, c = CELLS[g[0]];
       gd.push.apply(gd, d); gx.push.apply(gx, scl(f[0], 1 / sz)); gy.push.apply(gy, scl(f[1], 1 / (sz * g[5]))); gr.push.apply(gr, c); gg.push(g[6]); gk.push(g[7]);
     });
+    for (var gi = L.gal.length; gi < 6; gi++) { gd.push(0, 0, 0); gx.push(0, 0, 0); gy.push(0, 0, 0); gr.push(0, 0, 0, 0); gg.push(0); gk.push(0); }   // a layout may use fewer than the shader's six
     gl.uniform3fv(u.uGd, gd); gl.uniform3fv(u.uGx, gx); gl.uniform3fv(u.uGy, gy); gl.uniform4fv(u.uGr, gr); gl.uniform1fv(u.uGg, gg); gl.uniform1fv(u.uGk, gk);
     // Milky Way: tilted so the bright bulge passes behind the hole
     var mw = L.milky || [-38, 6, -10], ra = mw[0] * RAD, rb = mw[1] * RAD, rc = mw[2] * RAD;
@@ -475,9 +479,11 @@
     var col = [0, 1, 2].map(function (c) { return m2(m1([rows[0][c], rows[1][c], rows[2][c]])); });
     gl.uniformMatrix3fv(u.uMW, false, [].concat(col[0], col[1], col[2]));
     // Earth: lit from the hole, so the day side always faces the disk
-    var e = L.earth, es = L.skyK * (1 + (L.skyK - 1) * .06), ed = dir(e.x * es, e.y * es), ef = frame(ed, 0), el2 = Math.hypot(e.x, e.y);
+    var e = L.earth, es = L.skyK * (1 + (L.skyK - 1) * .06), eh = (e.hold || 0) / K;
+    var ex = e.edge == null ? e.x : Math.min(e.far, Math.max(e.x, size.cssW / 2 / (shadowCss / cam.zoom) - e.edge));
+    var ed = dir(ex * es - eh * A, e.y * es - eh * E), ef = frame(ed, 0), el2 = Math.hypot(ex, e.y);
     gl.uniform3fv(u.uEd, ed); gl.uniform3fv(u.uEx, ef[0]); gl.uniform3fv(u.uEy, ef[1]); gl.uniform1f(u.uErad, e.r * K * (1 + (L.skyK - 1) * .65));
-    gl.uniform3fv(u.uEl, norm([-e.x / el2, -e.y / el2, -.16]));
+    gl.uniform3fv(u.uEl, norm([-ex / el2, -e.y / el2, -.16]));
     var lon = (e.lon + t * .9) * RAD, lat = e.lat * RAD, ti = e.tilt * RAD;
     var rot = function (v) { // view -> tilt -> latitude -> longitude
       var x = Math.cos(ti) * v[0] + Math.sin(ti) * v[1], y = -Math.sin(ti) * v[0] + Math.cos(ti) * v[1], z = v[2];

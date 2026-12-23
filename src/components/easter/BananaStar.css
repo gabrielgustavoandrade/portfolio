@@ -25,72 +25,51 @@
   filter: drop-shadow(0 0 2px rgba(255, 217, 59, 0.5));
 }
 
-/* ---------- black matter (idle) ----------
-   Obsidian swirl with a faint violet rim (pure black on black would be
-   invisible): a slowly turning conic ring, plus four dark wisps that curl
-   outward and dissolve. */
+/* ---------- antimatter glow (idle) ----------
+   A crisp pale cyan/white halo and four tiny positron sparks that flash out
+   in opposite pairs. */
 .egg-banana__aura,
-.egg-banana__wisps {
+.egg-banana__sparks {
   position: absolute;
   inset: 50% auto auto 50%;
   pointer-events: none;
 }
 
 .egg-banana__aura {
-  inline-size: 40px;
-  block-size: 40px;
-  margin: -20px 0 0 -20px;
+  inline-size: 38px;
+  block-size: 38px;
+  margin: -19px 0 0 -19px;
   border-radius: 50%;
-  background:
-    radial-gradient(
-      circle,
-      rgba(4, 0, 12, 0.9) 0 26%,
-      rgba(10, 2, 26, 0.6) 38%,
-      transparent 64%
-    ),
-    conic-gradient(
-      from 0deg,
-      rgba(132, 92, 236, 0) 0deg,
-      rgba(132, 92, 236, 0.5) 50deg,
-      rgba(40, 14, 90, 0) 110deg,
-      rgba(110, 70, 214, 0.42) 190deg,
-      rgba(40, 14, 90, 0) 250deg,
-      rgba(150, 110, 245, 0.38) 320deg,
-      rgba(132, 92, 236, 0) 360deg
-    );
-  -webkit-mask-image: radial-gradient(circle, #000 34%, transparent 70%);
-  mask-image: radial-gradient(circle, #000 34%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 236, 0.34) 0,
+    rgba(190, 244, 255, 0.16) 36%,
+    rgba(190, 244, 255, 0) 68%
+  );
   opacity: 0.85;
 }
 
-.egg-banana__wisps {
+.egg-banana__sparks {
   inline-size: 0;
   block-size: 0;
 }
 
-.egg-banana__wisp {
+.egg-banana__spark {
   position: absolute;
   inset: 0;
-  transform: rotate(calc(var(--w, 0) * 1turn));
+  transform: rotate(calc(var(--a, 0) * 1turn));
   opacity: 0;
 }
 
-/* A wisp: obsidian comma with a violet edge, drawn from the banana outward. */
-.egg-banana__wisp::before {
+.egg-banana__spark::before {
   content: "";
   position: absolute;
-  inset-block-start: -2px;
-  inset-inline-start: 6px;
-  inline-size: 12px;
-  block-size: 5px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(
-    ellipse at 30% 50%,
-    rgba(6, 0, 18, 0.95),
-    rgba(84, 46, 172, 0.85) 70%,
-    transparent 100%
-  );
-  box-shadow: 0 0 5px rgba(140, 100, 245, 0.7);
+  inset-block-start: -0.5px;
+  inset-inline-start: 9px;
+  inline-size: 7px;
+  block-size: 1px;
+  background: linear-gradient(90deg, rgba(190, 245, 255, 0), #eafcff);
+  box-shadow: 0 0 3px rgba(170, 240, 255, 0.9);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -99,12 +78,12 @@
   }
 
   .egg-banana__aura {
-    animation: egg-banana-swirl 9s linear infinite;
+    animation: egg-banana-pulse 3.6s ease-in-out infinite;
   }
 
-  .egg-banana__wisp {
-    animation: egg-banana-wisp 4.8s cubic-bezier(0.3, 0.1, 0.4, 1) infinite;
-    animation-delay: calc(var(--w, 0) * -4.8s);
+  .egg-banana__spark {
+    animation: egg-banana-spark 3.2s ease-out infinite;
+    animation-delay: calc(var(--w, 0) * -3.2s - var(--a, 0) * 1s);
   }
 }
 
@@ -118,59 +97,31 @@
   }
 }
 
-@keyframes egg-banana-swirl {
-  to {
-    transform: rotate(1turn);
+@keyframes egg-banana-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
   }
 }
 
-/* Curl: the wisp turns ~110deg while it drifts out from 6px to ~20px. */
-@keyframes egg-banana-wisp {
-  0% {
+/* Short flash that slides outward and vanishes. */
+@keyframes egg-banana-spark {
+  0%,
+  55% {
     opacity: 0;
-    transform: rotate(calc(var(--w, 0) * 1turn)) translateX(0) scale(0.5);
+    transform: rotate(calc(var(--a, 0) * 1turn)) translateX(0);
   }
-  20% {
-    opacity: 0.95;
+  62% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: rotate(calc(var(--w, 0) * 1turn + 110deg)) translateX(12px)
-      scale(1.25);
-  }
-}
-
-/* ---------- black-matter ripples (tap) ---------- */
-.egg-banana__ripple {
-  position: absolute;
-  inline-size: 120px;
-  block-size: 120px;
-  margin: -60px 0 0 -60px;
-  border-radius: 50%;
-  border: 2px solid rgba(124, 82, 230, 0.55);
-  background: radial-gradient(
-    circle,
-    rgba(4, 0, 12, 0) 50%,
-    rgba(4, 0, 12, 0.6) 66%,
-    rgba(90, 50, 190, 0.22) 72%,
-    transparent 76%
-  );
-  box-shadow:
-    0 0 14px rgba(110, 70, 214, 0.45),
-    inset 0 0 10px rgba(4, 0, 12, 0.8);
-  opacity: 0;
-  animation: egg-banana-ripple 1300ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  animation-delay: calc(var(--i, 0) * 170ms);
-}
-
-@keyframes egg-banana-ripple {
-  from {
-    opacity: 0.95;
-    transform: scale(0.1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.4);
+    transform: rotate(calc(var(--a, 0) * 1turn)) translateX(9px);
   }
 }
 
@@ -376,11 +327,5 @@
 
   .egg-banana__card {
     animation: none;
-  }
-
-  .egg-banana__ripple {
-    animation: none;
-    opacity: 0.6;
-    transform: scale(0.7);
   }
 }

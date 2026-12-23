@@ -256,7 +256,6 @@ const en = {
       trigger: 'A banana adrift in deep space',
       title: 'Antimatter banana',
       facts: [
-        'That dark swirl is artistic licence: no banana has ever been caught emitting dark matter. What it really emits is stranger: antimatter.',
         'Bananas contain potassium-40 (K-40). Roughly once every 1–2 hours, a K-40 atom in a banana emits a positron: an antielectron.',
         'The positron meets an electron and both annihilate into two 511 keV gamma rays, flying out in opposite directions.',
         'Your body does it too: about 150 positrons per hour.',
@@ -501,7 +500,6 @@ const pt: Messages = {
       trigger: 'Uma banana à deriva no espaço profundo',
       title: 'Banana de antimatéria',
       facts: [
-        'Esse redemoinho escuro é licença poética: nenhuma banana foi pega emitindo matéria escura. O que ela emite de verdade é ainda mais estranho: antimatéria.',
         'Bananas contêm potássio-40 (K-40). Mais ou menos uma vez a cada 1–2 horas, um átomo de K-40 em uma banana emite um pósitron: um antielétron.',
         'O pósitron encontra um elétron e os dois se aniquilam em dois raios gama de 511 keV, que saem em direções opostas.',
         'Seu corpo também faz isso: cerca de 150 pósitrons por hora.',

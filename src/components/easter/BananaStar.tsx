@@ -12,11 +12,14 @@ interface Burst {
 
 const BURST_MS = 1500;
 
-/** Wisp phase offsets (turns): four curls leaving the banana out of step. */
-const WISPS = [0, 0.25, 0.5, 0.75];
-
-/** Black-matter ripples on tap (staggered by index in CSS). */
-const RIPPLES = [0, 1, 2];
+/** Positron sparks: [angle in turns, phase in turns]. Each pair is two
+ *  opposite flashes, like the back-to-back gamma rays. */
+const SPARKS: Array<[number, number]> = [
+  [0.08, 0],
+  [0.58, 0],
+  [0.3, 0.5],
+  [0.8, 0.5],
+];
 
 function Ray({ angle, label }: { angle: number; label: string }) {
   // Keep the label upright on the left half of the circle.
@@ -102,16 +105,16 @@ export function BananaStar({
         aria-label={copy.trigger}
         onClick={onClick}
       >
-        {/* Black-matter aura: a slow obsidian/violet swirl and wisps that
-            curl away from the banana. Loops carry .amb (paused offscreen and
-            in hidden tabs) and only run under no-preference. */}
+        {/* Antimatter glow: a crisp pale halo plus tiny positron sparks that
+            flash out in opposite pairs. Loops carry .amb (paused offscreen
+            and in hidden tabs) and only run under no-preference. */}
         <span className="egg-banana__aura amb" aria-hidden="true" />
-        <span className="egg-banana__wisps" aria-hidden="true">
-          {WISPS.map((w) => (
+        <span className="egg-banana__sparks" aria-hidden="true">
+          {SPARKS.map(([a, w]) => (
             <span
-              key={w}
-              className="egg-banana__wisp amb"
-              style={{ '--w': w } as CSSProperties}
+              key={a}
+              className="egg-banana__spark amb"
+              style={{ '--a': a, '--w': w } as CSSProperties}
             />
           ))}
         </span>
@@ -167,14 +170,6 @@ export function BananaStar({
                 style={{ left: burst.x, top: burst.y }}
               >
                 <span className="egg-banana__flash" />
-                {RIPPLES.map((i) => (
-                  <span
-                    key={i}
-                    className="egg-banana__ripple"
-                    data-ripple=""
-                    style={{ '--i': i } as CSSProperties}
-                  />
-                ))}
                 <Ray angle={burst.angle} label={copy.rays} />
                 <Ray angle={burst.angle + 180} label={copy.rays} />
               </div>
