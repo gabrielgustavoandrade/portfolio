@@ -11,6 +11,16 @@ import {
 
 const PROMPT = '$';
 
+/** Verdict lines of an eval check ("  naive    FAIL  3/8 checks"). */
+const VERDICT = /^\s*\S+\s+(PASS|FAIL)\s+\d+\/\d+/;
+
+function lineClass(line: string) {
+  const verdict = VERDICT.exec(line)?.[1];
+  if (verdict === 'FAIL') return 'terminal__line terminal__line--fail';
+  if (verdict === 'PASS') return 'terminal__line terminal__line--pass';
+  return 'terminal__line';
+}
+
 /**
  * Types a recorded CLI session into a bare terminal once it scrolls into
  * view. `seek` (0–1) freezes the replay; reduced motion shows the final
@@ -75,13 +85,15 @@ export function TerminalReplay({
     setFrame(replayFrameAt(steps, timeline, 0));
   };
 
-  // Keep the newest line in view unless the visitor scrolled up.
+  // Keep the newest line in view unless the visitor scrolled up. The screen
+  // is sized to hold the whole last step, so the finished (or frozen, or
+  // reduced-motion) transcript always ends with both verdicts on screen.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs per frame
   useEffect(() => {
     const screen = screenRef.current;
-    if (!screen || (reducedMotion && seek === null)) return;
+    if (!screen) return;
     if (followRef.current) screen.scrollTop = screen.scrollHeight;
-  }, [frame, reducedMotion, seek]);
+  }, [frame]);
 
   const onScroll = () => {
     const screen = screenRef.current;
@@ -139,7 +151,18 @@ export function TerminalReplay({
                 {typing ? <span className="terminal__caret amb" /> : null}
               </div>
               {output.length ? (
-                <pre className="terminal__output">{output.join('\n')}</pre>
+                <pre className="terminal__output">
+                  {output.map((line, lineIndex) => (
+                    <span
+                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed recording
+                      key={lineIndex}
+                      className={lineClass(line)}
+                    >
+                      {line}
+                      {lineIndex < output.length - 1 ? '\n' : null}
+                    </span>
+                  ))}
+                </pre>
               ) : null}
             </div>
           );

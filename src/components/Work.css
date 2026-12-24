@@ -85,8 +85,8 @@
     animation: work-flicker 1.7s linear infinite;
   }
 
-  .work-row__glow {
-    animation: work-beacon 2.4s ease-in-out infinite;
+  .work-row__beacon::after {
+    animation: work-beacon 2.4s ease-out infinite;
   }
 }
 
@@ -131,15 +131,15 @@
 }
 
 @keyframes work-beacon {
-  0%,
-  100% {
-    transform: scale(0.85);
-    opacity: 0.3;
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
   }
 
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
+  70%,
+  100% {
+    transform: scale(3);
+    opacity: 0;
   }
 }
 
@@ -244,23 +244,37 @@
   gap: 4px;
 }
 
-/* Beacon behind "Now / Agora": amber bloom pulsing on the 2.4s rhythm. */
-.work-row__glow {
-  position: absolute;
-  z-index: -1;
-  inset-block-start: calc(var(--val) * -0.35);
-  inset-inline-start: calc(var(--val) * -0.5);
-  width: calc(var(--val) * 3.2);
-  height: calc(var(--val) * 1.7);
+/* Start date of the current role: metadata, not an outcome. One amber
+   beacon dot (2.4s ring) and a quiet uppercase line, no display numeral. */
+.work-row__since {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: start;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber-soft);
+  white-space: nowrap;
+}
+
+.work-row__beacon {
+  position: relative;
+  flex: none;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 122, 26, 0.6),
-    rgba(255, 122, 26, 0.18) 55%,
-    transparent
-  );
-  opacity: 0.5;
-  pointer-events: none;
+  background: var(--amber);
+}
+
+.work-row__beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--amber);
+  opacity: 0;
 }
 
 .work-row__value {
@@ -350,6 +364,10 @@
 
   .work-row__figure {
     --val: clamp(52px, 5.4vw, 88px);
+  }
+
+  .work-row__since {
+    padding-top: 0.6em;
   }
 
   .work-row__aside {

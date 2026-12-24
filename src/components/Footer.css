@@ -55,17 +55,6 @@
   background: var(--earth);
 }
 
-/* Voyage logbook line (same voice as .section-head__log). */
-.footer__log {
-  max-width: 46ch;
-  margin-top: 6px;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  letter-spacing: 0.01em;
-  color: var(--bone-3);
-  text-wrap: pretty;
-}
-
 /* ---------- nav ---------- */
 .footer__cols {
   display: grid;

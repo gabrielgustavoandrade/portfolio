@@ -9,7 +9,7 @@ console.log(
   'font-size: 16px; font-weight: 600; color: #f3ebd8;',
 );
 console.log(
-  '%cReact + TypeScript + Vite · WebGL2 black hole · smart-date-input from npm.\nThree things are hidden on the way home. Say hi: gabrielgustavoandrade@gmail.com',
+  '%cReact + TypeScript + Vite · WebGL2 black hole.\nThree things are hidden on the way home. Say hi: gabrielgustavoandrade@gmail.com',
   'color: #ffb04a;',
 );
 

@@ -16,8 +16,22 @@ export interface ProjectCopy {
   descriptor: string;
   summary?: string;
   highlights?: string[];
-  /** Bold outcome shown beside the row: a big value and a short label. */
-  figure: { value: string; label: string };
+  /** Bold outcome beside the row: a big value and a short label. Only for
+   *  real outcomes; a date is not one (see `since`). */
+  figure?: { value: string; label: string };
+  /** Quiet start-date line shown in the figure slot instead of a numeral. */
+  since?: string;
+}
+
+export interface PlatformStage {
+  name: string;
+  detail: string;
+  note: string;
+}
+
+export interface PlatformPillar {
+  title: string;
+  body: string;
 }
 
 export interface ExperienceCopy {
@@ -41,7 +55,7 @@ const en = {
     label: 'Primary',
     work: 'Work',
     harness: 'Harness',
-    projects: 'Open source',
+    platform: 'Platform',
     experience: 'Experience',
     contact: 'Contact',
     cue: 'Work ↓',
@@ -63,22 +77,16 @@ const en = {
   work: {
     label: 'Work',
     kicker: 'Departure',
-    log: 'Log 01 · Slipped the black hole’s pull. Course set for home.',
     highlights: 'Highlights',
     links: 'Links',
     projects: {
       'interactive-ai': {
         tag: 'Agent platform',
         descriptor:
-          'Enterprise platform where domain experts and engineers author, govern and observe AI agents in production.',
+          'Enterprise platform for building and running AI agents in production.',
         summary:
-          'Next.js app and Python/FastAPI services, with per-turn evals and trace tooling.',
-        highlights: [
-          'Policies, routines and tools',
-          'Per-turn evals and traces',
-          'Production Copilot agent',
-        ],
-        figure: { value: '2026', label: 'Since Mar 2026' },
+          'Next.js and Python/FastAPI on Kubernetes, plus the production Copilot agent.',
+        since: 'Since Mar 2026',
       },
       holdout: {
         tag: 'Coding-agent harness',
@@ -97,10 +105,58 @@ const en = {
       },
     } as Record<string, ProjectCopy>,
   },
+  platform: {
+    label: 'Agent platform',
+    kicker: 'Orbit',
+    name: 'InteractiveAI',
+    lede: 'Domain experts and engineers author, govern, evaluate and observe AI agents that behave reliably in production.',
+    loopTitle: 'Production agent loop',
+    loopBack: 'Back to Author',
+    stages: [
+      {
+        name: 'Author',
+        detail: 'Policies, routines, tools',
+        note: 'Plain language, versioned',
+      },
+      {
+        name: 'Run',
+        detail: 'Governed turn by turn',
+        note: 'Model routing, scoped connectors',
+      },
+      {
+        name: 'Evaluate',
+        detail: 'Per-turn evals',
+        note: 'Structured checks on every decision',
+      },
+      {
+        name: 'Observe',
+        detail: 'Traces and sessions',
+        note: 'ClickHouse observability',
+      },
+      {
+        name: 'Improve',
+        detail: 'Copilot agent',
+        note: 'Reads traces and evals to refine policies and routines',
+      },
+    ] as PlatformStage[],
+    pillars: [
+      {
+        title: 'Composable operational specs',
+        body: 'Domain experts and engineers author policies, routines and tools without waiting on an engineering queue.',
+      },
+      {
+        title: 'Per-turn governance and observability',
+        body: 'Structured per-turn evaluations and ClickHouse trace tooling to inspect and verify every agent decision at scale.',
+      },
+      {
+        title: 'Production platform architecture',
+        body: 'React/Next.js frontend and Python/FastAPI services on Kubernetes, with hardened authentication and scoped secrets handling.',
+      },
+    ] as PlatformPillar[],
+  },
   harness: {
     label: 'Agent harness',
     kicker: 'Deep space',
-    log: 'Log 02 · Nothing but dark. Something small and yellow just drifted past.',
     status: 'In progress',
     lede: 'A harness for running coding agents as a team, graded by checks they never see.',
     note: 'Private repo for now.',
@@ -118,27 +174,9 @@ const en = {
     replay: 'Replay',
     transcript: (title: string) => `${title} transcript`,
   },
-  craft: {
-    label: 'Open source',
-    kicker: 'First light',
-    log: 'Log 03 · A glow on the horizon. Instruments tested, published, working.',
-    lede: 'Type a date the way you’d say it. It runs the published package.',
-    keyboard: 'Keyboard',
-    keysHint: 'Move through suggestions and select',
-    imageCredit: 'Milky Way: NASA/Goddard SVS, Gaia DR2.',
-  },
-  liveDemo: {
-    live: 'Live component',
-    placeholder: 'e.g. next friday 3pm',
-    valueLabel: 'Value from onChange',
-    inputLabel: 'Try smart-date-input',
-    calendar: 'Open calendar',
-    locale: 'en-US',
-  },
   experience: {
     label: 'Experience',
     kicker: 'Approach',
-    log: 'Log 04 · Every leg of the route, latest first. Up ahead, three bodies and no closed-form answer.',
     current: 'Current',
     items: {
       InteractiveAI: {
@@ -189,7 +227,7 @@ const en = {
         engagement: 'Contract',
         period: 'Jul 2019 – Sep 2021',
         points: [
-          '1,000+ daily users and USD 1M+/day in payments',
+          'USD 1M+/day in payments',
           'Component library that cut dev time 35%',
         ],
         metrics: ['1,000+ daily users', 'USD 1M+/day', '35%'],
@@ -199,19 +237,16 @@ const en = {
   about: {
     label: 'About',
     kicker: 'Atmosphere',
-    log: 'Log 05 · Into the atmosphere. Time to say who’s flying.',
     text: 'Senior Full Stack Engineer with seven years across consumer platforms, e-commerce and financial services. Today I build a scalable platform where domain experts, not just engineers, create AI agents that behave reliably in production. I work the same way: coding agents plan, implement and test, and harnesses and evals check everything before it merges. Based in Madrid.',
   },
   contact: {
     label: 'Contact',
     kicker: 'Landing',
-    log: 'Log 06 · One channel open.',
     lede: 'Based in Madrid (CET). Email is the fastest way to reach me.',
   },
   footer: {
     label: 'Footer',
     kicker: 'Home',
-    log: 'Log 07 · Far behind, one faint ember: the black hole, still glowing.',
     email: 'Email',
     sections: 'On this page',
     contact: 'Contact',
@@ -282,7 +317,7 @@ const pt: Messages = {
     label: 'Principal',
     work: 'Trabalhos',
     harness: 'Harness',
-    projects: 'Open source',
+    platform: 'Plataforma',
     experience: 'Experiência',
     contact: 'Contato',
     cue: 'Trabalhos ↓',
@@ -304,22 +339,16 @@ const pt: Messages = {
   work: {
     label: 'Trabalhos',
     kicker: 'Partida',
-    log: 'Diário 01 · Livre da gravidade do buraco negro. Agora é volta pra casa.',
     highlights: 'Destaques',
     links: 'Links',
     projects: {
       'interactive-ai': {
         tag: 'Plataforma de agentes',
         descriptor:
-          'Plataforma corporativa em que especialistas de domínio e engenheiros criam, governam e observam agentes de IA em produção.',
+          'Plataforma corporativa para criar e operar agentes de IA em produção.',
         summary:
-          'App em Next.js e serviços em Python/FastAPI, com evals por turno e ferramentas de trace.',
-        highlights: [
-          'Políticas, rotinas e ferramentas',
-          'Evals por turno e traces',
-          'Agente Copilot em produção',
-        ],
-        figure: { value: '2026', label: 'Desde mar. 2026' },
+          'Next.js e Python/FastAPI no Kubernetes, além do agente Copilot em produção.',
+        since: 'Desde mar. 2026',
       },
       holdout: {
         tag: 'Harness de agentes de código',
@@ -338,10 +367,58 @@ const pt: Messages = {
       },
     },
   },
+  platform: {
+    label: 'Plataforma de agentes',
+    kicker: 'Órbita',
+    name: 'InteractiveAI',
+    lede: 'Especialistas de domínio e engenheiros criam, governam, avaliam e observam agentes de IA que se comportam bem em produção.',
+    loopTitle: 'Ciclo dos agentes em produção',
+    loopBack: 'Volta para Criar',
+    stages: [
+      {
+        name: 'Criar',
+        detail: 'Políticas, rotinas, ferramentas',
+        note: 'Em linguagem natural, versionadas',
+      },
+      {
+        name: 'Executar',
+        detail: 'Governado turno a turno',
+        note: 'Roteamento de modelos, conectores com escopo',
+      },
+      {
+        name: 'Avaliar',
+        detail: 'Evals por turno',
+        note: 'Checks estruturados em cada decisão',
+      },
+      {
+        name: 'Observar',
+        detail: 'Traces e sessões',
+        note: 'Observabilidade no ClickHouse',
+      },
+      {
+        name: 'Melhorar',
+        detail: 'Agente Copilot',
+        note: 'Lê traces e evals para refinar políticas e rotinas',
+      },
+    ],
+    pillars: [
+      {
+        title: 'Especificações operacionais componíveis',
+        body: 'Especialistas de domínio e engenheiros criam políticas, rotinas e ferramentas sem esperar na fila da engenharia.',
+      },
+      {
+        title: 'Governança e observabilidade por turno',
+        body: 'Avaliações estruturadas em cada turno e ferramentas de trace no ClickHouse para inspecionar e verificar cada decisão dos agentes em escala.',
+      },
+      {
+        title: 'Arquitetura de plataforma em produção',
+        body: 'Frontend em React/Next.js e serviços em Python/FastAPI no Kubernetes, com autenticação reforçada e segredos com escopo.',
+      },
+    ],
+  },
   harness: {
     label: 'Harness de agentes',
     kicker: 'Espaço profundo',
-    log: 'Diário 02 · Só escuridão. Algo pequeno e amarelo acabou de passar.',
     status: 'Em andamento',
     lede: 'Um harness para rodar agentes de código em equipe, avaliados por checks que eles nunca veem.',
     note: 'Repositório privado por enquanto.',
@@ -359,27 +436,9 @@ const pt: Messages = {
     replay: 'Repetir',
     transcript: (title: string) => `Transcrição: ${title}`,
   },
-  craft: {
-    label: 'Open source',
-    kicker: 'Primeira luz',
-    log: 'Diário 03 · Um brilho no horizonte. Instrumentos testados, publicados e funcionando.',
-    lede: 'Digite uma data como você diria, em inglês: o parser ainda não entende português. Roda o pacote publicado.',
-    keyboard: 'Teclado',
-    keysHint: 'Navegue pelas sugestões e selecione',
-    imageCredit: 'Via Láctea: NASA/Goddard SVS, Gaia DR2.',
-  },
-  liveDemo: {
-    live: 'Componente ao vivo',
-    placeholder: 'em inglês, ex.: next friday 3pm',
-    valueLabel: 'Valor do onChange',
-    inputLabel: 'Teste o smart-date-input',
-    calendar: 'Abrir calendário',
-    locale: 'pt-BR',
-  },
   experience: {
     label: 'Experiência',
     kicker: 'Aproximação',
-    log: 'Diário 04 · Cada trecho da rota, do mais recente ao primeiro. À frente, três corpos sem solução fechada.',
     current: 'Atual',
     items: {
       InteractiveAI: {
@@ -430,7 +489,7 @@ const pt: Messages = {
         engagement: 'Contrato',
         period: 'jul 2019 – set 2021',
         points: [
-          'Mais de 1.000 usuários por dia e mais de US$ 1 milhão por dia em pagamentos',
+          'Mais de US$ 1 milhão por dia em pagamentos',
           'Biblioteca de componentes que reduziu o tempo de desenvolvimento em 35%',
         ],
         metrics: [
@@ -444,19 +503,16 @@ const pt: Messages = {
   about: {
     label: 'Sobre',
     kicker: 'Atmosfera',
-    log: 'Diário 05 · Entrando na atmosfera. Hora de dizer quem está pilotando.',
     text: 'Engenheiro Full Stack Sênior com sete anos em plataformas de consumo, e-commerce e serviços financeiros. Hoje construo uma plataforma escalável em que especialistas de domínio, não só engenheiros, criam agentes de IA que se comportam bem em produção. Trabalho do mesmo jeito: agentes de código planejam, implementam e testam, e harnesses e evals conferem tudo antes do merge. Moro em Madri.',
   },
   contact: {
     label: 'Contato',
     kicker: 'Pouso',
-    log: 'Diário 06 · Um canal aberto.',
     lede: 'Moro em Madri (CET). E-mail é o jeito mais rápido de falar comigo.',
   },
   footer: {
     label: 'Rodapé',
     kicker: 'Casa',
-    log: 'Diário 07 · Lá atrás, uma brasa fraca: o buraco negro, ainda brilhando.',
     email: 'E-mail',
     sections: 'Nesta página',
     contact: 'Contato',

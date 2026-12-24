@@ -44,8 +44,8 @@ export function Footer() {
 
   const nav = [
     { href: '#work', label: t.nav.work },
+    { href: '#platform', label: t.nav.platform },
     { href: '#harness', label: t.nav.harness },
-    { href: '#projects', label: t.nav.projects },
     { href: '#experience', label: t.nav.experience },
     { href: '#contact', label: t.nav.contact },
   ];
@@ -63,9 +63,6 @@ export function Footer() {
           <span className="footer__rule" data-r="rule" aria-hidden="true" />
           <span>{t.footer.kicker}</span>
         </div>
-        <p className="footer__log" data-r="rise">
-          {t.footer.log}
-        </p>
 
         <nav className="footer__cols" aria-label={t.footer.label}>
           <div className="footer__col">

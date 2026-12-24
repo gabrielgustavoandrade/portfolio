@@ -36,7 +36,8 @@
   will-change: opacity;
 }
 
-/* Amber glow from the upper right (the lookback hole). Fades out by leg 1.2.
+/* Amber glow from the upper right (the lookback hole). Fades out by leg 1.6,
+   so the Platform (leg 1) still sits in the last of the warm light.
    The fallback leg of 9 keeps it invisible when no JS has written --leg. */
 .sky__ember {
   background: radial-gradient(
@@ -45,7 +46,7 @@
     rgb(255 176 74 / 0.08) 45%,
     transparent 75%
   );
-  opacity: clamp(0, calc(1 - var(--leg, 9) / 1.2), 1);
+  opacity: clamp(0, calc(1 - var(--leg, 9) / 1.6), 1);
   /* Feathered top: before the sky sticks it sits right under the hero, and
      an unmasked glow there drew a hard amber line across the seam. */
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34%);

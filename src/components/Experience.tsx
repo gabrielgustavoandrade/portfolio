@@ -200,7 +200,6 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
     >
       <SectionHead
         id="experience-label"
-        log={t.experience.log}
         kicker={t.experience.kicker}
         title={t.experience.label}
         aside={<ThreeBodyTrigger />}

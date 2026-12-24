@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -76,6 +82,9 @@ const BANNED = [
   // The Fourier section is gone for good.
   /fourier/i,
   /capybara|capivara/i,
+  // So are the voyage logbook lines and the Open source section.
+  /\b(Log|Diário) 0[1-7]\b/,
+  /try smart-date-input|teste o smart-date-input/i,
 ];
 
 /** Page text without the footer Earth's map label (and optionally more). */
@@ -163,12 +172,33 @@ describe('HomePage', () => {
     );
     expect(order).toEqual([
       'work',
+      'platform',
       'harness',
-      'projects',
       'experience',
       'about',
       'contact',
     ]);
+    expect(document.getElementById('projects')).toBeNull();
+  });
+
+  it('lists every section in the footer, in page order', () => {
+    renderHomePage();
+    const footer = document.querySelector('footer') as HTMLElement;
+    const nav = within(footer).getByRole('navigation', { name: 'Footer' });
+    const hrefs = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+      .filter((href) => href?.startsWith('#'));
+    expect(hrefs).toEqual([
+      '#work',
+      '#platform',
+      '#harness',
+      '#experience',
+      '#contact',
+    ]);
+    for (const href of hrefs) {
+      expect(document.querySelector(String(href))).not.toBeNull();
+    }
   });
 
   it('shows three outcome-led projects without screenshots', () => {
@@ -187,14 +217,29 @@ describe('HomePage', () => {
       ),
     ).toEqual(['InteractiveAI', 'Holdout', 'smart-date-input']);
 
-    // Platform substance, one clean date, no triple "current".
+    // A crisp index line, one quiet date, no giant "2026" numeral.
     expect(interactive.textContent).toMatch(
-      /domain experts and engineers author, govern and observe AI agents in production/,
+      /Enterprise platform for building and running AI agents in production/,
     );
     expect(interactive.textContent).toMatch(/Next\.js/);
     expect(interactive.textContent).toMatch(/FastAPI/);
-    expect(within(interactive).getByText('Since Mar 2026')).toBeInTheDocument();
+    expect(within(interactive).getByText('Since Mar 2026')).toHaveClass(
+      'work-row__since',
+    );
+    expect(interactive.querySelector('.work-row__value')).toBeNull();
+    expect(interactive.textContent?.match(/2026/g)).toHaveLength(1);
     expect(interactive.textContent).not.toMatch(/\bcurrent\b|\bnow\b/i);
+    expect(
+      interactive.querySelectorAll('.work-row__highlights li'),
+    ).toHaveLength(0);
+    // Work is an index: it does not repeat the Platform and Harness ledes.
+    for (const lede of [
+      'Domain experts and engineers author, govern, evaluate and observe AI agents',
+      'A harness for running coding agents as a team',
+    ]) {
+      expect(work.textContent).not.toContain(lede);
+    }
+    expect(holdout.querySelector('.work-row__value')).toHaveTextContent('8/8');
 
     expect(holdout.textContent).toMatch(/hidden evals/i);
     expect(within(holdout).queryAllByRole('link')).toHaveLength(0);
@@ -214,30 +259,73 @@ describe('HomePage', () => {
   });
 
   it('reads as one linear scroll: no in-page jump links in the body', () => {
-    renderHomePage();
-    const main = document.querySelector('main#main-content') as HTMLElement;
-    const jumps = Array.from(main.querySelectorAll('a[href^="#"]'));
-    expect(jumps).toHaveLength(0);
-    expect(main.textContent).not.toMatch(/try it live|see the replay|below/i);
+    for (const path of ['/', '/pt-BR/']) {
+      renderHomePage(path);
+      const main = document.querySelector('main#main-content') as HTMLElement;
+      const jumps = Array.from(main.querySelectorAll('a[href^="#"]'));
+      expect(jumps).toHaveLength(0);
+      expect(main.textContent).not.toMatch(
+        /try it live|see the replay|below|testar ao vivo|ver o replay/i,
+      );
+      cleanup();
+    }
   });
 
-  it('embeds the live smart-date-input demo', () => {
+  it('drops the Open source section; smart-date-input is one Work row', () => {
     renderHomePage();
+    expect(document.getElementById('projects')).toBeNull();
+    expect(screen.queryByRole('region', { name: /open source/i })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(document.querySelector('img[src*="milkyway-band"]')).toBeNull();
+    expect(screen.getAllByText('smart-date-input')).toHaveLength(1);
+  });
 
-    const section = screen.getByRole('region', { name: 'Open source' });
-    expect(section).toHaveAttribute('id', 'projects');
+  it('shows the InteractiveAI platform loop as a schematic, no canvas', () => {
+    renderHomePage();
+    const platform = screen.getByRole('region', { name: 'Agent platform' });
+    expect(platform).toHaveAttribute('id', 'platform');
+    expect(platform.textContent).toContain('Orbit');
     expect(
-      within(section).getByRole('heading', {
+      within(platform).getByRole('heading', {
         level: 3,
-        name: 'smart-date-input',
+        name: 'InteractiveAI',
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('textbox', { name: /try smart-date-input/i }),
-    ).toBeInTheDocument();
-    expect(section.textContent).not.toMatch(
-      /Running the published npm package|From npm/,
+    expect(platform.textContent).toContain(
+      'Domain experts and engineers author, govern, evaluate and observe AI agents that behave reliably in production.',
     );
+
+    const loop = within(platform).getByRole('figure', {
+      name: 'Production agent loop',
+    });
+    const stages = within(loop)
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('.loop__name')?.textContent);
+    expect(stages).toEqual(['Author', 'Run', 'Evaluate', 'Observe', 'Improve']);
+    expect(loop.textContent).toContain('ClickHouse observability');
+    expect(loop.textContent).toContain('Copilot agent');
+    expect(loop.textContent).toContain('Back to Author');
+    // Vector and CSS only: one hairline SVG, the single WebGL canvas stays in the hero.
+    expect(loop.querySelectorAll('svg')).toHaveLength(1);
+    expect(loop.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(platform.querySelector('canvas, img')).toBeNull();
+    // The pulse and nodes are ambient loops, gated by data-live.
+    expect(loop.querySelectorAll('.loop__node.amb')).toHaveLength(5);
+    expect(loop.querySelectorAll('.loop__run.amb')).toHaveLength(2);
+
+    const pillars = Array.from(
+      platform.querySelectorAll('.platform__pillar'),
+    ).map((pillar) => pillar.textContent);
+    expect(pillars).toHaveLength(3);
+    expect(pillars[0]).toMatch(/^01Composable operational specs/);
+    expect(pillars[1]).toMatch(/^02Per-turn governance and observability/);
+    expect(pillars[2]).toMatch(/^03Production platform architecture/);
+    expect(pillars[2]).toMatch(/Python\/FastAPI services on Kubernetes/);
+    // Zero invented numbers in the section body.
+    const body = platform.querySelector('.section__body') as HTMLElement;
+    expect(
+      (body.textContent ?? '').replace(/0[1-5]|Next\.js/g, ''),
+    ).not.toMatch(/\d/);
   });
 
   it('lists contract experience with bold metrics and public contact links', () => {
@@ -275,8 +363,12 @@ describe('HomePage', () => {
       'Next.js and Python/FastAPI on Kubernetes; hardened auth and secrets handling',
     );
     expect(points.join(' ')).toMatch(/production Copilot agent/);
-    expect(experience.textContent).toContain('latest first');
     expect(experience.textContent).not.toMatch(/in order/);
+    // Pacto: the headline carries 1,000+ daily users; no point repeats it.
+    expect(points).toContain('USD 1M+/day in payments');
+    expect(experience.textContent?.match(/1,000\+ daily users/g)).toHaveLength(
+      1,
+    );
     const metrics = Array.from(
       experience.querySelectorAll('.experience__points strong'),
     ).map((node) => node.textContent);
@@ -333,6 +425,13 @@ describe('HomePage', () => {
       // (the matcher collapses the recorded column padding)
       expect(transcript).toHaveTextContent('naive FAIL 3/8 checks');
       expect(transcript).toHaveTextContent('correct PASS 8/8 checks');
+      // Verdict lines are marked so both read at a glance.
+      expect(
+        transcript.querySelector('.terminal__line--fail'),
+      ).toHaveTextContent('naive FAIL 3/8 checks');
+      expect(
+        transcript.querySelector('.terminal__line--pass'),
+      ).toHaveTextContent('correct PASS 8/8 checks');
       // Trimmed to the key steps: no degraded ping echoes or graph vocabulary.
       expect(transcript.textContent).not.toMatch(/\] ping|"node"/);
       expect(transcript.textContent).not.toMatch(
@@ -359,17 +458,74 @@ describe('HomePage', () => {
     );
   });
 
-  it('places all three easter eggs', () => {
-    renderHomePage();
-    const harness = screen.getByRole('region', { name: 'Agent harness' });
-    expect(harness.querySelector('[data-easter="banana"]')).not.toBeNull();
-    const footer = document.querySelector('footer');
-    expect(footer?.querySelector('[data-easter="hawking"]')).not.toBeNull();
-    const experience = screen.getByRole('region', { name: 'Experience' });
-    expect(
-      experience.querySelector('[data-easter="three-body"]'),
-    ).not.toBeNull();
-    expect(document.querySelectorAll('[data-easter]')).toHaveLength(3);
+  it('places all three easter eggs, in both languages, with no log lines', async () => {
+    const cases = [
+      {
+        path: '/',
+        harness: 'Agent harness',
+        experience: 'Experience',
+        banana: 'A banana adrift in deep space',
+        threeBody: 'Open a three-body gravity simulation',
+        hawking: 'A distant amber point',
+        bananaFact: '511 keV',
+        hawkingLine: 'Hawking radiation',
+        dialog: 'no general closed-form solution',
+        close: 'Close',
+      },
+      {
+        path: '/pt-BR/',
+        harness: 'Harness de agentes',
+        experience: 'Experiência',
+        banana: 'Uma banana à deriva no espaço profundo',
+        threeBody: 'Abrir uma simulação gravitacional de três corpos',
+        hawking: 'Um ponto âmbar distante',
+        bananaFact: '511 keV',
+        hawkingLine: 'Radiação Hawking',
+        dialog: 'sem solução geral em forma fechada',
+        close: 'Fechar',
+      },
+    ];
+    for (const c of cases) {
+      renderHomePage(c.path);
+      const harness = screen.getByRole('region', { name: c.harness });
+      expect(
+        harness.querySelector('[data-easter="banana"]'),
+      ).toHaveAccessibleName(c.banana);
+      const footer = document.querySelector('footer');
+      expect(
+        footer?.querySelector('[data-easter="hawking"]'),
+      ).toHaveAccessibleName(c.hawking);
+      const experience = screen.getByRole('region', { name: c.experience });
+      expect(
+        experience.querySelector('.section-head [data-easter="three-body"]'),
+      ).toHaveAccessibleName(c.threeBody);
+      expect(document.querySelectorAll('[data-easter]')).toHaveLength(3);
+      expect(
+        document.querySelector('.section-head__log, .footer__log'),
+      ).toBeNull();
+      expect(document.body.textContent).not.toMatch(/\b(Log|Diário) 0[1-7]\b/);
+
+      // Each egg still opens on its own, with no story line to lean on.
+      fireEvent.click(screen.getByRole('button', { name: c.banana }));
+      expect(
+        document.querySelector('[data-easter-card="banana"]'),
+      ).toHaveTextContent(c.bananaFact);
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(document.querySelector('[data-easter-card="banana"]')).toBeNull();
+
+      const dot = screen.getByRole('button', { name: c.hawking });
+      for (let i = 0; i < 5; i++) fireEvent.click(dot);
+      expect(
+        document.querySelector('[data-easter-line="hawking"]'),
+      ).toHaveTextContent(c.hawkingLine);
+
+      fireEvent.click(screen.getByRole('button', { name: c.threeBody }));
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toHaveTextContent(c.dialog);
+      fireEvent.click(within(dialog).getByRole('button', { name: c.close }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      cleanup();
+    }
   });
 
   it('ends at home: night Earth over Madrid and the WebGL credit', () => {
@@ -490,9 +646,24 @@ describe('HomePage', () => {
       expect(
         screen.getByRole('region', { name: 'Experiência' }).textContent,
       ).toMatch(/Contrato · mar 2026 – atual/);
+      const platform = screen.getByRole('region', {
+        name: 'Plataforma de agentes',
+      });
+      expect(platform).toHaveAttribute('id', 'platform');
+      expect(platform.textContent).toContain('Órbita');
       expect(
-        screen.getByRole('textbox', { name: 'Teste o smart-date-input' }),
-      ).toBeInTheDocument();
+        Array.from(platform.querySelectorAll('.loop__name')).map(
+          (node) => node.textContent,
+        ),
+      ).toEqual(['Criar', 'Executar', 'Avaliar', 'Observar', 'Melhorar']);
+      expect(platform.textContent).toContain('Volta para Criar');
+      expect(platform.querySelectorAll('.platform__pillar')).toHaveLength(3);
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(
+        screen
+          .getByRole('region', { name: 'Trabalhos' })
+          .querySelector('.work-row__since'),
+      ).toHaveTextContent('Desde mar. 2026');
       expect(
         screen.queryByRole('link', { name: /testar ao vivo|ver o replay/i }),
       ).toBeNull();

@@ -260,15 +260,19 @@
   cursor: default;
 }
 
+/* Phone: 11.5px mono, and the screen holds the whole last step (the eval
+   check, 17 lines), so at the end `naive FAIL 3/8` and `correct PASS 8/8`
+   are on screen together. Output lines never wrap (a terminal pans; it does
+   not split tokens): long ones scroll sideways. */
 .terminal__screen {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  height: 340px;
+  height: 372px;
   padding: var(--space-16);
   overflow: auto;
   overscroll-behavior: contain;
-  font: 400 12px / 1.6 var(--mono);
+  font: 400 11.5px / 1.55 var(--mono);
   color: var(--bone);
   scrollbar-width: thin;
   scrollbar-color: var(--bone-16) transparent;
@@ -280,7 +284,8 @@
 
 .terminal__command {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .terminal__prompt {
@@ -316,8 +321,16 @@
   margin: 0;
   font: inherit;
   color: var(--bone-2);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+}
+
+.terminal__line--fail {
+  color: var(--amber-soft);
+}
+
+.terminal__line--pass {
+  font-weight: 600;
+  color: var(--bone);
 }
 
 @keyframes terminal-caret {
@@ -328,9 +341,15 @@
 
 @media (min-width: 720px) {
   .terminal__screen {
-    height: 420px;
+    height: 440px;
     padding: var(--space-24);
     font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  /* Wide enough to wrap the one prose line (the task goal), at spaces only. */
+  .terminal__output {
+    white-space: pre-wrap;
   }
 }
 

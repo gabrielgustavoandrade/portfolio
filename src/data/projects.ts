@@ -8,7 +8,7 @@ export interface ProjectMetric {
   label: string;
 }
 
-/** Tag, descriptor, summary, highlights and the outcome figure live in i18n/messages.
+/** Tag, descriptor, summary, highlights and the figure (or start date) live in i18n/messages.
  *  No screenshots: the work is presented with type, outcomes and links. */
 export interface Project {
   slug: string;
@@ -24,7 +24,6 @@ export interface Project {
 export const SMART_DATE_INPUT_LINKS = {
   npm: 'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
   github: 'https://github.com/gabrielgustavoandrade/smart-date-input',
-  packageName: '@gabrielgustavoandrade/smart-date-input',
 } as const;
 
 export const projects: Project[] = [

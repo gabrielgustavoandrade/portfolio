@@ -8,6 +8,7 @@ import {
   mulberry32,
   photonColor,
   RIPPLE_PUSH,
+  shootZone,
   rippleImpulse,
   springStep,
   springStepAll,
@@ -99,20 +100,37 @@ describe('journeySky simulation', () => {
     expect(starCountFor(3840, 2160)).toBe(300);
   });
 
-  it('walks photon colour amber > bone > earth blue by leg', () => {
+  it('walks photon colour amber > dark amber > bone > earth blue by leg', () => {
     const c = [0, 0, 0];
+    // 0 Work: amber, next to the black hole.
     expect(photonColor(0, c)).toEqual([255, 176, 74]);
-    expect(photonColor(2, c)).toEqual([243, 235, 216]);
+    // 1 Platform: still warm, part way to bone.
+    const platform = [...photonColor(1, c)];
+    expect(platform).not.toEqual([255, 176, 74]);
+    expect(platform[2]).toBeLessThan(160);
+    // 2 Harness: warm bone (deep space), not yet pure bone.
+    const harness = [...photonColor(2, c)];
+    expect(harness[2]).toBeGreaterThan(platform[2]);
+    expect(harness).not.toEqual([243, 235, 216]);
+    // Bone between Harness and Experience, then cooling toward Earth.
+    expect(photonColor(2.5, c)).toEqual([243, 235, 216]);
     expect(photonColor(3, c)).toEqual([243, 235, 216]);
     expect(photonColor(4, c)).not.toEqual([243, 235, 216]);
     expect(photonColor(5, c)).toEqual([159, 192, 255]);
     expect(photonColor(6, c)).toEqual([159, 192, 255]);
   });
 
-  it('fades embers by leg 1.3 and thins stars from leg 4', () => {
+  it('fades embers past Platform, thins stars from About, streaks deep space only', () => {
     expect(emberAmount(0)).toBe(1);
-    expect(emberAmount(1.3)).toBe(0);
-    expect(emberAmount(0.65)).toBeCloseTo(0.5, 5);
+    expect(emberAmount(1)).toBeGreaterThan(0);
+    expect(emberAmount(1.6)).toBe(0);
+    expect(emberAmount(0.8)).toBeCloseTo(0.5, 5);
+    // Shooting stars: Harness (2) to Experience (3), never over the
+    // Platform schematic (1) or from About (4) on.
+    expect(shootZone(1)).toBe(false);
+    expect(shootZone(2)).toBe(true);
+    expect(shootZone(3)).toBe(true);
+    expect(shootZone(4)).toBe(false);
     expect(thinning(3, 0.9)).toBe(1);
     expect(thinning(5, 0.1)).toBe(1);
     expect(thinning(5, 1)).toBeLessThan(0.2);

@@ -70,7 +70,6 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
 
       <SectionHead
         id="harness-label"
-        log={t.harness.log}
         kicker={t.harness.kicker}
         title={t.harness.label}
       />

@@ -1,51 +1,100 @@
 import { describe, expect, it } from 'vitest';
 import { LANGS, MESSAGES } from './messages';
 
-describe('voyage logbook copy', () => {
-  it('gives every stage of the trip one log line in both languages', () => {
+describe('stage copy', () => {
+  it('gives every stage of the trip a dry kicker and no logbook line', () => {
+    const expected = {
+      en: [
+        'Departure',
+        'Orbit',
+        'Deep space',
+        'Approach',
+        'Atmosphere',
+        'Landing',
+        'Home',
+      ],
+      pt: [
+        'Partida',
+        'Órbita',
+        'Espaço profundo',
+        'Aproximação',
+        'Atmosfera',
+        'Pouso',
+        'Casa',
+      ],
+    };
     for (const lang of LANGS) {
       const t = MESSAGES[lang];
       const stages = [
         t.work,
+        t.platform,
         t.harness,
-        t.craft,
         t.experience,
         t.about,
         t.contact,
         t.footer,
       ];
-      stages.forEach(({ log, kicker }, i) => {
-        // Numbered 01..07 with no gaps.
-        expect(log).toMatch(new RegExp(`^(Log|Diário) 0${i + 1} · `));
-        expect(log.length).toBeLessThan(120);
-        // A log never opens by echoing its own kicker ("Approach. …").
-        const opener = log.split(' · ')[1] ?? '';
-        expect(opener.toLowerCase().startsWith(kicker.toLowerCase())).toBe(
-          false,
-        );
-      });
+      expect(stages.map((stage) => stage.kicker)).toEqual(expected[lang]);
+      for (const stage of stages) {
+        expect(stage).not.toHaveProperty('log');
+        // No narration: a kicker is a stage name, never a sentence.
+        expect(stage.kicker).not.toMatch(/[:.·]/);
+      }
     }
   });
 
-  it('ties the three easter eggs into the story', () => {
-    expect(MESSAGES.en.harness.log).toMatch(/yellow/);
-    expect(MESSAGES.en.experience.log).toMatch(/three bodies/);
-    expect(MESSAGES.en.footer.log).toMatch(/ember/);
-    expect(MESSAGES.pt.harness.log).toMatch(/amarelo/);
-    expect(MESSAGES.pt.experience.log).toMatch(/três corpos/);
-    expect(MESSAGES.pt.footer.log).toMatch(/brasa/);
+  it('has no poetic Log / Diário lines anywhere', () => {
+    const all = JSON.stringify(MESSAGES);
+    expect(all).not.toMatch(/\b(Log|Diário) 0[1-7]\b/);
   });
 
   it('never mentions private project names or retired tooling', () => {
     const all = JSON.stringify(MESSAGES);
     expect(all).not.toMatch(/LangGraph|Langfuse|agent-lab/i);
+    expect(all).not.toMatch(/node\.?js/i);
   });
 
-  it('has no trace of the retired Fourier section', () => {
+  it('has no trace of the retired Fourier and Open source sections', () => {
     const all = JSON.stringify(MESSAGES);
     expect(all).not.toMatch(/fourier|capybara|capivara/i);
-    expect(MESSAGES.en).not.toHaveProperty('fourier');
-    expect(MESSAGES.pt).not.toHaveProperty('fourier');
+    for (const lang of LANGS) {
+      const t = MESSAGES[lang];
+      expect(t).not.toHaveProperty('fourier');
+      expect(t).not.toHaveProperty('craft');
+      expect(t).not.toHaveProperty('liveDemo');
+      expect(t.nav).not.toHaveProperty('projects');
+    }
+    expect(MESSAGES.en.nav.platform).toBe('Platform');
+    expect(MESSAGES.pt.nav.platform).toBe('Plataforma');
+  });
+
+  it('describes the platform loop in five stages, closing back on Author', () => {
+    expect(MESSAGES.en.platform.stages.map((stage) => stage.name)).toEqual([
+      'Author',
+      'Run',
+      'Evaluate',
+      'Observe',
+      'Improve',
+    ]);
+    expect(MESSAGES.pt.platform.stages.map((stage) => stage.name)).toEqual([
+      'Criar',
+      'Executar',
+      'Avaliar',
+      'Observar',
+      'Melhorar',
+    ]);
+    expect(MESSAGES.en.platform.loopBack).toMatch(/Author/);
+    expect(MESSAGES.pt.platform.loopBack).toMatch(/Criar/);
+    for (const lang of LANGS) {
+      const { platform } = MESSAGES[lang];
+      expect(platform.pillars).toHaveLength(3);
+      expect(JSON.stringify(platform)).toMatch(/ClickHouse/);
+      expect(JSON.stringify(platform)).toMatch(/Copilot/);
+      // No invented numbers: the only digits allowed are in product names.
+      expect(JSON.stringify(platform).replace(/Next\.js/g, '')).not.toMatch(
+        /\d/,
+      );
+    }
   });
 
   it('keeps the positioning on platforms, not on deploying agents', () => {
@@ -64,6 +113,33 @@ describe('voyage logbook copy', () => {
     }
   });
 
+  it('shows the lead role’s start date as metadata, not as a big figure', () => {
+    for (const lang of LANGS) {
+      const lead = MESSAGES[lang].work.projects['interactive-ai'];
+      expect(lead.figure).toBeUndefined();
+      expect(lead.since).toBeTruthy();
+    }
+    expect(MESSAGES.en.work.projects['interactive-ai'].since).toBe(
+      'Since Mar 2026',
+    );
+    expect(MESSAGES.pt.work.projects['interactive-ai'].since).toBe(
+      'Desde mar. 2026',
+    );
+  });
+
+  it('never repeats an experience headline as the first words of a point', () => {
+    for (const lang of LANGS) {
+      for (const item of Object.values(MESSAGES[lang].experience.items)) {
+        const headline = item.metrics[0];
+        if (!headline) continue;
+        for (const point of item.points) {
+          if (point === headline) continue;
+          expect(point.startsWith(headline)).toBe(false);
+        }
+      }
+    }
+  });
+
   it('uses lowercase months and plain "workers" in pt-BR', () => {
     const pt = MESSAGES.pt;
     for (const item of Object.values(pt.experience.items)) {
@@ -71,14 +147,12 @@ describe('voyage logbook copy', () => {
         /\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\b/,
       );
     }
-    expect(pt.work.projects['interactive-ai'].figure.label).toBe(
-      'Desde mar. 2026',
-    );
     expect(JSON.stringify(pt)).not.toMatch(/agentes workers/);
   });
 
   it('is honest that the date parser reads English', () => {
-    expect(MESSAGES.pt.craft.lede).toMatch(/inglês/);
-    expect(MESSAGES.pt.liveDemo.placeholder).toMatch(/inglês/);
+    expect(MESSAGES.pt.work.projects['smart-date-input'].descriptor).toMatch(
+      /inglês/,
+    );
   });
 });

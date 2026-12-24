@@ -9,8 +9,7 @@ export function WorkRow({ project }: { project: Project }) {
   const titleId = `work-${project.slug}`;
   const hasLinks = Boolean(project.links?.length);
   const isCurrent = project.slug === 'interactive-ai';
-  // Numbers count up on reveal; a year is a date, so it only unmasks.
-  const isYear = /^(19|20)\d{2}$/.test(copy.figure.value);
+  const { figure, since } = copy;
 
   return (
     <article
@@ -48,20 +47,24 @@ export function WorkRow({ project }: { project: Project }) {
         ) : null}
       </div>
 
-      <p className="work-row__figure">
-        {isCurrent ? (
-          <span className="work-row__glow amb" aria-hidden="true" />
-        ) : null}
-        <span
-          className="work-row__value r-m"
-          data-r={isYear ? 'mask' : 'count'}
-        >
-          <span className="r-t">{copy.figure.value}</span>
-        </span>
-        <span className="work-row__label" data-r="rise">
-          {copy.figure.label}
-        </span>
-      </p>
+      {figure ? (
+        <p className="work-row__figure">
+          <span className="work-row__value r-m" data-r="count">
+            <span className="r-t">{figure.value}</span>
+          </span>
+          <span className="work-row__label" data-r="rise">
+            {figure.label}
+          </span>
+        </p>
+      ) : since ? (
+        // A start date is metadata, not an outcome: a quiet line, no numeral.
+        <p className="work-row__since" data-r="rise">
+          {isCurrent ? (
+            <span className="work-row__beacon amb" aria-hidden="true" />
+          ) : null}
+          {since}
+        </p>
+      ) : null}
 
       {copy.highlights?.length || hasLinks ? (
         <div className="work-row__aside">

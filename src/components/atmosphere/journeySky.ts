@@ -34,7 +34,10 @@ export const RIPPLE_MS = 700;
 export const RIPPLE_IMPULSE = RIPPLE_PUSH / 0.0955;
 
 export const EMBER_COUNT = 14;
-export const EMBER_END_LEG = 1.3;
+/** Legs: 0 Work, 1 Platform, 2 Harness, 3 Experience, 4 About, 5 Contact, 6 footer. */
+export const EMBER_END_LEG = 1.6;
+/** Photon colour is fully bone from this leg (between Harness and Experience). */
+export const BONE_LEG = 2.5;
 export const SHOOT_FAST_SCROLL = 600;
 
 export const IGNORE_SELECTOR =
@@ -163,17 +166,18 @@ export function easeStreak(current: number, target: number, dt: number) {
 }
 
 /**
- * Photon / ripple colour for a leg: amber (0, Work) > bone (2-3, Open source
- * to Experience) > earth blue (5+, Contact and the footer).
+ * Photon / ripple colour for a leg: amber (0, Work) > dark amber (1, Platform)
+ * > warm bone (2, Harness) > bone (2.5-3, into Experience) > earth blue (5+,
+ * Contact and the footer).
  */
 export function photonColor(leg: number, out: number[]) {
   let from: Rgb;
   let to: Rgb;
   let k: number;
-  if (leg <= 2) {
+  if (leg <= BONE_LEG) {
     from = AMBER;
     to = BONE;
-    k = clamp01(leg / 2);
+    k = clamp01(leg / BONE_LEG);
   } else if (leg < 3) {
     from = BONE;
     to = BONE;
@@ -312,7 +316,7 @@ export function stepEmbers(e: Embers, dt: number, rnd: () => number) {
   }
 }
 
-/** Share of embers alive at a leg: 1 at leg 0, 0 from leg 1.3. */
+/** Share of embers alive at a leg: 1 at leg 0 (Work), 0 from leg 1.6 (past Platform). */
 export function emberAmount(leg: number) {
   return clamp01(1 - leg / EMBER_END_LEG);
 }
@@ -344,9 +348,12 @@ export function shootDelay(rnd: () => number) {
   return 7 + rnd() * 5;
 }
 
-/** Shooting stars only cross legs 1-3 (Harness to Experience). */
+/**
+ * Shooting stars only cross legs 1.5-4 (Harness to Experience): the Platform
+ * schematic keeps a calm sky, deep space gets the streaks.
+ */
 export function shootZone(leg: number) {
-  return leg >= 1 && leg < 4;
+  return leg >= 1.5 && leg < 4;
 }
 
 export function spawnShooter(s: Shooter, w: number, h: number, rnd: () => number) {

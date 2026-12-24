@@ -3,11 +3,11 @@ import { useLocation } from 'react-router-dom';
 import { About } from '../components/About';
 import { JourneySky } from '../components/atmosphere/JourneySky';
 import { Contact } from '../components/Contact';
-import { CraftProof } from '../components/CraftProof';
 import { Experience } from '../components/Experience';
 import { Footer } from '../components/Footer';
 import { Harness } from '../components/Harness';
 import { MawHero } from '../components/maw/MawHero';
+import { Platform } from '../components/Platform';
 import { Work } from '../components/Work';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
@@ -17,8 +17,8 @@ import { registerLeg } from '../utils/scrollDriver';
 /** Legs of the trip, in page order; `--leg` is the continuous index. */
 const LEGS = [
   '#work',
+  '#platform',
   '#harness',
-  '#projects',
   '#experience',
   '#about',
   '#contact',
@@ -75,8 +75,8 @@ export function HomePage() {
         <JourneySky />
         <main id="main-content" className="journey">
           <Work reducedMotion={reducedMotion} />
+          <Platform reducedMotion={reducedMotion} />
           <Harness reducedMotion={reducedMotion} />
-          <CraftProof reducedMotion={reducedMotion} />
           <Experience reducedMotion={reducedMotion} />
           <About reducedMotion={reducedMotion} />
           <Contact reducedMotion={reducedMotion} />
