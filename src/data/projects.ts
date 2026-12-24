@@ -18,8 +18,6 @@ export interface Project {
   nowrapTitle?: boolean;
   metrics?: ProjectMetric[];
   links?: ProjectLink[];
-  /** In-page anchor to a live demo further down (#projects). */
-  demo?: string;
   lead?: boolean;
 }
 
@@ -37,19 +35,18 @@ export const projects: Project[] = [
     lead: true,
   },
   {
-    slug: 'smart-date-input',
+    slug: 'holdout',
     index: '02',
+    name: 'Holdout',
+  },
+  {
+    slug: 'smart-date-input',
+    index: '03',
     name: 'smart-date-input',
     nowrapTitle: true,
     links: [
       { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
       { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },
     ],
-    demo: '#projects',
-  },
-  {
-    slug: 'mms-design-your-own',
-    index: '03',
-    name: 'M&M’s Design Your Own',
   },
 ];

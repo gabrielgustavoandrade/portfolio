@@ -123,7 +123,6 @@ export function LiveSmartDateInput({
     >
       <div className="live-sdi__head">
         <span className="live-sdi__label">{t.liveDemo.live}</span>
-        <span className="live-sdi__label">{t.liveDemo.fromNpm}</span>
       </div>
 
       <div className="live-sdi__chips">

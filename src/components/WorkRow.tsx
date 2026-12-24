@@ -7,8 +7,10 @@ export function WorkRow({ project }: { project: Project }) {
   const copy = t.work.projects[project.slug];
   if (!copy) return null;
   const titleId = `work-${project.slug}`;
-  const hasLinks = Boolean(project.links?.length || project.demo);
+  const hasLinks = Boolean(project.links?.length);
   const isCurrent = project.slug === 'interactive-ai';
+  // Numbers count up on reveal; a year is a date, so it only unmasks.
+  const isYear = /^(19|20)\d{2}$/.test(copy.figure.value);
 
   return (
     <article
@@ -50,7 +52,10 @@ export function WorkRow({ project }: { project: Project }) {
         {isCurrent ? (
           <span className="work-row__glow amb" aria-hidden="true" />
         ) : null}
-        <span className="work-row__value r-m" data-r="count">
+        <span
+          className="work-row__value r-m"
+          data-r={isYear ? 'mask' : 'count'}
+        >
           <span className="r-t">{copy.figure.value}</span>
         </span>
         <span className="work-row__label" data-r="rise">
@@ -88,11 +93,6 @@ export function WorkRow({ project }: { project: Project }) {
                   {link.label} <span aria-hidden="true">↗</span>
                 </a>
               ))}
-              {project.demo ? (
-                <a className="text-link" href={project.demo} data-r="rise">
-                  {t.work.tryLive}
-                </a>
-              ) : null}
             </div>
           ) : null}
         </div>

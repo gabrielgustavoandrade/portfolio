@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { parseSeek } from '../utils/fourier';
+import { parseSeek } from '../utils/seek';
 
 /**
  * `?<key>=0–1|end` freezes an animation for screenshots. Read after mount so

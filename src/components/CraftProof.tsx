@@ -103,9 +103,6 @@ export function CraftProof({ reducedMotion }: { reducedMotion: boolean }) {
               autoType={!reducedMotion}
               instant={reducedMotion}
             />
-            <figcaption className="craft__caption">
-              {t.craft.caption}
-            </figcaption>
           </div>
         </figure>
       </div>

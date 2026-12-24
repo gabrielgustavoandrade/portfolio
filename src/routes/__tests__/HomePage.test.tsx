@@ -51,10 +51,9 @@ const BANNED = [
   /agent-lab/i,
   /langfuse/i,
   /lang\s?chain/i,
-  // No location or availability copy (the footer Earth's map label is
-  // the one exception, checked separately below).
+  // No availability copy. Madrid appears only in About, Contact and the
+  // footer Earth's map label (checked separately below).
   /goi[âa]nia/i,
-  /based in/i,
   /\bremote\b/i,
   /brazil/i,
   /relocat/i,
@@ -74,12 +73,19 @@ const BANNED = [
   /75 min/i,
   /falls up/i,
   /\bno solution\b/i,
+  // The Fourier section is gone for good.
+  /fourier/i,
+  /capybara|capivara/i,
 ];
 
-/** Page text without the footer Earth's map label. */
-const pageText = () => {
+/** Page text without the footer Earth's map label (and optionally more). */
+const pageText = (without: string[] = []) => {
   const clone = document.body.cloneNode(true) as HTMLElement;
-  for (const label of clone.querySelectorAll('.night-earth')) label.remove();
+  for (const node of clone.querySelectorAll(
+    ['.night-earth', ...without].join(', '),
+  )) {
+    node.remove();
+  }
   return clone.textContent ?? '';
 };
 
@@ -98,11 +104,12 @@ describe('HomePage', () => {
     expect(hero).not.toBeNull();
     for (const role of [
       'Senior Full Stack Engineer',
-      'AI agents in production',
+      'Platforms for AI agents',
       'React, TypeScript, Next.js, Python',
     ]) {
       expect(hero?.textContent).toContain(role);
     }
+    expect(hero?.textContent).not.toMatch(/in production/i);
     expect(
       screen.getByRole('button', { name: 'Pause motion' }),
     ).toBeInTheDocument();
@@ -158,7 +165,6 @@ describe('HomePage', () => {
       'work',
       'harness',
       'projects',
-      'fourier',
       'experience',
       'about',
       'contact',
@@ -174,33 +180,45 @@ describe('HomePage', () => {
     expect(within(work).queryAllByRole('img')).toHaveLength(0);
     expect(work.querySelector('img[src*="/images/work/"]')).toBeNull();
 
-    const [interactive, sdi, mms] = rows;
+    const [interactive, holdout, sdi] = rows;
     expect(
       rows.map(
         (row) => within(row).getByRole('heading', { level: 3 }).textContent,
       ),
-    ).toEqual(['InteractiveAI', 'smart-date-input', 'M&M’s Design Your Own']);
-    expect(within(interactive).getByText('Current')).toBeInTheDocument();
-    expect(
-      within(interactive).getByText('Agent platform: React/Next.js and Python'),
-    ).toBeInTheDocument();
-    expect(work.textContent).not.toMatch(/in production/i);
+    ).toEqual(['InteractiveAI', 'Holdout', 'smart-date-input']);
+
+    // Platform substance, one clean date, no triple "current".
+    expect(interactive.textContent).toMatch(
+      /domain experts and engineers author, govern and observe AI agents in production/,
+    );
+    expect(interactive.textContent).toMatch(/Next\.js/);
+    expect(interactive.textContent).toMatch(/FastAPI/);
+    expect(within(interactive).getByText('Since Mar 2026')).toBeInTheDocument();
+    expect(interactive.textContent).not.toMatch(/\bcurrent\b|\bnow\b/i);
+
+    expect(holdout.textContent).toMatch(/hidden evals/i);
+    expect(within(holdout).queryAllByRole('link')).toHaveLength(0);
 
     expect(within(sdi).getByRole('link', { name: /npm/i })).toHaveAttribute(
       'href',
       'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
     );
     expect(
-      within(sdi).getByRole('link', { name: /try it live/i }),
-    ).toHaveAttribute('href', '#projects');
+      within(sdi)
+        .getAllByRole('link')
+        .every((link) => !link.getAttribute('href')?.startsWith('#')),
+    ).toBe(true);
 
-    expect(within(mms).getByText(/via valtech/i)).toBeInTheDocument();
-    expect(
-      within(mms).getByText(
-        'Frontend for the product configurator used to personalize M&M’s in 12 countries.',
-      ),
-    ).toBeInTheDocument();
-    expect(mms.textContent).not.toMatch(/500K|65%|50%/);
+    // M&M's lives in Valtech's experience only.
+    expect(work.textContent).not.toMatch(/M&M/);
+  });
+
+  it('reads as one linear scroll: no in-page jump links in the body', () => {
+    renderHomePage();
+    const main = document.querySelector('main#main-content') as HTMLElement;
+    const jumps = Array.from(main.querySelectorAll('a[href^="#"]'));
+    expect(jumps).toHaveLength(0);
+    expect(main.textContent).not.toMatch(/try it live|see the replay|below/i);
   });
 
   it('embeds the live smart-date-input demo', () => {
@@ -217,7 +235,9 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('textbox', { name: /try smart-date-input/i }),
     ).toBeInTheDocument();
-    expect(section.textContent).toContain('Running the published npm package.');
+    expect(section.textContent).not.toMatch(
+      /Running the published npm package|From npm/,
+    );
   });
 
   it('lists contract experience with bold metrics and public contact links', () => {
@@ -249,9 +269,14 @@ describe('HomePage', () => {
       experience.querySelectorAll('.experience__points li'),
     ).map((node) => node.textContent);
     expect(points).toContain(
-      'Good Eggs: 7,000+ products, web (React/Next.js) and mobile (React Native)',
+      'Good Eggs: shipped web (React/Next.js) and mobile (React Native) for 7,000+ products',
     );
-    expect(points).toContain('Security hardening of auth and secrets handling');
+    expect(points).toContain(
+      'Next.js and Python/FastAPI on Kubernetes; hardened auth and secrets handling',
+    );
+    expect(points.join(' ')).toMatch(/production Copilot agent/);
+    expect(experience.textContent).toContain('latest first');
+    expect(experience.textContent).not.toMatch(/in order/);
     const metrics = Array.from(
       experience.querySelectorAll('.experience__points strong'),
     ).map((node) => node.textContent);
@@ -260,6 +285,9 @@ describe('HomePage', () => {
     }
 
     const contact = screen.getByRole('region', { name: /contact/i });
+    expect(contact.textContent).toContain(
+      'Based in Madrid (CET). Email is the fastest way to reach me.',
+    );
     expect(
       within(contact).getByRole('link', {
         name: /gabrielgustavoandrade@gmail\.com/i,
@@ -285,14 +313,14 @@ describe('HomePage', () => {
         within(harness).getByRole('heading', { level: 3, name: 'Holdout' }),
       ).toBeInTheDocument();
       expect(
-        within(harness).getByText('Still in progress').closest('.status-badge'),
+        within(harness).getByText('In progress').closest('.status-badge'),
       ).not.toBeNull();
       expect(
-        within(harness).getByText(
-          'Private repository while the project is still in progress.',
-        ),
+        within(harness).getByText('Private repo for now.'),
       ).toBeInTheDocument();
-      expect(harness.textContent).toMatch(/factory-style/i);
+      expect(harness.textContent).not.toMatch(
+        /factory-style|still in progress/i,
+      );
       const transcript = within(harness).getByRole('region', {
         name: /transcript/i,
       });
@@ -302,6 +330,11 @@ describe('HomePage', () => {
       expect(transcript).toHaveTextContent(
         'evals look honest: naive fails, correct passes.',
       );
+      // (the matcher collapses the recorded column padding)
+      expect(transcript).toHaveTextContent('naive FAIL 3/8 checks');
+      expect(transcript).toHaveTextContent('correct PASS 8/8 checks');
+      // Trimmed to the key steps: no degraded ping echoes or graph vocabulary.
+      expect(transcript.textContent).not.toMatch(/\] ping|"node"/);
       expect(transcript.textContent).not.toMatch(
         /\/tmp\/|\/workspace\/|\/Users\//,
       );
@@ -311,22 +344,19 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows the Fourier drawing with the three-body trigger', () => {
+  it('drops the Fourier section and keeps the three-body trigger in Experience', () => {
     renderHomePage();
-    const section = screen.getByRole('region', { name: 'Fourier' });
-    expect(within(section).getByText('Side project')).toBeInTheDocument();
-    expect(
-      within(section).getByRole('heading', {
-        level: 3,
-        name: 'Fourier series drawing',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(section).getByRole('img', { name: /capybara outline/i }),
-    ).toBeInTheDocument();
-    expect(
-      section.querySelector('[data-easter="three-body"]'),
-    ).toBeInTheDocument();
+    expect(document.getElementById('fourier')).toBeNull();
+    expect(screen.queryByRole('region', { name: /fourier/i })).toBeNull();
+    expect(pageText()).not.toMatch(/fourier|capybara/i);
+    const experience = screen.getByRole('region', { name: 'Experience' });
+    const trigger = experience.querySelector(
+      '.section-head [data-easter="three-body"]',
+    );
+    expect(trigger).not.toBeNull();
+    expect(trigger).toHaveAccessibleName(
+      'Open a three-body gravity simulation',
+    );
   });
 
   it('places all three easter eggs', () => {
@@ -335,6 +365,10 @@ describe('HomePage', () => {
     expect(harness.querySelector('[data-easter="banana"]')).not.toBeNull();
     const footer = document.querySelector('footer');
     expect(footer?.querySelector('[data-easter="hawking"]')).not.toBeNull();
+    const experience = screen.getByRole('region', { name: 'Experience' });
+    expect(
+      experience.querySelector('[data-easter="three-body"]'),
+    ).not.toBeNull();
     expect(document.querySelectorAll('[data-easter]')).toHaveLength(3);
   });
 
@@ -344,7 +378,9 @@ describe('HomePage', () => {
     expect(footer.textContent).toContain(
       'Built with React, TypeScript and WebGL.',
     );
-    expect(footer.textContent).toContain('Home. End of page.');
+    // "Home" once (the kicker), no end-of-page caption.
+    expect(footer.textContent).not.toMatch(/end of page/i);
+    expect(footer.textContent?.match(/Home/g)).toHaveLength(1);
     expect(footer.textContent).toContain('Back to top');
     const earth = footer.querySelector('.night-earth');
     expect(earth).not.toBeNull();
@@ -359,10 +395,10 @@ describe('HomePage', () => {
       for (const pattern of BANNED) {
         expect(text).not.toMatch(pattern);
       }
-      // Madrid only appears as the footer Earth's map label.
-      expect(text).not.toMatch(/madri/i);
+      // Madrid only appears in About, Contact and the Earth's map label.
+      expect(pageText(['#about', '#contact'])).not.toMatch(/madri/i);
       expect(text).not.toMatch(
-        /scalable|agentic|selected systems|craft proof|capybara, in circles|lives in|keep it honest|fail-open|exposed secrets/i,
+        /agentic|selected systems|craft proof|capybara, in circles|lives in|keep it honest|fail-open|exposed secrets/i,
       );
     };
 
@@ -453,18 +489,24 @@ describe('HomePage', () => {
       expect(harness.textContent).toContain('Espaço profundo');
       expect(
         screen.getByRole('region', { name: 'Experiência' }).textContent,
-      ).toMatch(/Contrato · Mar 2026 – Atual/);
+      ).toMatch(/Contrato · mar 2026 – atual/);
       expect(
         screen.getByRole('textbox', { name: 'Teste o smart-date-input' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: /testar ao vivo/i }),
-      ).toHaveAttribute('href', '#projects');
+        screen.queryByRole('link', { name: /testar ao vivo|ver o replay/i }),
+      ).toBeNull();
       const footer = document.querySelector('footer') as HTMLElement;
       expect(footer.textContent).toContain(
         'Feito com React, TypeScript e WebGL.',
       );
-      expect(footer.textContent).toContain('Em casa. Fim da página.');
+      expect(footer.textContent).not.toMatch(/fim da página/i);
+      expect(
+        screen.getByRole('region', { name: 'Contato' }).textContent,
+      ).toContain('Moro em Madri (CET).');
+      expect(document.querySelector('header.maw')).toHaveTextContent(
+        'Plataformas para agentes de IA',
+      );
       expect(footer.textContent).toContain('Voltar ao topo');
 
       // Brazilian, not European, Portuguese; and none of the retired copy.

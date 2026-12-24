@@ -130,12 +130,6 @@
   max-width: 640px;
 }
 
-.craft__caption {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: rgba(10, 10, 10, 0.68);
-}
-
 .craft__credit {
   position: relative;
   max-width: var(--measure);
@@ -257,8 +251,7 @@
   .craft__panel[data-reveal="in"] .live-sdi__head,
   .craft__panel[data-reveal="in"] .live-sdi__chip,
   .craft__panel[data-reveal="in"] .live-sdi__field,
-  .craft__panel[data-reveal="in"] .live-sdi__out,
-  .craft__panel[data-reveal="in"] .craft__caption {
+  .craft__panel[data-reveal="in"] .live-sdi__out {
     animation: craft-rise 800ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1))
       backwards;
   }
@@ -297,10 +290,6 @@
 
   .craft__panel[data-reveal="in"] .live-sdi__out {
     animation-delay: 1000ms;
-  }
-
-  .craft__panel[data-reveal="in"] .craft__caption {
-    animation-delay: 1100ms;
   }
 }
 

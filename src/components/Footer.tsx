@@ -113,9 +113,6 @@ export function Footer() {
 
       <div className="footer__earth" ref={earthRef}>
         <NightEarth />
-        <p className="footer__caption micro r-m" data-r="mask">
-          <span className="r-t">{t.footer.caption}</span>
-        </p>
       </div>
     </footer>
   );

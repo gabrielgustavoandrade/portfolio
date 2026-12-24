@@ -10,7 +10,6 @@
     work        "Departure"     amber        --photon: amber
     harness     "Deep space"    pure black   --photon: amber-soft -> bone
     craft       "First light"   black + bone --photon: bone
-    fourier     "Side project"  black + bone --photon: bone
     experience  "Approach"      bone -> blue (trajectory line)
     about       "Atmosphere"    black, blue hairline at the bottom
     contact     "Landing"       blue hairlines

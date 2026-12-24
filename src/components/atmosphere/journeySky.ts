@@ -140,9 +140,9 @@ export function twinkle(t: number, phase: number, speed: number, scint: number) 
   return 0.62 + 0.38 * s;
 }
 
-/** Stars thin toward the bottom of the viewport from leg 5 (alpha multiplier). */
+/** Stars thin toward the bottom of the viewport from leg 4, About (alpha multiplier). */
 export function thinning(leg: number, yFrac: number) {
-  const amount = clamp01(leg - 5);
+  const amount = clamp01(leg - 4);
   if (amount <= 0) return 1;
   return 1 - amount * 0.85 * clamp01((yFrac - 0.3) / 0.7);
 }
@@ -162,7 +162,10 @@ export function easeStreak(current: number, target: number, dt: number) {
   return current + (target - current) * (1 - Math.exp(-dt / 0.07));
 }
 
-/** Photon / ripple colour for a leg: amber (0) > bone (2-4) > earth blue (6+). */
+/**
+ * Photon / ripple colour for a leg: amber (0, Work) > bone (2-3, Open source
+ * to Experience) > earth blue (5+, Contact and the footer).
+ */
 export function photonColor(leg: number, out: number[]) {
   let from: Rgb;
   let to: Rgb;
@@ -171,14 +174,14 @@ export function photonColor(leg: number, out: number[]) {
     from = AMBER;
     to = BONE;
     k = clamp01(leg / 2);
-  } else if (leg < 4) {
+  } else if (leg < 3) {
     from = BONE;
     to = BONE;
     k = 0;
   } else {
     from = BONE;
     to = EARTH_BLUE;
-    k = clamp01((leg - 4) / 2);
+    k = clamp01((leg - 3) / 2);
   }
   out[0] = Math.round(from[0] + (to[0] - from[0]) * k);
   out[1] = Math.round(from[1] + (to[1] - from[1]) * k);
@@ -341,9 +344,9 @@ export function shootDelay(rnd: () => number) {
   return 7 + rnd() * 5;
 }
 
-/** Shooting stars only cross legs 1-4. */
+/** Shooting stars only cross legs 1-3 (Harness to Experience). */
 export function shootZone(leg: number) {
-  return leg >= 1 && leg < 5;
+  return leg >= 1 && leg < 4;
 }
 
 export function spawnShooter(s: Shooter, w: number, h: number, rnd: () => number) {

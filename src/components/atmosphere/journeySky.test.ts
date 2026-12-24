@@ -104,18 +104,18 @@ describe('journeySky simulation', () => {
     expect(photonColor(0, c)).toEqual([255, 176, 74]);
     expect(photonColor(2, c)).toEqual([243, 235, 216]);
     expect(photonColor(3, c)).toEqual([243, 235, 216]);
-    expect(photonColor(4, c)).toEqual([243, 235, 216]);
+    expect(photonColor(4, c)).not.toEqual([243, 235, 216]);
+    expect(photonColor(5, c)).toEqual([159, 192, 255]);
     expect(photonColor(6, c)).toEqual([159, 192, 255]);
-    expect(photonColor(7, c)).toEqual([159, 192, 255]);
   });
 
-  it('fades embers by leg 1.3 and thins stars from leg 5', () => {
+  it('fades embers by leg 1.3 and thins stars from leg 4', () => {
     expect(emberAmount(0)).toBe(1);
     expect(emberAmount(1.3)).toBe(0);
     expect(emberAmount(0.65)).toBeCloseTo(0.5, 5);
-    expect(thinning(4, 0.9)).toBe(1);
-    expect(thinning(6, 0.1)).toBe(1);
-    expect(thinning(6, 1)).toBeLessThan(0.2);
+    expect(thinning(3, 0.9)).toBe(1);
+    expect(thinning(5, 0.1)).toBe(1);
+    expect(thinning(5, 1)).toBeLessThan(0.2);
   });
 
   it('wraps and ignores interactive targets', () => {

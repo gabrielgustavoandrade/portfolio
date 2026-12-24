@@ -13,6 +13,9 @@ export const HARNESS = {
 /**
  * Captured from the CLI's session room and task C honesty check, run
  * offline in degraded mode (no model key). Only the temp root was shortened.
+ * Cut to the key steps: the peer echoes (the "ping" round trip, the inbox
+ * and its JSON trace) and the session stop are skipped; every line shown
+ * is verbatim from the capture.
  */
 export const HARNESS_SESSION: TerminalStep[] = [
   {
@@ -40,51 +43,8 @@ export const HARNESS_SESSION: TerminalStep[] = [
     ],
   },
   {
-    command: 'bun src/index.ts tell worker-1 "ping"',
-    output: ['message_id=1'],
-  },
-  {
     command: 'bun src/index.ts tell lead "Assign worker-1 the auth review"',
     output: ['message_id=3'],
-  },
-  {
-    command: 'bun src/index.ts inbox',
-    output: [
-      '#2  worker-1 → human  msg  pending  normal',
-      '[worker-1] ping',
-      '',
-      '#4  lead → human  msg  pending  normal',
-      '[lead] Assign worker-1 the auth review',
-    ],
-  },
-  {
-    command: 'bun src/index.ts traces worker-1 --latest',
-    output: [
-      '{',
-      '  "peer": "worker-1",',
-      '  "sessionId": "20261012-205802-demo",',
-      '  "startedAt": "2026-10-12T20:58:04.950Z",',
-      '  "finishedAt": "2026-10-12T20:58:04.974Z",',
-      '  "triggerMessageId": 1,',
-      '  "status": "ok",',
-      '  "output": {',
-      '    "text": "[worker-1] ping",',
-      '    "mode": "degraded",',
-      '    "model": null',
-      '  },',
-      '  "steps": [',
-      '    {',
-      '      "node": "respond",',
-      '      "mode": "degraded"',
-      '    }',
-      '  ],',
-      '  "runId": "c2ac0578-d888-40aa-8919-7717a232f95c"',
-      '}',
-    ],
-  },
-  {
-    command: 'bun src/index.ts session stop --kill-peers',
-    output: ['session_id=20261012-205802-demo', 'status=stopped'],
   },
   {
     command: 'bun src/index.ts --task c --check',

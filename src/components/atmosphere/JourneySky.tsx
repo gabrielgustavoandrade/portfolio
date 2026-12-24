@@ -283,7 +283,7 @@ export function JourneySky() {
           }
         }
 
-        // Shooting star (legs 1-4, calm scroll only).
+        // Shooting star (legs 1-3, calm scroll only).
         if (!shootZone(leg)) shootTimer = -1;
         else if (shootTimer < 0) shootTimer = 1.2;
         if (shooter.active) stepShooter(shooter, dt);

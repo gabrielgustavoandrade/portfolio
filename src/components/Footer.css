@@ -249,16 +249,6 @@
   pointer-events: none;
 }
 
-.footer__caption {
-  position: absolute;
-  inset-block-end: calc(14px + var(--earth-clear));
-  inset-inline-start: var(--inset);
-  z-index: 1;
-  max-width: calc(100% - 2 * var(--inset));
-  line-height: 1.3;
-  color: var(--bone-2);
-}
-
 @media (min-width: 700px) {
   .night-earth__frame--phone {
     display: none;
@@ -278,10 +268,6 @@
       clamp(40px, 4vw, 64px) +
       env(safe-area-inset-bottom, 0px)
     );
-  }
-
-  .footer__caption {
-    inset-block-end: calc(22px + var(--earth-clear));
   }
 }
 

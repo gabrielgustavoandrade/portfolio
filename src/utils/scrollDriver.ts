@@ -266,7 +266,7 @@ export function addLegTarget(el: HTMLElement) {
   };
 }
 
-/** Current `--leg` value (0..7). */
+/** Current `--leg` value (0..6). */
 export function getLeg() {
   return leg;
 }

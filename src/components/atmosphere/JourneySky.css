@@ -52,7 +52,7 @@
   mask-image: linear-gradient(180deg, transparent 0, #000 34%);
 }
 
-/* Earth blue rising from the bottom edge from leg 4 to 7. */
+/* Earth blue rising from the bottom edge from leg 3 (Experience) to 6 (footer). */
 .sky__earthshine {
   background: radial-gradient(
     ellipse 120% 55% at 50% 100%,
@@ -60,7 +60,7 @@
     rgb(159 192 255 / 0.1) 50%,
     transparent 78%
   );
-  opacity: clamp(0, calc((var(--leg, 0) - 4) / 3), 1);
+  opacity: clamp(0, calc((var(--leg, 0) - 3) / 3), 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -75,7 +75,7 @@
     transform-origin: 50% 100%;
     animation: sky-breathe 7s ease-in-out infinite alternate;
     transform: translateY(
-      calc((1 - clamp(0, (var(--leg, 0) - 4) / 3, 1)) * 18%)
+      calc((1 - clamp(0, (var(--leg, 0) - 3) / 3, 1)) * 18%)
     );
   }
 }

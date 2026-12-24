@@ -19,6 +19,7 @@ import {
   type Rim,
   rimAtY,
 } from './experience/impact';
+import { ThreeBodyTrigger } from './easter/ThreeBodyTrigger';
 import { SectionHead } from './SectionHead';
 import './Experience.css';
 
@@ -202,6 +203,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
         log={t.experience.log}
         kicker={t.experience.kicker}
         title={t.experience.label}
+        aside={<ThreeBodyTrigger />}
       />
       <div
         className="experience__limb"
