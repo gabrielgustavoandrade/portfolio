@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { type Lang, MESSAGES } from '../../i18n/messages';
 import { loadMawScripts } from './loadScript';
@@ -20,8 +20,9 @@ const LINE_B = ['A', 'N', 'D', 'R', 'A', 'D', 'E'];
  * only ever sees the static markup. `data-intro="pending"` hides the text
  * until the intro builds (or the still frame shows).
  */
-// In-page links rely on native hash navigation; smooth scrolling (and its
-// reduced-motion opt-out) lives in tokens.css.
+// The page is one linear trip: the bar holds only GA (back to #top), the
+// language switch and the motion toggle; the single way down is the "Work ↓"
+// cue. Smooth scrolling (and its reduced-motion opt-out) lives in tokens.css.
 export function MawHero(_props: { reducedMotion: boolean }) {
   const { lang, t, setLang } = useI18n();
   const rootRef = useRef<HTMLElement>(null);
@@ -121,7 +122,7 @@ export function MawHero(_props: { reducedMotion: boolean }) {
     runtimeRef.current?.setPaused(next);
   };
 
-  const [role1, role2, role3] = shown.hero.headline;
+  const { role, thesis, stack } = shown.hero;
 
   return (
     <header id="top" className="maw" data-intro="pending" ref={rootRef}>
@@ -137,21 +138,6 @@ export function MawHero(_props: { reducedMotion: boolean }) {
               aria-label="Gabriel Andrade"
             >
               <span className="maw-ga-t">GA</span>
-            </a>
-            <a className="maw-nl maw-reveal" href="#work">
-              <span className="maw-mask">
-                <span className="maw-t">{shown.nav.work}</span>
-              </span>
-            </a>
-            <a className="maw-nl maw-reveal" href="#experience">
-              <span className="maw-mask">
-                <span className="maw-t">{shown.nav.experience}</span>
-              </span>
-            </a>
-            <a className="maw-nl maw-reveal" href="#contact">
-              <span className="maw-mask">
-                <span className="maw-t">{shown.nav.contact}</span>
-              </span>
             </a>
           </nav>
           <div className="maw-tools">
@@ -233,17 +219,24 @@ export function MawHero(_props: { reducedMotion: boolean }) {
         <div className="maw-meta" data-quiet="roles">
           <p className="maw-role maw-role-1">
             <span className="maw-mask">
-              <span className="maw-t">{role1}</span>
+              <span className="maw-t">{role}</span>
             </span>
           </p>
+          {/* The thesis: one sentence on two masked lines (each rises on its
+              own); the space between them keeps the text one sentence. */}
           <p className="maw-role maw-role-2">
-            <span className="maw-mask">
-              <span className="maw-t">{role2}</span>
-            </span>
+            {thesis.map((line, i) => (
+              <Fragment key={line}>
+                {i > 0 ? ' ' : null}
+                <span className="maw-mask">
+                  <span className="maw-t">{line}</span>
+                </span>
+              </Fragment>
+            ))}
           </p>
           <p className="maw-role maw-role-3">
             <span className="maw-mask">
-              <span className="maw-t">{role3}</span>
+              <span className="maw-t">{stack}</span>
             </span>
           </p>
           <a className="maw-cue" href="#work">

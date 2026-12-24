@@ -32,6 +32,11 @@ const STARS_STYLE = {
   backgroundSize: '1100px 1100px, 700px 700px',
 };
 
+/**
+ * Deep space: "how I work". Holdout is a personal project, so the chapter is
+ * framed as one (badge next to the name) and set visibly smaller than the
+ * Platform chapter: a capped title, tighter type and spacing.
+ */
 export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   // `?replay=end` (or 0–1) freezes the terminal for screenshots.
@@ -72,6 +77,8 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
         id="harness-label"
         kicker={t.harness.kicker}
         title={t.harness.label}
+        maxSize={84}
+        className="section-head--minor"
       />
 
       <div ref={bodyRef} className="section__body harness__layout">
@@ -82,19 +89,28 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
                 <span className="r-t">{HARNESS.name}</span>
               </span>
             </h3>
-            <span className="status-badge micro" data-r="rise">
-              <span className="status-badge__dot amb" aria-hidden="true" />
-              {t.harness.status}
+            <span className="harness__badges" data-r="rise">
+              <span className="harness__personal micro">
+                {t.harness.personal}
+              </span>
+              <span className="status-badge micro">
+                <span className="status-badge__dot amb" aria-hidden="true" />
+                {t.harness.status}
+              </span>
             </span>
           </div>
-          <p className="section__lede" data-r="rise">
+          <p className="section__lede harness__lede" data-r="rise">
             {t.harness.lede}
           </p>
           <p className="section__note" data-r="rise">
             {t.harness.note}
           </p>
 
-          <ol className="rows harness__facts" data-r-group="" data-r-stagger="60">
+          <ol
+            className="rows harness__facts"
+            data-r-group=""
+            data-r-stagger="60"
+          >
             {t.harness.facts.map((fact, index) => (
               <li key={fact} data-r="wipe">
                 <span className="rows__n">

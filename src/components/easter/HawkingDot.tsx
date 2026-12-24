@@ -14,6 +14,9 @@ export function HawkingDot({ className = '' }: { className?: string }) {
   const [shift, setShift] = useState(0);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const revealed = taps >= REVEAL_AT;
+  // Taps 1-4 visibly "charge" the dot (bigger, hotter glow) before tap 5
+  // reveals the line, so the dot reads as alive and worth one more tap.
+  const charge = Math.min(taps, REVEAL_AT);
 
   // Keep the revealed line inside the viewport wherever the dot sits.
   useEffect(() => {
@@ -39,6 +42,8 @@ export function HawkingDot({ className = '' }: { className?: string }) {
         className="egg-hawking__button"
         data-easter="hawking"
         aria-label={t.eggs.hawking.trigger}
+        data-charge={charge}
+        style={{ '--charge': charge / REVEAL_AT } as CSSProperties}
         onClick={() => setTaps((n) => n + 1)}
       >
         {taps > 0 && taps < REVEAL_AT ? (

@@ -115,7 +115,17 @@
 .tone-deep {
   --photon: var(--amber-pale);
   --tone-accent: var(--amber-soft);
-  background: transparent;
+  /* Carries the colour through the darkest leg: the last amber of Orbit
+     glows faintly near the top and the first Earth blue of Approach rises
+     at the bottom, matching the alpha Approach starts with (no seam). */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 176, 74, 0) 0%,
+    rgba(255, 176, 74, 0.018) 14%,
+    rgba(255, 176, 74, 0) 40%,
+    rgba(23, 93, 255, 0) 60%,
+    rgba(23, 93, 255, 0.022) 100%
+  );
 }
 
 .tone-approach {
@@ -123,8 +133,8 @@
   --tone-accent: var(--earth-soft);
   background: linear-gradient(
     180deg,
-    rgba(23, 93, 255, 0) 0%,
-    rgba(23, 93, 255, 0) 55%,
+    rgba(23, 93, 255, 0.022) 0%,
+    rgba(23, 93, 255, 0.028) 45%,
     rgba(23, 93, 255, 0.043) 100%
   );
 }
@@ -185,12 +195,7 @@
   inset-block: 0;
   inset-inline-start: -72px;
   width: 72px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #fff 50%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, #fff 50%, transparent);
   opacity: 0.9;
 }
 
@@ -241,11 +246,14 @@
   line-height: 0.88;
   letter-spacing: -0.01em;
   color: var(--bone);
+  /* --title-scale lets a minor chapter (Harness) sit visibly below the
+     others while still fitting its longest unbreakable run. */
   font-size: min(
     var(--title-max, 152px),
     calc(
       (min(100vw, var(--measure) + 2 * var(--inset)) - 2 * var(--inset)) /
-      var(--fit, 7)
+      var(--fit, 7) *
+      var(--title-scale, 1)
     )
   );
   overflow-wrap: normal;
@@ -283,7 +291,7 @@
   animation-play-state: running !important;
 }
 
-/* The easter-egg glints predate `.amb` (easter/* is frozen): gate them the
+/* The easter-egg glints keep their own CSS (no `.amb` class): gate them the
    same way so hidden tabs and off-screen legs stop them too. */
 .voyage .egg-banana__glyph,
 .voyage .egg-hawking__dot {

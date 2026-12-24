@@ -36,15 +36,21 @@ const ADVANCE: Record<string, number> = {
   '&': 1.05,
   '-': 0.4,
   '’': 0.31,
+  // A no-break space glues two words into one unbreakable unit.
+  '\u00a0': 0.3,
 };
 
-/** Width (em) of the widest word in `title`, plus a little air. */
+/** Breakable spaces only: a no-break space (U+00A0) keeps its words as one
+ *  unit, both for line breaking and for fitting. */
+const BREAKABLE = /[ \t\n]+/;
+
+/** Width (em) of the widest unbreakable run in `title`, plus a little air. */
 export function fitWidth(title: string) {
   const words = title
     .toUpperCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .split(/\s+/)
+    .split(BREAKABLE)
     .filter(Boolean);
   const width = (word: string) =>
     Array.from(word).reduce((sum, ch) => sum + (ADVANCE[ch] ?? 0.95), 0);
@@ -74,10 +80,10 @@ interface SectionHeadProps {
  * between words. Done in markup (SSR) so hydration never shifts layout.
  */
 function splitTitle(title: string) {
-  const parts = title.split(/(\s+)/);
+  const parts = title.split(/([ \t\n]+)/);
   return parts.map((part, wi) => {
     if (!part) return null;
-    if (/^\s+$/.test(part)) return part;
+    if (/^[ \t\n]+$/.test(part)) return part;
     return (
       // biome-ignore lint/suspicious/noArrayIndexKey: static split of a string
       <span className="w" key={wi}>
@@ -125,7 +131,11 @@ export function SectionHead({
         <span className="section-head__glint amb" />
       </span>
       <div className="section-head__row">
-        <p className="section-head__kicker r-m" data-r="mask" data-r-delay="120">
+        <p
+          className="section-head__kicker r-m"
+          data-r="mask"
+          data-r-delay="120"
+        >
           <span className="r-t section-head__kicker-t">
             {index ? (
               <span className="section-head__index" aria-hidden="true">
@@ -145,7 +155,7 @@ export function SectionHead({
         id={id}
         className="section-head__title"
         style={style}
-        aria-label={title}
+        aria-label={title.replace(/\u00a0/g, ' ')}
         data-r="chars"
         data-r-delay="200"
       >

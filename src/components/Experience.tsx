@@ -19,7 +19,6 @@ import {
   type Rim,
   rimAtY,
 } from './experience/impact';
-import { ThreeBodyTrigger } from './easter/ThreeBodyTrigger';
 import { SectionHead } from './SectionHead';
 import './Experience.css';
 
@@ -44,6 +43,25 @@ interface Geometry {
 
 const FALLBACK_RIM: Rim = { x: 0, y: 0, nx: -0.8, ny: -0.6, tx: 0.6, ty: -0.8 };
 
+/** `text` with its metric substrings in bold. */
+function withMetrics(text: string, metrics: string[]) {
+  return splitMetrics(text, metrics).map((part, index) => (
+    <Fragment key={`${index}-${part.text}`}>
+      {part.metric ? (
+        <strong className="metric">{part.text}</strong>
+      ) : (
+        part.text
+      )}
+    </Fragment>
+  ));
+}
+
+/**
+ * Approach: a lean career timeline on the re-entry trajectory. Each role is
+ * company, dates, one scope line and one takeaway that is told nowhere else
+ * on the page (the big numbers already own the stage in Work). The rail runs
+ * down the stops, then bends into Earth's limb and flares on impact.
+ */
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
@@ -202,7 +220,6 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
         id="experience-label"
         kicker={t.experience.kicker}
         title={t.experience.label}
-        aside={<ThreeBodyTrigger />}
       />
       <div
         className="experience__limb"
@@ -239,15 +256,13 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
             </span>
           </div>
           {experience.map((entry, order) => {
-            const item = { ...entry, ...t.experience.items[entry.company] };
-            // Skip the big headline when it is already a whole point below.
-            const headline = item.points.includes(item.metrics[0])
-              ? undefined
-              : item.metrics[0];
+            const copy = t.experience.items[entry.company];
+            if (!copy) return null;
+            const scope = copy.scope ?? entry.clients;
             const current = order === 0;
             return (
               <article
-                key={item.company}
+                key={entry.company}
                 className={`experience__item${current ? ' is-current' : ''}`}
                 style={{ '--i': order } as CSSProperties}
                 data-r-group=""
@@ -264,49 +279,29 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
                 </span>
                 <div className="experience__head">
                   <h3 className="experience__company r-m" data-r="mask">
-                    <span className="r-t">{item.company}</span>
+                    <span className="r-t">{entry.company}</span>
                   </h3>
-                  {current ? (
-                    <p className="experience__current" data-r="rise">
-                      {t.experience.current}
-                    </p>
-                  ) : null}
-                  {item.clients ? (
-                    <p className="experience__clients" data-r="rise">
-                      {item.clients}
-                    </p>
-                  ) : null}
-                  <p className="experience__engagement micro" data-r="rise">
-                    {item.engagement}
-                    <span aria-hidden="true"> · </span>
-                    {item.period}
+                  <p className="experience__when" data-r="rise">
+                    <span className="experience__period micro">
+                      {copy.period}
+                    </span>
+                    {current ? (
+                      <span className="experience__current">
+                        {t.experience.current}
+                      </span>
+                    ) : null}
                   </p>
-                  {headline ? (
-                    <p
-                      className="experience__headline r-m"
-                      aria-hidden="true"
-                      data-r="mask"
-                    >
-                      <span className="r-t">{headline}</span>
+                </div>
+                <div className="experience__body">
+                  {scope ? (
+                    <p className="experience__scope" data-r="rise">
+                      {withMetrics(scope, copy.metrics)}
                     </p>
                   ) : null}
+                  <p className="experience__takeaway" data-r="rise">
+                    {withMetrics(copy.takeaway, copy.metrics)}
+                  </p>
                 </div>
-                <ul className="experience__points">
-                  {item.points.map((point) => (
-                    <li key={point} data-r="wipe">
-                      {splitMetrics(point, item.metrics).map((part, index) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: static split of a string
-                        <Fragment key={`${index}-${part.text}`}>
-                          {part.metric ? (
-                            <strong className="metric">{part.text}</strong>
-                          ) : (
-                            part.text
-                          )}
-                        </Fragment>
-                      ))}
-                    </li>
-                  ))}
-                </ul>
               </article>
             );
           })}

@@ -1,7 +1,8 @@
 /* Departure: a look back at the hole, then three editorial rows. */
+/* Short tail: the footnote hands straight over to Orbit (no dead air). */
 .work {
   overflow-x: clip;
-  padding-bottom: clamp(72px, 9vw, 140px);
+  padding-bottom: clamp(40px, 4vw, 64px);
 }
 
 /* The hole, seen from far away: upper right, behind the head.
@@ -277,6 +278,7 @@
   opacity: 0;
 }
 
+/* A figure is one unit: "~50–60%" never splits, "500K+" never loses its +. */
 .work-row__value {
   font-size: var(--val);
   font-weight: 900;
@@ -284,6 +286,7 @@
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--amber-soft);
+  white-space: nowrap;
 }
 
 .work-row__label {
@@ -385,14 +388,26 @@
 
 .work-side__links {
   display: inline-flex;
-  gap: var(--space-16);
+  gap: var(--space-8);
 }
 
+/* 44px touch target, same visual line: the padding is taken back by the
+   negative margins, so the row keeps its rhythm. */
 .work-side__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-8);
+  margin-block: -12px;
+  margin-inline: calc(-1 * var(--space-8)) 0;
   color: var(--bone-2);
   text-decoration: underline;
   text-decoration-color: var(--bone-16);
   text-underline-offset: 3px;
+}
+
+.work-side__link + .work-side__link {
+  margin-inline-start: 0;
 }
 
 .work-side__link:hover {
@@ -400,10 +415,12 @@
   text-decoration-color: currentcolor;
 }
 
+/* Desktop: index, copy and a wide figure column (the rows have no
+   highlights any more, so the old fourth column was empty space). */
 @media (min-width: 900px) {
   .work-row {
-    grid-template-columns: 56px minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr);
-    column-gap: var(--space-24);
+    grid-template-columns: 56px minmax(0, 1.45fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 72px);
     align-items: start;
   }
 
@@ -421,6 +438,7 @@
 
   .work-row__figure {
     --val: clamp(52px, 5.4vw, 88px);
+    padding-top: 0.2em;
   }
 
   .work-row__since {
@@ -428,7 +446,7 @@
   }
 
   .work-row__aside {
-    grid-column: 4;
+    grid-column: 2 / -1;
     padding-top: 4px;
   }
 }

@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef } from 'react';
 import { useReveal } from '../hooks/useReveal';
 import { useI18n } from '../i18n/I18nProvider';
+import { ThreeBodyTrigger } from './easter/ThreeBodyTrigger';
 import { SectionHead } from './SectionHead';
 import './Platform.css';
 
@@ -15,6 +16,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * forward run: a single CSS pulse crosses the track and lights each node in
  * sync, on any width. The pulse and nodes carry `.amb` (they only run while
  * the section is live) and only animate under no-preference.
+ *
+ * "What I build". The chapter is labelled ORBIT and the loop is one, so the
+ * three-body egg (bodies in orbit) sits on this kicker row.
  */
 export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -33,6 +37,7 @@ export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
         id="platform-label"
         kicker={copy.kicker}
         title={copy.label}
+        aside={<ThreeBodyTrigger />}
       />
 
       <div ref={bodyRef} className="section__body platform__body">

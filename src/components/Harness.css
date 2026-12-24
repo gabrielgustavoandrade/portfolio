@@ -1,7 +1,16 @@
-/* Deep space: pure black, a quiet sky, one distant barred spiral. */
-.harness {
+/* Deep space: pure black, a quiet sky, one distant barred spiral.
+   "How I work", a personal project: set visibly smaller than Orbit (capped
+   title, tighter type, shorter head and tail). The bottom room holds only
+   the banana and the image credit. */
+.section.harness {
   overflow-x: clip;
-  padding-bottom: 280px;
+  padding-block-start: clamp(64px, 7vw, 120px);
+  padding-bottom: 148px;
+}
+
+/* Subordinate title: the fitted size, scaled down (and capped by maxSize). */
+.harness .section-head--minor {
+  --title-scale: 0.68;
 }
 
 .harness > .harness__sky {
@@ -84,7 +93,7 @@
 .harness > .harness__banana {
   position: absolute;
   z-index: 2;
-  bottom: 110px;
+  bottom: 64px;
   left: 9%;
 }
 
@@ -104,13 +113,14 @@
 .harness__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-40);
+  gap: var(--space-24);
+  margin-top: clamp(24px, 3vw, 40px);
 }
 
 .harness__copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -122,7 +132,7 @@
 }
 
 .harness__name {
-  font-size: clamp(30px, 3.4vw, 52px);
+  font-size: clamp(24px, 2.2vw, 34px);
   font-weight: 900;
   font-stretch: 112%;
   line-height: 1;
@@ -130,8 +140,37 @@
   color: var(--bone);
 }
 
+/* "Personal project" + "In progress": two quiet uppercase labels, no box. */
+.harness__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-16);
+}
+
+.harness__personal {
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.harness__lede {
+  max-width: 46ch;
+  font-size: var(--text-body);
+}
+
 .harness__facts {
-  margin-top: var(--space-8);
+  margin-top: 4px;
+}
+
+.harness__facts > li {
+  padding: 12px 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--bone-2);
+  text-wrap: pretty;
 }
 
 /* Status: amber beacon dot + text, no border */
@@ -152,7 +191,7 @@
 }
 
 .status-badge__dot::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -227,7 +266,7 @@
   background: var(--bone);
 }
 
-.terminal[data-state='typing'] .terminal__led {
+.terminal[data-state="typing"] .terminal__led {
   background: var(--amber);
 }
 
@@ -260,31 +299,50 @@
   cursor: default;
 }
 
-/* Phone: 11.5px mono, and the screen holds the whole last step (the eval
-   check, 17 lines), so at the end `naive FAIL 3/8` and `correct PASS 8/8`
-   are on screen together. Output lines never wrap (a terminal pans; it does
-   not split tokens): long ones scroll sideways. */
+/* The screen is exactly as tall as the last step (the eval check), laid out
+   at the real width by an invisible sizer, so `naive FAIL 3/8` and
+   `correct PASS 8/8` always end fully on screen. The live layer sits on
+   top, clipped (never a scroll box inside the page) and pinned to its
+   newest line by TerminalReplay; its top edge fades once lines are cut.
+   Lines wrap at spaces and path slashes; nothing runs off the right edge. */
 .terminal__screen {
+  position: relative;
+  font: 400 11.5px / 1.55 var(--mono);
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+
+.terminal__sizer,
+.terminal__live {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  height: 372px;
   padding: var(--space-16);
-  overflow: auto;
-  overscroll-behavior: contain;
-  font: 400 11.5px / 1.55 var(--mono);
-  color: var(--bone);
-  scrollbar-width: thin;
-  scrollbar-color: var(--bone-16) transparent;
 }
 
-.terminal__screen:focus-visible {
-  outline-offset: -3px;
+.terminal__sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.terminal__live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.terminal__live[data-clipped] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 44px);
+}
+
+.terminal__step {
+  flex: none;
 }
 
 .terminal__command {
   white-space: pre-wrap;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   word-break: normal;
 }
 
@@ -306,7 +364,7 @@
     animation: terminal-caret 1s steps(1) infinite;
   }
 
-  .terminal[data-state='typing'] .terminal__led {
+  .terminal[data-state="typing"] .terminal__led {
     animation: led-pulse 0.9s ease-in-out infinite;
   }
 }
@@ -321,7 +379,25 @@
   margin: 0;
   font: inherit;
   color: var(--bone-2);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* One block per recorded line. Phone: the recorded lead is hidden and the
+   hanging indent capped at 4ch, so a 62-column detail line wraps cleanly
+   inside 390px. Wider screens (below) keep the recorded columns. */
+.terminal__line {
+  display: block;
+  padding-inline-start: min(var(--lead, 0ch), 4ch);
+}
+
+.terminal__lead,
+.terminal__nl {
+  display: none;
+}
+
+.terminal__line--blank::before {
+  content: "\200b";
 }
 
 .terminal__line--fail {
@@ -341,21 +417,29 @@
 
 @media (min-width: 720px) {
   .terminal__screen {
-    height: 440px;
-    padding: var(--space-24);
     font-size: var(--text-sm);
     line-height: 1.6;
   }
 
-  /* Wide enough to wrap the one prose line (the task goal), at spaces only. */
-  .terminal__output {
-    white-space: pre-wrap;
+  .terminal__sizer,
+  .terminal__live {
+    padding: var(--space-24);
+  }
+
+  /* Recorded columns: the lead prints, and a wrapped line hangs under it. */
+  .terminal__line {
+    padding-inline-start: var(--lead, 0ch);
+    text-indent: calc(-1 * var(--lead, 0ch));
+  }
+
+  .terminal__lead {
+    display: inline;
   }
 }
 
 @media (min-width: 1000px) {
-  .harness {
-    padding-bottom: 340px;
+  .section.harness {
+    padding-bottom: 168px;
   }
 
   .harness__layout {
@@ -372,7 +456,7 @@
   }
 
   .harness > .harness__banana {
-    bottom: 150px;
+    bottom: 72px;
     left: 24%;
   }
 }

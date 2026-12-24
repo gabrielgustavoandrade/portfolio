@@ -2,8 +2,9 @@
    panel. No canvas, no WebGL, no JS frames: the pulse is one CSS transform
    per run, gated by `.amb` (data-live) and declared only under
    no-preference. */
+/* Short tail: the pillars hand straight over to Deep space. */
 .platform {
-  padding-bottom: clamp(96px, 11vw, 180px);
+  padding-bottom: clamp(48px, 5vw, 88px);
 }
 
 .platform__intro {

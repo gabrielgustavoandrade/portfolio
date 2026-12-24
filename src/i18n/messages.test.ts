@@ -20,7 +20,7 @@ describe('stage copy', () => {
         'Aproximação',
         'Atmosfera',
         'Pouso',
-        'Casa',
+        'Em casa',
       ],
     };
     for (const lang of LANGS) {
@@ -64,8 +64,16 @@ describe('stage copy', () => {
       expect(t).not.toHaveProperty('liveDemo');
       expect(t.nav).not.toHaveProperty('projects');
     }
-    expect(MESSAGES.en.nav.platform).toBe('Platform');
-    expect(MESSAGES.pt.nav.platform).toBe('Plataforma');
+  });
+
+  it('keeps no in-page section menu (one linear scroll)', () => {
+    for (const lang of LANGS) {
+      const t = MESSAGES[lang];
+      expect(Object.keys(t.nav).sort()).toEqual(['label', 'work']);
+      expect(t.footer).not.toHaveProperty('sections');
+      expect(t.footer).not.toHaveProperty('contact');
+      expect(t.footer).not.toHaveProperty('email');
+    }
   });
 
   it('describes the platform loop in five stages, closing back on Author', () => {
@@ -97,9 +105,14 @@ describe('stage copy', () => {
     }
   });
 
-  it('keeps the positioning on platforms, not on deploying agents', () => {
-    expect(MESSAGES.en.hero.headline[1]).toBe('Platforms for AI agents');
-    expect(MESSAGES.pt.hero.headline[1]).toBe('Plataformas para agentes de IA');
+  it('leads with the thesis: platforms where domain experts build agents', () => {
+    expect(MESSAGES.en.hero.thesis.join(' ')).toBe(
+      'Platforms where domain experts, not just engineers, build and run AI agents',
+    );
+    expect(MESSAGES.pt.hero.thesis.join(' ')).toBe(
+      'Plataformas onde especialistas do negócio, não só engenheiros, criam agentes de IA',
+    );
+    expect(MESSAGES.en.hero.stack).toBe('React, TypeScript, Next.js, Python');
     for (const lang of LANGS) {
       const t = MESSAGES[lang];
       expect(JSON.stringify(t.hero)).not.toMatch(
@@ -127,17 +140,66 @@ describe('stage copy', () => {
     );
   });
 
-  it('never repeats an experience headline as the first words of a point', () => {
+  it('gives each role scope, dates and one takeaway, nothing repeated', () => {
     for (const lang of LANGS) {
-      for (const item of Object.values(MESSAGES[lang].experience.items)) {
-        const headline = item.metrics[0];
-        if (!headline) continue;
-        for (const point of item.points) {
-          if (point === headline) continue;
-          expect(point.startsWith(headline)).toBe(false);
-        }
+      const { work, experience } = MESSAGES[lang];
+      const items = Object.values(experience.items);
+      expect(items).toHaveLength(4);
+      const stage = JSON.stringify(work.projects);
+      for (const item of items) {
+        expect(item).not.toHaveProperty('points');
+        expect(item).not.toHaveProperty('engagement');
+        expect(item.takeaway).toBeTruthy();
+        expect(item.period).not.toMatch(/Contract|Contrato/);
+        // The big Work figures are told once, in Work.
+        expect(item.takeaway).not.toMatch(/50–60|500K|500 mil/);
+        // A takeaway never retells the Work row word for word.
+        expect(stage).not.toContain(item.takeaway);
       }
     }
+    expect(MESSAGES.en.experience.items.Pacto.scope).toBe(
+      '1,000+ daily users\u00a0· USD 1M+/day in payments',
+    );
+    expect(MESSAGES.en.experience.items.Pacto.takeaway).toMatch(/35%/);
+  });
+
+  it('states the Holdout eval claim exactly', () => {
+    const en = JSON.stringify([
+      MESSAGES.en.work.side.items.holdout,
+      MESSAGES.en.harness,
+    ]);
+    const pt = JSON.stringify([
+      MESSAGES.pt.work.side.items.holdout,
+      MESSAGES.pt.harness,
+    ]);
+    expect(MESSAGES.en.work.side.items.holdout.summary).toMatch(
+      /naive fix fails \(3\/8 checks\) and a correct one passes \(8\/8\)/,
+    );
+    expect(MESSAGES.pt.work.side.items.holdout.summary).toMatch(
+      /ingênua falha \(3\/8 verificações\) e a correta passa \(8\/8\)/,
+    );
+    expect(MESSAGES.en.harness.personal).toBe('Personal project');
+    expect(MESSAGES.pt.harness.personal).toBe('Projeto pessoal');
+    expect(en).not.toMatch(/must fail|must pass/);
+    expect(pt).not.toMatch(/deve falhar|deve passar/);
+  });
+
+  it('reads as natural pt-BR, with little English jargon', () => {
+    const pt = JSON.stringify(MESSAGES.pt);
+    for (const phrase of [
+      'especialistas do negócio',
+      'modulares',
+      'escopo restrito',
+      'por um barramento',
+      'produtos de consumo',
+      'Criei o agente Copilot, já em produção',
+      '500 mil+',
+      'mar. 2026',
+    ]) {
+      expect(pt).toContain(phrase);
+    }
+    expect(pt).not.toMatch(/componíveis|Contrato|\bchecks\b|\bpeers\b/);
+    expect(pt).not.toMatch(/Mar 2026|500K/);
   });
 
   it('uses lowercase months and plain "workers" in pt-BR', () => {

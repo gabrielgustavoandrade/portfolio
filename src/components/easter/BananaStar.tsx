@@ -55,6 +55,7 @@ export function BananaStar({
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [burst, setBurst] = useState<Burst | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const idRef = useRef(0);
@@ -92,6 +93,36 @@ export function BananaStar({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
+  }, [cardOpen]);
+
+  // The card never outstays its star: a press anywhere outside it (and the
+  // trigger) or scrolling the star out of view closes it quietly, without
+  // pulling focus or scroll back.
+  useEffect(() => {
+    if (!cardOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (buttonRef.current?.contains(target)) return;
+      if (cardRef.current?.contains(target)) return;
+      setCardOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+
+    let io: IntersectionObserver | undefined;
+    const star = buttonRef.current;
+    if (star && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => !entry.isIntersecting)) {
+          setCardOpen(false);
+        }
+      });
+      io.observe(star);
+    }
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      io?.disconnect();
+    };
   }, [cardOpen]);
 
   return (
@@ -181,6 +212,7 @@ export function BananaStar({
       {cardOpen
         ? createPortal(
             <div
+              ref={cardRef}
               className="egg-banana__card"
               role="dialog"
               aria-modal="false"

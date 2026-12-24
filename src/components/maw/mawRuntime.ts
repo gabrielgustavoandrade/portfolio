@@ -90,10 +90,9 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   const cueLine = $('.maw-cue-line');
   const arrow = $('.maw-arrow');
   const ga = $('.maw-ga-t');
-  const navT = $$('.maw-nl .maw-t');
   const langEl = $('.maw-lang');
   const pauseEl = $('.maw-pause');
-  const swapTs = $$('.maw-nl .maw-t, .maw-role .maw-t, .maw-cue .maw-t');
+  const swapTs = $$('.maw-role .maw-t, .maw-cue .maw-t');
   const langBtns = $$('.maw-lb');
   const icPause = pauseEl?.querySelector('.maw-ic-pause') ?? null;
   const icPlay = pauseEl?.querySelector('.maw-ic-play') ?? null;
@@ -105,7 +104,6 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     chA,
     chB,
     roles,
-    navT,
     swapTs,
     singles,
     pills,
@@ -207,7 +205,6 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       scaleX: 0.55,
     });
     gsap.set(list(roles, cueT), { yPercent: 115 });
-    gsap.set(navT, { yPercent: -135 });
     gsap.set(ga, { yPercent: -240 });
     gsap.set(cueLine, { scaleX: 0 });
     gsap.set(arrow, { opacity: 0, x: -10 });
@@ -221,7 +218,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       paused: true,
       onComplete: () => {
         introDone = true;
-        gsap.set(list(chA, chB, roles, navT, singles), {
+        gsap.set(list(chA, chB, roles, singles), {
           clearProps: 'transform,opacity,visibility',
         });
       },
@@ -282,7 +279,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     );
 
     tl.to(
-      list(navT, ga),
+      ga,
       {
         yPercent: 0,
         duration: 0.7,
@@ -315,7 +312,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     swap?.kill();
     swap = null;
     introDone = true;
-    gsap.set(list(chA, chB, roles, navT, swapTs, singles), {
+    gsap.set(list(chA, chB, roles, swapTs, singles), {
       clearProps: 'transform,opacity,visibility',
     });
     resetCam();

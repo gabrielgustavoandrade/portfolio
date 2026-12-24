@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { contactLinks, EMAIL } from '../data/contact';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useReveal } from '../hooks/useReveal';
 import { useScrollProgress } from '../hooks/useScrollProgress';
@@ -42,14 +41,6 @@ export function Footer() {
   // bottom, which is the end of the page.
   useScrollProgress(earthRef, { mode: { anchor: 1 }, skip: reducedMotion });
 
-  const nav = [
-    { href: '#work', label: t.nav.work },
-    { href: '#platform', label: t.nav.platform },
-    { href: '#harness', label: t.nav.harness },
-    { href: '#experience', label: t.nav.experience },
-    { href: '#contact', label: t.nav.contact },
-  ];
-
   return (
     <footer className="footer" ref={footerRef}>
       <div
@@ -64,48 +55,23 @@ export function Footer() {
           <span>{t.footer.kicker}</span>
         </div>
 
-        <nav className="footer__cols" aria-label={t.footer.label}>
-          <div className="footer__col">
-            <p className="footer__h micro">{t.footer.sections}</p>
-            <ul data-r-group="" data-r-stagger="50">
-              {nav.map((item) => (
-                <li key={item.href} data-r="wipe">
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="footer__col">
-            <p className="footer__h micro">{t.footer.contact}</p>
-            <ul data-r-group="" data-r-stagger="50">
-              <li data-r="wipe">
-                <a href={`mailto:${EMAIL}`}>{t.footer.email}</a>
-              </li>
-              {contactLinks.map((link) => (
-                <li key={link.url} data-r="wipe">
-                  <a href={link.url} target="_blank" rel="noreferrer">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-
-        <div className="footer__meta micro" data-r="rise">
-          <span>{t.footer.built}</span>
-          {/* The prerender bakes in the build year; the client may be newer. */}
-          <span suppressHydrationWarning>
-            Gabriel Andrade © {new Date().getFullYear()}
-          </span>
-        </div>
-
+        {/* The landing: no second sitemap or contact list (Contact is right
+            above), just the way back up, the dot and one quiet credit line. */}
         <div className="footer__ascend">
           <a className="footer__top" href="#top">
             {t.footer.top} ↑
           </a>
           <HawkingDot />
         </div>
+
+        {/* The prerender bakes in the build year; the client may be newer. */}
+        <p
+          className="footer__meta micro"
+          data-r="rise"
+          suppressHydrationWarning
+        >
+          {t.footer.built} · Gabriel Andrade © {new Date().getFullYear()}
+        </p>
       </div>
 
       <div className="footer__earth" ref={earthRef}>

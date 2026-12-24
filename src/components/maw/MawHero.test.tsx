@@ -29,20 +29,33 @@ describe('MawHero', () => {
     ).toBeInTheDocument();
   });
 
-  it('has a Primary nav with the three section links', () => {
-    renderHero();
+  it('keeps only the GA home link in the nav, and the Work cue below', () => {
+    const { container } = renderHero();
     const nav = screen.getByRole('navigation', { name: 'Primary' });
-    expect(within(nav).getByRole('link', { name: 'Work' })).toHaveAttribute(
-      'href',
-      '#work',
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['#top']);
+    expect(within(nav).getByRole('link')).toHaveAccessibleName(
+      'Gabriel Andrade',
     );
     expect(
-      within(nav).getByRole('link', { name: 'Experience' }),
-    ).toHaveAttribute('href', '#experience');
-    expect(within(nav).getByRole('link', { name: 'Contact' })).toHaveAttribute(
-      'href',
-      '#contact',
+      Array.from(container.querySelectorAll('a')).map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual(['#top', '#work']);
+    expect(container.querySelector('.maw-cue')).toHaveTextContent('Work');
+  });
+
+  it('states the thesis under the role, in two masked lines', () => {
+    const { container } = renderHero();
+    const thesis = container.querySelector('.maw-role-2');
+    expect(thesis).toHaveTextContent(
+      'Platforms where domain experts, not just engineers, build and run AI agents',
     );
+    expect(thesis?.querySelectorAll('.maw-mask')).toHaveLength(2);
+    expect(container).toHaveTextContent('React, TypeScript, Next.js, Python');
   });
 
   it('has a language group with EN and PT buttons', () => {
@@ -81,6 +94,9 @@ describe('MawHero', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('navigation', { name: 'Principal' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Plataformas onde especialistas do negócio,'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Português' })).toHaveAttribute(
       'aria-pressed',

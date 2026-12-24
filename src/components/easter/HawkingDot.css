@@ -34,7 +34,18 @@
   box-shadow:
     0 0 6px 1px rgba(255, 122, 26, 0.7),
     0 0 14px 4px rgba(200, 65, 15, 0.35);
+  /* --charge (0..1, set per tap) grows the dot and heats its glow */
+  scale: calc(1 + var(--charge, 0) * 0.9);
+  transition: scale 260ms var(--ease-out, ease-out);
   animation: egg-hawking-flicker 7s ease-in-out infinite;
+}
+
+.egg-hawking__button:not([data-charge="0"]) .egg-hawking__dot {
+  box-shadow:
+    0 0 calc(6px + var(--charge, 0) * 10px) calc(1px + var(--charge, 0) * 2px)
+    rgba(255, 140, 40, calc(0.7 + var(--charge, 0) * 0.3)),
+    0 0 calc(14px + var(--charge, 0) * 18px) calc(4px + var(--charge, 0) * 4px)
+    rgba(220, 80, 20, calc(0.35 + var(--charge, 0) * 0.3));
 }
 
 @keyframes egg-hawking-flicker {
@@ -57,16 +68,19 @@
   inline-size: 44px;
   block-size: 44px;
   margin: -22px 0 0 -22px;
-  border: 1px solid #ff7a1a;
+  border: 2px solid #ffb04a;
   border-radius: 50%;
+  box-shadow:
+    0 0 10px rgba(255, 122, 26, 0.7),
+    inset 0 0 6px rgba(255, 122, 26, 0.45);
   pointer-events: none;
   animation: egg-hawking-ring 1100ms var(--ease-out, ease-out) both;
 }
 
 @keyframes egg-hawking-ring {
   from {
-    opacity: 0.8;
-    transform: scale(0.12);
+    opacity: 1;
+    transform: scale(0.2);
   }
   to {
     opacity: 0;
@@ -81,7 +95,9 @@
   z-index: 5;
   inline-size: min(320px, calc(100vw - 36px));
   margin: 0;
-  padding-inline-start: 10px;
+  /* Opaque enough to sit cleanly over the credit line below it */
+  padding: 6px 10px;
+  background: rgba(2, 8, 22, 0.92);
   border-inline-start: 1px solid rgba(255, 176, 74, 0.6);
   font-family: var(--font, "Archivo", system-ui, sans-serif);
   font-size: 12px;
@@ -107,21 +123,15 @@
   .egg-hawking__dot {
     animation: none;
     opacity: 0.9;
+    transition: none;
   }
 
+  /* No motion: the ring is a static step that holds until the next tap,
+     sized by the charge, so each tap still shows. */
   .egg-hawking__ring {
-    animation: egg-hawking-ring-static 600ms steps(1, end) both;
-    transform: scale(0.6);
-    opacity: 0.6;
-  }
-
-  @keyframes egg-hawking-ring-static {
-    from {
-      opacity: 0.6;
-    }
-    to {
-      opacity: 0;
-    }
+    animation: none;
+    transform: scale(calc(0.35 + var(--charge, 0) * 0.5));
+    opacity: 0.85;
   }
 
   .egg-hawking__line {

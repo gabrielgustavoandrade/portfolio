@@ -34,7 +34,7 @@ export function buildJsonLd(lang: Lang) {
         '@type': 'Person',
         '@id': `${SITE_URL}/#person`,
         name: 'Gabriel Andrade',
-        jobTitle: t.hero.headline[0],
+        jobTitle: t.hero.role,
         description: t.meta.description,
         url: `${SITE_URL}/`,
         email: `mailto:${EMAIL}`,
@@ -75,7 +75,7 @@ export function buildHead(lang: Lang) {
   const url = canonicalUrl(lang);
   const title = escapeAttr(t.meta.title);
   const description = escapeAttr(t.meta.description);
-  const imageAlt = escapeAttr(`Gabriel Andrade, ${t.hero.headline[0]}`);
+  const imageAlt = escapeAttr(`Gabriel Andrade, ${t.hero.role}`);
   // `<` is escaped so the JSON can never close the script tag.
   const jsonLd = JSON.stringify(buildJsonLd(lang)).replace(/</g, '\\u003c');
 

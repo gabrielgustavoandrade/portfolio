@@ -30,7 +30,8 @@ export const SMART_DATE_INPUT_LINKS = {
 export const projects: Project[] = [
   { slug: 'interactive-ai', index: '01', name: 'InteractiveAI', lead: true },
   { slug: 'red-ventures', index: '02', name: 'Red Ventures' },
-  { slug: 'valtech', index: '03', name: 'Valtech · M&M’s' },
+  // No line ever starts with the dot: it stays glued to "Valtech".
+  { slug: 'valtech', index: '03', name: 'Valtech\u00a0· M&M’s' },
 ];
 
 export interface SideProject {

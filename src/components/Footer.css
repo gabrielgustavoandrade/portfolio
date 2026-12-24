@@ -55,60 +55,12 @@
   background: var(--earth);
 }
 
-/* ---------- nav ---------- */
-.footer__cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-24);
-  margin-top: clamp(28px, 4vw, 48px);
-}
-
-.footer__h {
-  padding-bottom: 10px;
-  color: var(--bone-3);
-}
-
-.footer__col ul {
-  list-style: none;
-}
-
-.footer__col li {
-  border-top: 1px solid var(--bone-16);
-}
-
-.footer__col li:last-child {
-  border-bottom: 1px solid var(--bone-16);
-}
-
-.footer__col li a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--text-body);
-  font-weight: 500;
-  color: var(--bone);
-}
-
-.footer .footer__col li a:hover,
-.footer .footer__top:hover {
-  color: var(--earth-soft);
-}
-
-/* ---------- meta ---------- */
-.footer__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px var(--space-24);
-  margin-top: var(--space-24);
-}
-
 /* ---------- ascend: back to top, and the black hole left far behind ---------- */
 .footer__ascend {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: clamp(28px, 4vw, 48px);
+  margin-top: clamp(20px, 3vw, 36px);
   /* The Hawking dot reveals a note under itself: keep this area unclipped. */
   overflow: visible;
 }
@@ -122,6 +74,17 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--bone);
+}
+
+.footer .footer__top:hover {
+  color: var(--earth-soft);
+}
+
+/* ---------- meta: one quiet credit line ---------- */
+.footer__meta {
+  margin-top: var(--space-16);
+  color: var(--bone-3);
+  text-wrap: balance;
 }
 
 /* ---------- Earth ----------
@@ -257,13 +220,6 @@
       clamp(40px, 4vw, 64px) +
       env(safe-area-inset-bottom, 0px)
     );
-  }
-}
-
-@media (min-width: 900px) {
-  .footer__cols {
-    grid-template-columns: repeat(2, minmax(0, 300px));
-    column-gap: var(--space-40);
   }
 }
 

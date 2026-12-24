@@ -14,9 +14,11 @@
   --maw-l3: 25px;
   --maw-cg: 14px;
   --maw-ch: 42px;
+  /* role, the two thesis lines, the stack line, the cue */
   --maw-mh: calc(
     var(--maw-l1) +
-    var(--maw-l2) +
+    var(--maw-l2) *
+    2 +
     var(--maw-l3) +
     var(--maw-cg) +
     var(--maw-ch)
@@ -185,17 +187,6 @@
   line-height: 1.2;
 }
 
-.maw .maw-nl {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  font-size: var(--maw-navfs);
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  color: var(--bone);
-  transition: color 0.2s;
-}
 .maw .maw-mask {
   display: inline-block;
   overflow: clip;
@@ -206,13 +197,6 @@
   display: inline-block;
   white-space: nowrap;
   will-change: transform;
-}
-.maw .maw-nl .maw-mask {
-  padding-bottom: 3px;
-  margin-top: 3px;
-  background:
-    linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
-  transition: background-size 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* language switch */
@@ -364,8 +348,9 @@
   font-weight: 700;
   color: var(--bone);
 }
+/* The thesis: two masked lines, one sentence. */
 .maw .maw-role-2 {
-  height: var(--maw-l2);
+  height: calc(var(--maw-l2) * 2);
   line-height: var(--maw-l2);
   font-weight: 400;
   color: var(--bone-2);
@@ -419,12 +404,6 @@
 }
 
 @media (hover: hover) {
-  .maw .maw-nl:hover .maw-mask {
-    background-size: 100% 1px;
-  }
-  .maw .maw-nl:hover {
-    color: #fff;
-  }
   .maw .maw-lb:not([aria-pressed="true"]):hover {
     color: var(--bone);
   }

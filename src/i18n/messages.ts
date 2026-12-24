@@ -39,10 +39,12 @@ export interface PlatformPillar {
 }
 
 export interface ExperienceCopy {
-  engagement: string;
+  /** One quiet line under the company: scope, or the clients (from data). */
+  scope?: string;
   period: string;
-  points: string[];
-  /** Exact substrings of `points` rendered as bold bone metrics. */
+  /** The one takeaway of the role, told nowhere else on the page. */
+  takeaway: string;
+  /** Exact substrings of `scope` / `takeaway` rendered as bold metrics. */
   metrics: string[];
 }
 
@@ -52,17 +54,13 @@ const en = {
   meta: {
     title: 'Gabriel Andrade — Senior Full Stack Engineer',
     description:
-      'Gabriel Andrade is a Senior Full Stack Engineer in Madrid building platforms for AI agents with React, TypeScript, Next.js and Python.',
+      'Gabriel Andrade is a Senior Full Stack Engineer in Madrid. He builds platforms where domain experts, not just engineers, build and run AI agents, with React, TypeScript, Next.js and Python.',
   },
   skipLink: 'Skip to main content',
   nav: {
     label: 'Primary',
+    /** The hero's one cue down into the page ("Work ↓"). */
     work: 'Work',
-    harness: 'Harness',
-    platform: 'Platform',
-    experience: 'Experience',
-    contact: 'Contact',
-    cue: 'Work ↓',
   },
   language: {
     group: 'Language',
@@ -70,11 +68,13 @@ const en = {
     pt: 'Português',
   },
   hero: {
-    headline: [
-      'Senior Full Stack Engineer',
-      'Platforms for AI agents',
-      'React, TypeScript, Next.js, Python',
+    role: 'Senior Full Stack Engineer',
+    /** The thesis, in two hero lines (read as one sentence). */
+    thesis: [
+      'Platforms where domain experts,',
+      'not just engineers, build and run AI agents',
     ],
+    stack: 'React, TypeScript, Next.js, Python',
     pause: 'Pause motion',
     resume: 'Resume motion',
   },
@@ -87,31 +87,28 @@ const en = {
       'interactive-ai': {
         tag: 'Agent platform',
         descriptor:
-          'Enterprise platform for building and running AI agents in production.',
-        summary:
-          'Next.js and Python/FastAPI on Kubernetes, plus the production Copilot agent.',
+          'Where I work today: an enterprise platform for building and running AI agents in production, on Next.js and Python.',
         since: 'Since Mar 2026',
       },
       'red-ventures': {
         tag: 'Energy marketplaces',
         descriptor:
-          'Built energy e-commerce marketplaces (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), including Strata plan comparison, for millions of users a month.',
-        summary:
-          'Introduced trunk-based development (~40% faster dev) and led 2–⁠3 engineers.',
+          'I built energy e-⁠commerce marketplaces (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), including Strata plan comparison, for millions of users a month.',
+        summary: 'I also led 2–⁠3 engineers.',
         figure: {
           value: '~50–60%',
-          label: 'Faster site speed across energy marketplaces',
+          label: 'Faster sites across the energy marketplaces',
         },
       },
       valtech: {
         tag: 'Global commerce',
         descriptor:
-          'M&M’s Design Your Own customizer across 12 countries: cut configurator image payload 65% and API calls 50%.',
+          'On the M&M’s Design Your Own customizer, live in 12 countries, I cut the configurator’s image payload 65% and its API calls 50%.',
         summary:
-          'Plus the Good Eggs web and React Native app, 7,000+ products.',
+          'I also shipped the Good Eggs web and React Native app, with 7,000+ products.',
         figure: {
           value: '500K+',
-          label: 'Customizations a month across 12 countries',
+          label: 'Customizations a month',
         },
       },
     } as Record<string, ProjectCopy>,
@@ -120,7 +117,7 @@ const en = {
       items: {
         holdout: {
           summary:
-            'Coding-agent harness with hidden evals: 8/8 correct fixes vs 3/8 naive.',
+            'Coding-agent harness with hidden evals a naive fix fails (3/8 checks) and a correct one passes (8/8).',
         },
         'smart-date-input': {
           summary:
@@ -133,7 +130,7 @@ const en = {
     label: 'Agent platform',
     kicker: 'Orbit',
     name: 'InteractiveAI',
-    lede: 'Domain experts and engineers author, govern, evaluate and observe AI agents that behave reliably in production.',
+    lede: 'What I build here: one loop that keeps AI agents reliable in production. Every turn is governed, evaluated and traced, and the traces shape the next version.',
     loopTitle: 'Production agent loop',
     loopBack: 'Back to Author',
     stages: [
@@ -166,11 +163,11 @@ const en = {
     pillars: [
       {
         title: 'Composable operational specs',
-        body: 'Domain experts and engineers author policies, routines and tools without waiting on an engineering queue.',
+        body: 'Domain experts write policies, routines and tools themselves, in plain language, without waiting on an engineering queue.',
       },
       {
         title: 'Per-turn governance and observability',
-        body: 'Structured per-turn evaluations and ClickHouse trace tooling to inspect and verify every agent decision at scale.',
+        body: 'Structured evaluations on every turn and ClickHouse trace tooling to inspect and verify each agent decision at scale.',
       },
       {
         title: 'Production platform architecture',
@@ -181,17 +178,18 @@ const en = {
   harness: {
     label: 'Agent harness',
     kicker: 'Deep space',
+    /** Framing badge: this chapter is not part of the day job. */
+    personal: 'Personal project',
     status: 'In progress',
-    lede: 'A harness for running coding agents as a team, graded by checks they never see.',
+    lede: 'How I work: coding agents plan, implement and test, while hidden evals check everything before it merges.',
     note: 'Private repo for now.',
     facts: [
-      'A lead agent delegates to workers, each in its own process, over a SQLite (WAL) message bus',
-      'Hidden evals per task: a naive solution must fail and a correct one must pass',
-      'Workspace tools stay inside the workdir; commands go through an argv allowlist, not a shell',
-      'JSON trace per run; TypeScript on Bun with an Ink chat TUI',
+      'A lead agent delegates to workers, each in its own process, over a SQLite (WAL) message bus',
+      'Workspace tools stay inside the workdir; commands go through an argv allowlist, not a shell',
+      'A JSON trace per run; TypeScript on Bun, with an Ink chat TUI',
     ],
     caption:
-      'Recorded offline without a model key; peers reply locally. Cut to the key steps, temp paths shortened.',
+      'Recorded offline without a model key, so the agents answer locally. The eval check runs a naive and a correct fix against the same hidden checks. Cut to the key steps, temp paths shortened.',
     imageCredit: 'NGC 1300. Image: NASA, ESA, Hubble Heritage Team.',
   },
   terminal: {
@@ -204,56 +202,28 @@ const en = {
     current: 'Current',
     items: {
       InteractiveAI: {
-        engagement: 'Contract',
+        scope: 'Enterprise agent platform',
         period: 'Mar 2026 – Present',
-        points: [
-          'Building the platform where domain experts and engineers author, govern and observe AI agents',
-          'Composable policies, routines and tools, with per-turn evals and traces in ClickHouse',
-          'Built the production Copilot agent, which helps teams scaffold and improve their agents',
-          'Next.js and Python/FastAPI on Kubernetes; hardened auth and secrets handling',
-        ],
+        takeaway:
+          'Built the production Copilot agent, which helps teams scaffold and improve their agents.',
         metrics: [],
       },
       'Red Ventures': {
-        engagement: 'Contract',
         period: 'May 2024 – Mar 2026',
-        points: [
-          'Built energy e-commerce marketplaces, including Strata plan comparison, for millions of users a month',
-          'Introduced trunk-based development for a 12-person team: ~40% faster development',
-          'Made the sites ~50–60% faster and led 2–⁠3 engineers',
-        ],
-        metrics: [
-          '~50–60% faster',
-          'millions of users a month',
-          '12-person team',
-          '~40% faster',
-        ],
+        takeaway:
+          'Introduced trunk-based development for a 12-⁠person team: ~40% faster development.',
+        metrics: ['12-⁠person team', '~40% faster development'],
       },
       Valtech: {
-        engagement: 'Contract',
         period: 'Sep 2021 – May 2024',
-        points: [
-          'M&M’s Design Your Own: 500K+ customizations a month in 12 countries',
-          'Cut the configurator’s image payload 65% and its API calls 50%',
-          'Good Eggs: shipped web (React/Next.js) and mobile (React Native) for 7,000+ products',
-          'Catalyst/LEAP design system cut site rollout times 40%',
-        ],
-        metrics: [
-          '500K+',
-          '12 countries',
-          '65%',
-          '50%',
-          '7,000+ products',
-          '40%',
-        ],
+        takeaway:
+          'Worked on the Catalyst/LEAP design system, which cut site rollout times 40%.',
+        metrics: ['40%'],
       },
       Pacto: {
-        engagement: 'Contract',
+        scope: '1,000+ daily users\u00a0· USD 1M+/day in payments',
         period: 'Jul 2019 – Sep 2021',
-        points: [
-          'USD 1M+/day in payments',
-          'Component library that cut dev time 35%',
-        ],
+        takeaway: 'Built a component library that cut dev time 35%.',
         metrics: ['1,000+ daily users', 'USD 1M+/day', '35%'],
       },
     } as Record<string, ExperienceCopy>,
@@ -261,7 +231,7 @@ const en = {
   about: {
     label: 'About',
     kicker: 'Atmosphere',
-    text: 'Senior Full Stack Engineer with seven years across consumer platforms, e-commerce and financial services. Today I build a scalable platform where domain experts, not just engineers, create AI agents that behave reliably in production. I work the same way: coding agents plan, implement and test, and harnesses and evals check everything before it merges. Based in Madrid.',
+    text: 'I’m a Senior Full Stack Engineer with seven years across consumer products, e-⁠commerce and financial services. I like software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge.',
   },
   contact: {
     label: 'Contact',
@@ -269,14 +239,9 @@ const en = {
     lede: 'Based in Madrid (CET). Email is the fastest way to reach me.',
   },
   footer: {
-    label: 'Footer',
     kicker: 'Home',
-    email: 'Email',
-    sections: 'On this page',
-    contact: 'Contact',
-    language: 'Language',
     top: 'Back to top',
-    built: 'Built with React, TypeScript and WebGL.',
+    built: 'Built with React, TypeScript and WebGL',
     /** Map label on the night Earth. */
     city: 'Madrid · 40.4° N, 3.7° W',
     earthLabel:
@@ -334,17 +299,12 @@ const pt: Messages = {
   meta: {
     title: 'Gabriel Andrade — Engenheiro Full Stack Sênior',
     description:
-      'Gabriel Andrade é Engenheiro Full Stack Sênior em Madri e desenvolve plataformas para agentes de IA com React, TypeScript, Next.js e Python.',
+      'Gabriel Andrade é Engenheiro Full Stack Sênior em Madri. Constrói plataformas onde especialistas do negócio, não só engenheiros, criam e operam agentes de IA, com React, TypeScript, Next.js e Python.',
   },
   skipLink: 'Pular para o conteúdo principal',
   nav: {
     label: 'Principal',
     work: 'Trabalhos',
-    harness: 'Harness',
-    platform: 'Plataforma',
-    experience: 'Experiência',
-    contact: 'Contato',
-    cue: 'Trabalhos ↓',
   },
   language: {
     group: 'Idioma',
@@ -352,11 +312,12 @@ const pt: Messages = {
     pt: 'Português',
   },
   hero: {
-    headline: [
-      'Engenheiro Full Stack Sênior',
-      'Plataformas para agentes de IA',
-      'React, TypeScript, Next.js, Python',
+    role: 'Engenheiro Full Stack Sênior',
+    thesis: [
+      'Plataformas onde especialistas do negócio,',
+      'não só engenheiros, criam agentes de IA',
     ],
+    stack: 'React, TypeScript, Next.js, Python',
     pause: 'Pausar movimento',
     resume: 'Retomar movimento',
   },
@@ -369,31 +330,28 @@ const pt: Messages = {
       'interactive-ai': {
         tag: 'Plataforma de agentes',
         descriptor:
-          'Plataforma corporativa para criar e operar agentes de IA em produção.',
-        summary:
-          'Next.js e Python/FastAPI no Kubernetes, além do agente Copilot em produção.',
+          'Onde trabalho hoje: uma plataforma corporativa para criar e operar agentes de IA em produção, com Next.js e Python.',
         since: 'Desde mar. 2026',
       },
       'red-ventures': {
         tag: 'Marketplaces de energia',
         descriptor:
-          'Construí marketplaces de e-commerce de energia (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), incluindo o comparador de planos Strata, para milhões de usuários por mês.',
-        summary:
-          'Introduzi o trunk-based development (~40% mais rápido) e liderei 2–⁠3 engenheiros.',
+          'Construí marketplaces de e-⁠commerce de energia (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), incluindo o comparador de planos Strata, para milhões de usuários por mês.',
+        summary: 'Também liderei 2–⁠3 engenheiros.',
         figure: {
           value: '~50–60%',
-          label: 'Mais velocidade nos marketplaces de energia',
+          label: 'Sites mais rápidos nos marketplaces de energia',
         },
       },
       valtech: {
         tag: 'E-commerce global',
         descriptor:
-          'Personalizador M&M’s Design Your Own em 12 países: reduzi em 65% o peso das imagens do configurador e em 50% as chamadas de API.',
+          'No personalizador M&M’s Design Your Own, presente em 12 países, reduzi em 65% o peso das imagens do configurador e em 50% as chamadas de API.',
         summary:
-          'Além do app web e React Native do Good Eggs, com mais de 7.000 produtos.',
+          'Também entreguei o app web e React Native do Good Eggs, com mais de 7.000 produtos.',
         figure: {
           value: '500 mil+',
-          label: 'Personalizações por mês em 12 países',
+          label: 'Personalizações por mês',
         },
       },
     },
@@ -402,7 +360,7 @@ const pt: Messages = {
       items: {
         holdout: {
           summary:
-            'Harness de agentes de código com evals ocultos: 8/8 de acertos contra 3/8 da solução ingênua.',
+            'Harness de agentes de código com avaliações ocultas: uma correção ingênua falha (3/8 verificações) e a correta passa (8/8).',
         },
         'smart-date-input': {
           summary:
@@ -415,7 +373,7 @@ const pt: Messages = {
     label: 'Plataforma de agentes',
     kicker: 'Órbita',
     name: 'InteractiveAI',
-    lede: 'Especialistas de domínio e engenheiros criam, governam, avaliam e observam agentes de IA que se comportam bem em produção.',
+    lede: 'O que eu construo aqui: um ciclo que mantém agentes de IA confiáveis em produção. Cada turno é governado, avaliado e registrado, e esses registros orientam a próxima versão.',
     loopTitle: 'Ciclo dos agentes em produção',
     loopBack: 'Volta para Criar',
     stages: [
@@ -427,12 +385,12 @@ const pt: Messages = {
       {
         name: 'Executar',
         detail: 'Governado turno a turno',
-        note: 'Roteamento de modelos, conectores com escopo',
+        note: 'Roteamento de modelos, conectores com escopo restrito',
       },
       {
         name: 'Avaliar',
-        detail: 'Evals por turno',
-        note: 'Checks estruturados em cada decisão',
+        detail: 'Avaliações por turno',
+        note: 'Verificações estruturadas em cada decisão',
       },
       {
         name: 'Observar',
@@ -442,13 +400,13 @@ const pt: Messages = {
       {
         name: 'Melhorar',
         detail: 'Agente Copilot',
-        note: 'Lê traces e evals para refinar políticas e rotinas',
+        note: 'Lê traces e avaliações para refinar políticas e rotinas',
       },
     ],
     pillars: [
       {
-        title: 'Especificações operacionais componíveis',
-        body: 'Especialistas de domínio e engenheiros criam políticas, rotinas e ferramentas sem esperar na fila da engenharia.',
+        title: 'Especificações operacionais modulares',
+        body: 'Especialistas do negócio escrevem políticas, rotinas e ferramentas em linguagem natural, sem esperar na fila da engenharia.',
       },
       {
         title: 'Governança e observabilidade por turno',
@@ -456,24 +414,25 @@ const pt: Messages = {
       },
       {
         title: 'Arquitetura de plataforma em produção',
-        body: 'Frontend em React/Next.js e serviços em Python/FastAPI no Kubernetes, com autenticação reforçada e segredos com escopo.',
+        body: 'Frontend em React/Next.js e serviços em Python/FastAPI no Kubernetes, com autenticação reforçada e segredos com escopo restrito.',
       },
     ],
   },
   harness: {
-    label: 'Harness de agentes',
+    // "DE AGENTES" stays together: "DE" never sits alone on a line.
+    label: 'Harness de agentes',
     kicker: 'Espaço profundo',
+    personal: 'Projeto pessoal',
     status: 'Em andamento',
-    lede: 'Um harness para rodar agentes de código em equipe, avaliados por checks que eles nunca veem.',
+    lede: 'Como eu trabalho: agentes de código planejam, implementam e testam, enquanto avaliações ocultas conferem tudo antes do merge.',
     note: 'Repositório privado por enquanto.',
     facts: [
-      'Um agente líder delega aos workers, cada um em seu próprio processo, sobre um barramento de mensagens em SQLite (WAL)',
-      'Evals ocultos por tarefa: uma solução ingênua precisa falhar e a correta precisa passar',
-      'As ferramentas do workspace ficam restritas ao diretório de trabalho; os comandos passam por uma allowlist de argv, sem shell',
-      'Trace em JSON a cada execução; TypeScript com Bun e uma TUI de chat em Ink',
+      'Um agente líder delega aos workers, cada um em seu próprio processo, por um barramento de mensagens em SQLite (WAL)',
+      'As ferramentas ficam restritas ao diretório de trabalho; os comandos passam por uma allowlist de argv, sem shell',
+      'Um trace em JSON a cada execução; TypeScript com Bun e uma TUI de chat feita em Ink',
     ],
     caption:
-      'Gravado offline, sem chave de modelo; os peers respondem localmente. Recortado nos passos principais, caminhos temporários encurtados.',
+      'Gravado offline, sem chave de modelo, então os agentes respondem localmente. A verificação roda uma correção ingênua e uma correta contra os mesmos testes ocultos. Recortado nos passos principais, caminhos temporários encurtados.',
     imageCredit: 'NGC 1300. Imagem: NASA, ESA, Hubble Heritage Team.',
   },
   terminal: {
@@ -486,56 +445,30 @@ const pt: Messages = {
     current: 'Atual',
     items: {
       InteractiveAI: {
-        engagement: 'Contrato',
-        period: 'mar 2026 – atual',
-        points: [
-          'Construo a plataforma em que especialistas de domínio e engenheiros criam, governam e observam agentes de IA',
-          'Políticas, rotinas e ferramentas componíveis, com evals por turno e traces no ClickHouse',
-          'Criei o agente Copilot em produção, que ajuda equipes a estruturar e melhorar seus agentes',
-          'Next.js e Python/FastAPI no Kubernetes; reforço de segurança na autenticação e nos segredos',
-        ],
+        scope: 'Plataforma corporativa de agentes',
+        period: 'mar. 2026 – atual',
+        takeaway:
+          'Criei o agente Copilot, já em produção, que ajuda equipes a estruturar e melhorar seus agentes.',
         metrics: [],
       },
       'Red Ventures': {
-        engagement: 'Contrato',
-        period: 'mai 2024 – mar 2026',
-        points: [
-          'Construí marketplaces de e-commerce de energia, incluindo o comparador de planos Strata, para milhões de usuários por mês',
-          'Introduzi o trunk-based development em uma equipe de 12 pessoas: desenvolvimento ~40% mais rápido',
-          'Deixei os sites ~50–60% mais rápidos e liderei 2–⁠3 engenheiros',
-        ],
-        metrics: [
-          '~50–60% mais rápidos',
-          'milhões de usuários por mês',
-          'equipe de 12 pessoas',
-          '~40% mais rápido',
-        ],
+        period: 'maio 2024 – mar. 2026',
+        takeaway:
+          'Introduzi o trunk-based development em uma equipe de 12 pessoas: desenvolvimento ~40% mais rápido.',
+        metrics: ['equipe de 12 pessoas', '~40% mais rápido'],
       },
       Valtech: {
-        engagement: 'Contrato',
-        period: 'set 2021 – mai 2024',
-        points: [
-          'M&M’s Design Your Own: mais de 500 mil personalizações por mês em 12 países',
-          'Reduzi em 65% o peso das imagens do configurador e em 50% as chamadas de API',
-          'Good Eggs: entreguei web (React/Next.js) e mobile (React Native) para mais de 7.000 produtos',
-          'Design system Catalyst/LEAP reduziu em 40% o tempo de lançamento de sites',
-        ],
-        metrics: [
-          '500 mil',
-          '12 países',
-          '65%',
-          '50%',
-          'mais de 7.000 produtos',
-          '40%',
-        ],
+        period: 'set. 2021 – maio 2024',
+        takeaway:
+          'Trabalhei no design system Catalyst/LEAP, que reduziu em 40% o tempo de lançamento de sites.',
+        metrics: ['40%'],
       },
       Pacto: {
-        engagement: 'Contrato',
-        period: 'jul 2019 – set 2021',
-        points: [
-          'Mais de US$ 1 milhão por dia em pagamentos',
-          'Biblioteca de componentes que reduziu o tempo de desenvolvimento em 35%',
-        ],
+        scope:
+          'Mais de 1.000 usuários por dia\u00a0· mais de US$ 1 milhão por dia em pagamentos',
+        period: 'jul. 2019 – set. 2021',
+        takeaway:
+          'Criei uma biblioteca de componentes que reduziu o tempo de desenvolvimento em 35%.',
         metrics: [
           'Mais de 1.000 usuários por dia',
           'US$ 1 milhão por dia',
@@ -547,7 +480,7 @@ const pt: Messages = {
   about: {
     label: 'Sobre',
     kicker: 'Atmosfera',
-    text: 'Engenheiro Full Stack Sênior com sete anos em plataformas de consumo, e-commerce e serviços financeiros. Hoje construo uma plataforma escalável em que especialistas de domínio, não só engenheiros, criam agentes de IA que se comportam bem em produção. Trabalho do mesmo jeito: agentes de código planejam, implementam e testam, e harnesses e evals conferem tudo antes do merge. Moro em Madri.',
+    text: 'Sou Engenheiro Full Stack Sênior, com sete anos em produtos de consumo, e-⁠commerce e serviços financeiros. Gosto de software que mostra que funciona: páginas cuja velocidade dá para medir, agentes com cada turno verificado e mudanças que passam nas avaliações antes do merge.',
   },
   contact: {
     label: 'Contato',
@@ -555,14 +488,9 @@ const pt: Messages = {
     lede: 'Moro em Madri (CET). E-mail é o jeito mais rápido de falar comigo.',
   },
   footer: {
-    label: 'Rodapé',
-    kicker: 'Casa',
-    email: 'E-mail',
-    sections: 'Nesta página',
-    contact: 'Contato',
-    language: 'Idioma',
+    kicker: 'Em casa',
     top: 'Voltar ao topo',
-    built: 'Feito com React, TypeScript e WebGL.',
+    built: 'Feito com React, TypeScript e WebGL',
     city: 'Madri · 40,4° N, 3,7° O',
     earthLabel:
       'O lado noturno da Terra sobre a Península Ibérica, com as luzes das cidades e uma cidade marcada.',
