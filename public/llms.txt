@@ -35,8 +35,9 @@ Engineering pillars:
 - Valtech — Contract, Sep 2021 – May 2024. Clients: Good Eggs, M&M's Design Your Own. M&M's Design Your Own: 500K+ customizations a month in 12 countries; cut the configurator's image payload 65% and its API calls 50%. Good Eggs: web (React/Next.js) and mobile (React Native) for 7,000+ products. The Catalyst/LEAP design system cut site rollout times 40%.
 - Pacto — Contract, Jul 2019 – Sep 2021. 1,000+ daily users and USD 1M+/day in payments; component library that cut dev time 35%.
 
-## Projects
+## Personal and open-source projects
 
+- Work section: three production rows (InteractiveAI, Red Ventures, Valtech / M&M's), then a small "Personal & open source" footnote with Holdout and smart-date-input.
 - InteractiveAI: enterprise platform for building and running AI agents in production (see "Agent platform" above).
 - Holdout (in progress, private repository): a harness for coding agents. A lead agent delegates tasks to workers, each in its own process on a SQLite (WAL) message bus, and hidden evals grade what ships before merge (a naive solution must fail, a correct one must pass). TypeScript on Bun with an Ink chat TUI.
 - smart-date-input: open-source React/TypeScript date and time input that parses English natural language ("next friday 3pm"), with keyboard navigation, published on npm.

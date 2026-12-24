@@ -220,7 +220,7 @@
 }
 
 .work-row__descriptor {
-  max-width: 36ch;
+  max-width: 46ch;
   font-size: var(--text-lead);
   font-weight: 500;
   line-height: 1.35;
@@ -337,10 +337,67 @@
   transition-duration: var(--press-ms);
 }
 
-.work-row__links {
+/* Personal & open source: a quiet footnote under the production rows.
+   Hairline, muted kicker, one small line per project; no numerals. */
+.work-side {
+  max-width: var(--measure);
+  margin: clamp(24px, 3vw, 36px) auto 0;
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--bone-08);
+}
+
+.work-side__kicker {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-3);
+}
+
+.work-side__list {
+  list-style: none;
+  margin-top: 6px;
+}
+
+.work-side__item {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-24);
+  align-items: baseline;
+  gap: 2px var(--space-16);
+  padding: 8px 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--bone-3);
+}
+
+.work-side__name {
+  flex: none;
+  min-width: 9.5em;
+  font-weight: 600;
+  color: var(--bone-2);
+}
+
+.work-side__summary {
+  flex: 1 1 24ch;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.work-side__links {
+  display: inline-flex;
+  gap: var(--space-16);
+}
+
+.work-side__link {
+  color: var(--bone-2);
+  text-decoration: underline;
+  text-decoration-color: var(--bone-16);
+  text-underline-offset: 3px;
+}
+
+.work-side__link:hover {
+  color: var(--bone);
+  text-decoration-color: currentcolor;
 }
 
 @media (min-width: 900px) {

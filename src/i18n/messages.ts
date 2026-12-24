@@ -23,6 +23,10 @@ export interface ProjectCopy {
   since?: string;
 }
 
+export interface SideProjectCopy {
+  summary: string;
+}
+
 export interface PlatformStage {
   name: string;
   detail: string;
@@ -88,22 +92,42 @@ const en = {
           'Next.js and Python/FastAPI on Kubernetes, plus the production Copilot agent.',
         since: 'Since Mar 2026',
       },
-      holdout: {
-        tag: 'Coding-agent harness',
+      'red-ventures': {
+        tag: 'Energy marketplaces',
         descriptor:
-          'A lead agent delegates to isolated workers, and hidden evals grade what ships before merge.',
+          'Built energy e-commerce marketplaces (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), including Strata plan comparison, for millions of users a month.',
+        summary:
+          'Introduced trunk-based development (~40% faster dev) and led 2–⁠3 engineers.',
         figure: {
-          value: '8/8',
-          label: 'Correct fix on hidden checks; the naive one scores 3/8',
+          value: '~50–60%',
+          label: 'Faster site speed across energy marketplaces',
         },
       },
-      'smart-date-input': {
-        tag: 'Open source',
+      valtech: {
+        tag: 'Global commerce',
         descriptor:
-          'React date and time input that reads natural language, like “next friday 3pm”.',
-        figure: { value: 'npm', label: 'Published package' },
+          'M&M’s Design Your Own customizer across 12 countries: cut configurator image payload 65% and API calls 50%.',
+        summary:
+          'Plus the Good Eggs web and React Native app, 7,000+ products.',
+        figure: {
+          value: '500K+',
+          label: 'Customizations a month across 12 countries',
+        },
       },
     } as Record<string, ProjectCopy>,
+    side: {
+      kicker: 'Personal & open source',
+      items: {
+        holdout: {
+          summary:
+            'Coding-agent harness with hidden evals: 8/8 correct fixes vs 3/8 naive.',
+        },
+        'smart-date-input': {
+          summary:
+            'Natural-language React date and time input, like “next friday 3pm”.',
+        },
+      } as Record<string, SideProjectCopy>,
+    },
   },
   platform: {
     label: 'Agent platform',
@@ -350,20 +374,40 @@ const pt: Messages = {
           'Next.js e Python/FastAPI no Kubernetes, além do agente Copilot em produção.',
         since: 'Desde mar. 2026',
       },
-      holdout: {
-        tag: 'Harness de agentes de código',
+      'red-ventures': {
+        tag: 'Marketplaces de energia',
         descriptor:
-          'Um agente líder delega a workers isolados, e evals ocultos avaliam o que é entregue antes do merge.',
+          'Construí marketplaces de e-commerce de energia (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), incluindo o comparador de planos Strata, para milhões de usuários por mês.',
+        summary:
+          'Introduzi o trunk-based development (~40% mais rápido) e liderei 2–⁠3 engenheiros.',
         figure: {
-          value: '8/8',
-          label: 'Solução correta nos checks ocultos; a ingênua fica em 3/8',
+          value: '~50–60%',
+          label: 'Mais velocidade nos marketplaces de energia',
         },
       },
-      'smart-date-input': {
-        tag: 'Open source',
+      valtech: {
+        tag: 'E-commerce global',
         descriptor:
-          'Campo de data e hora em React que entende linguagem natural em inglês, como “next friday 3pm”.',
-        figure: { value: 'npm', label: 'Pacote publicado' },
+          'Personalizador M&M’s Design Your Own em 12 países: reduzi em 65% o peso das imagens do configurador e em 50% as chamadas de API.',
+        summary:
+          'Além do app web e React Native do Good Eggs, com mais de 7.000 produtos.',
+        figure: {
+          value: '500 mil+',
+          label: 'Personalizações por mês em 12 países',
+        },
+      },
+    },
+    side: {
+      kicker: 'Pessoal e open source',
+      items: {
+        holdout: {
+          summary:
+            'Harness de agentes de código com evals ocultos: 8/8 de acertos contra 3/8 da solução ingênua.',
+        },
+        'smart-date-input': {
+          summary:
+            'Campo de data e hora em React com linguagem natural; o parser entende apenas inglês (“next friday 3pm”).',
+        },
       },
     },
   },

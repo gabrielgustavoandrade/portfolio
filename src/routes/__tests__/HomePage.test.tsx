@@ -201,61 +201,91 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows three outcome-led projects without screenshots', () => {
-    renderHomePage();
+  it('shows three production rows, then a discreet personal/OSS strip', () => {
+    for (const [path, name, since, heads, kicker] of [
+      [
+        '/',
+        'Work',
+        'Since Mar 2026',
+        ['InteractiveAI', 'Red Ventures', 'Valtech · M&M’s'],
+        'Personal & open source',
+      ],
+      [
+        '/pt-BR/',
+        'Trabalhos',
+        'Desde mar. 2026',
+        ['InteractiveAI', 'Red Ventures', 'Valtech · M&M’s'],
+        'Pessoal e open source',
+      ],
+    ] as const) {
+      renderHomePage(path);
+      const work = screen.getByRole('region', { name });
+      const rows = within(work).getAllByRole('article');
+      expect(rows).toHaveLength(3);
+      expect(within(work).queryAllByRole('img')).toHaveLength(0);
+      expect(
+        rows.map(
+          (row) => within(row).getByRole('heading', { level: 3 }).textContent,
+        ),
+      ).toEqual(heads);
+      const [interactive, redVentures, valtech] = rows;
 
-    const work = screen.getByRole('region', { name: 'Work' });
-    const rows = within(work).getAllByRole('article');
-    expect(rows).toHaveLength(3);
-    expect(within(work).queryAllByRole('img')).toHaveLength(0);
-    expect(work.querySelector('img[src*="/images/work/"]')).toBeNull();
+      expect(interactive.querySelector('.work-row__since')).toHaveTextContent(
+        since,
+      );
+      expect(interactive.querySelector('.work-row__value')).toBeNull();
+      expect(interactive.textContent).toMatch(/Next\.js/);
+      expect(interactive.textContent).not.toMatch(/Node\.js/);
+      expect(redVentures.querySelector('.work-row__value')).toHaveTextContent(
+        '~50–60%',
+      );
+      expect(redVentures.textContent).toMatch(/SaveOnEnergy/);
+      expect(valtech.querySelector('.work-row__value')).toHaveTextContent(
+        /^500(K| mil)\+$/,
+      );
+      expect(valtech.textContent).toMatch(/65%/);
 
-    const [interactive, holdout, sdi] = rows;
-    expect(
-      rows.map(
-        (row) => within(row).getByRole('heading', { level: 3 }).textContent,
-      ),
-    ).toEqual(['InteractiveAI', 'Holdout', 'smart-date-input']);
+      // Holdout and smart-date-input are no longer main rows.
+      for (const row of rows) {
+        expect(row.textContent).not.toMatch(/Holdout|smart-date-input/);
+        expect(row.textContent).not.toMatch(/8\/8/);
+      }
+      expect(work.querySelectorAll('.work-row')).toHaveLength(3);
 
-    // A crisp index line, one quiet date, no giant "2026" numeral.
-    expect(interactive.textContent).toMatch(
-      /Enterprise platform for building and running AI agents in production/,
-    );
-    expect(interactive.textContent).toMatch(/Next\.js/);
-    expect(interactive.textContent).toMatch(/FastAPI/);
-    expect(within(interactive).getByText('Since Mar 2026')).toHaveClass(
-      'work-row__since',
-    );
-    expect(interactive.querySelector('.work-row__value')).toBeNull();
-    expect(interactive.textContent?.match(/2026/g)).toHaveLength(1);
-    expect(interactive.textContent).not.toMatch(/\bcurrent\b|\bnow\b/i);
-    expect(
-      interactive.querySelectorAll('.work-row__highlights li'),
-    ).toHaveLength(0);
-    // Work is an index: it does not repeat the Platform and Harness ledes.
-    for (const lede of [
-      'Domain experts and engineers author, govern, evaluate and observe AI agents',
-      'A harness for running coding agents as a team',
-    ]) {
-      expect(work.textContent).not.toContain(lede);
+      const side = work.querySelector('aside.work-side') as HTMLElement;
+      expect(side).not.toBeNull();
+      expect(side.querySelector('.work-side__kicker')).toHaveTextContent(
+        kicker,
+      );
+      const items = Array.from(side.querySelectorAll('.work-side__item'));
+      expect(items).toHaveLength(2);
+      expect(items[0]).toHaveTextContent('Holdout');
+      expect(items[0]).toHaveTextContent(/8\/8/);
+      expect(items[1]).toHaveTextContent('smart-date-input');
+      // No giant numerals, no display titles, no jump links in the strip.
+      expect(
+        side.querySelector('.work-row__value, .work-row__title'),
+      ).toBeNull();
+      expect(side.querySelectorAll('a[href^="#"]')).toHaveLength(0);
+      expect(
+        within(items[0] as HTMLElement).queryAllByRole('link'),
+      ).toHaveLength(0);
+      const links = within(items[1] as HTMLElement).getAllByRole('link');
+      expect(links.map((l) => l.getAttribute('href'))).toEqual([
+        'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
+        'https://github.com/gabrielgustavoandrade/smart-date-input',
+      ]);
+      // The strip comes after every production row.
+      expect(
+        rows[2].compareDocumentPosition(side) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      // Work stays an index: Platform and Harness ledes are not repeated.
+      expect(work.textContent).not.toContain(
+        'A harness for running coding agents as a team',
+      );
+      cleanup();
     }
-    expect(holdout.querySelector('.work-row__value')).toHaveTextContent('8/8');
-
-    expect(holdout.textContent).toMatch(/hidden evals/i);
-    expect(within(holdout).queryAllByRole('link')).toHaveLength(0);
-
-    expect(within(sdi).getByRole('link', { name: /npm/i })).toHaveAttribute(
-      'href',
-      'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
-    );
-    expect(
-      within(sdi)
-        .getAllByRole('link')
-        .every((link) => !link.getAttribute('href')?.startsWith('#')),
-    ).toBe(true);
-
-    // M&M's lives in Valtech's experience only.
-    expect(work.textContent).not.toMatch(/M&M/);
   });
 
   it('reads as one linear scroll: no in-page jump links in the body', () => {
@@ -271,7 +301,7 @@ describe('HomePage', () => {
     }
   });
 
-  it('drops the Open source section; smart-date-input is one Work row', () => {
+  it('drops the Open source section; smart-date-input appears once, in the Work footnote', () => {
     renderHomePage();
     expect(document.getElementById('projects')).toBeNull();
     expect(screen.queryByRole('region', { name: /open source/i })).toBeNull();

@@ -7,7 +7,6 @@ export function WorkRow({ project }: { project: Project }) {
   const copy = t.work.projects[project.slug];
   if (!copy) return null;
   const titleId = `work-${project.slug}`;
-  const hasLinks = Boolean(project.links?.length);
   const isCurrent = project.slug === 'interactive-ai';
   const { figure, since } = copy;
 
@@ -66,38 +65,20 @@ export function WorkRow({ project }: { project: Project }) {
         </p>
       ) : null}
 
-      {copy.highlights?.length || hasLinks ? (
+      {copy.highlights?.length ? (
         <div className="work-row__aside">
-          {copy.highlights?.length ? (
-            <ul
-              className="work-row__highlights"
-              aria-label={t.work.highlights}
-              data-r-group=""
-              data-r-stagger="60"
-            >
-              {copy.highlights.map((item) => (
-                <li key={item} data-r="wipe">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {hasLinks ? (
-            <div className="work-row__links" data-r-group="">
-              {project.links?.map((link) => (
-                <a
-                  key={link.url}
-                  className="text-link"
-                  href={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-r="rise"
-                >
-                  {link.label} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          ) : null}
+          <ul
+            className="work-row__highlights"
+            aria-label={t.work.highlights}
+            data-r-group=""
+            data-r-stagger="60"
+          >
+            {copy.highlights.map((item) => (
+              <li key={item} data-r="wipe">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
     </article>

@@ -26,23 +26,25 @@ export const SMART_DATE_INPUT_LINKS = {
   github: 'https://github.com/gabrielgustavoandrade/smart-date-input',
 } as const;
 
+/** Main WORK rows: real production work only. */
 export const projects: Project[] = [
-  {
-    slug: 'interactive-ai',
-    index: '01',
-    name: 'InteractiveAI',
-    lead: true,
-  },
-  {
-    slug: 'holdout',
-    index: '02',
-    name: 'Holdout',
-  },
+  { slug: 'interactive-ai', index: '01', name: 'InteractiveAI', lead: true },
+  { slug: 'red-ventures', index: '02', name: 'Red Ventures' },
+  { slug: 'valtech', index: '03', name: 'Valtech · M&M’s' },
+];
+
+export interface SideProject {
+  slug: string;
+  name: string;
+  links?: ProjectLink[];
+}
+
+/** Personal and open-source work: a discreet footnote under the main rows. */
+export const sideProjects: SideProject[] = [
+  { slug: 'holdout', name: 'Holdout' },
   {
     slug: 'smart-date-input',
-    index: '03',
     name: 'smart-date-input',
-    nowrapTitle: true,
     links: [
       { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
       { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },

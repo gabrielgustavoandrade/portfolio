@@ -151,7 +151,7 @@ describe('stage copy', () => {
   });
 
   it('is honest that the date parser reads English', () => {
-    expect(MESSAGES.pt.work.projects['smart-date-input'].descriptor).toMatch(
+    expect(MESSAGES.pt.work.side.items['smart-date-input'].summary).toMatch(
       /inglês/,
     );
   });
