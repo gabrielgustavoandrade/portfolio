@@ -48,14 +48,16 @@ describe('MawHero', () => {
     expect(container.querySelector('.maw-cue')).toHaveTextContent('Work');
   });
 
-  it('states the thesis under the role, in two masked lines', () => {
+  it('shows the stack right under the role, with no tagline', () => {
     const { container } = renderHero();
-    const thesis = container.querySelector('.maw-role-2');
-    expect(thesis).toHaveTextContent(
-      'Platforms where domain experts, not just engineers, build and run AI agents',
+    expect(container.querySelector('.maw-role-1')).toHaveTextContent(
+      'Senior Full Stack Engineer',
     );
-    expect(thesis?.querySelectorAll('.maw-mask')).toHaveLength(2);
-    expect(container).toHaveTextContent('React, TypeScript, Next.js, Python');
+    expect(container.querySelector('.maw-role-2')).toHaveTextContent(
+      'React, TypeScript, Next.js, Python',
+    );
+    expect(container.querySelectorAll('.maw-role')).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/not just|domain experts/i);
   });
 
   it('has a language group with EN and PT buttons', () => {
@@ -96,7 +98,7 @@ describe('MawHero', () => {
       screen.getByRole('navigation', { name: 'Principal' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Plataformas onde especialistas do negócio,'),
+      screen.getByText('React, TypeScript, Next.js, Python'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Português' })).toHaveAttribute(
       'aria-pressed',

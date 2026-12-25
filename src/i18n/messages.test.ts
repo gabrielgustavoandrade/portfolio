@@ -105,13 +105,14 @@ describe('stage copy', () => {
     }
   });
 
-  it('leads with the thesis: platforms where domain experts build agents', () => {
-    expect(MESSAGES.en.hero.thesis.join(' ')).toBe(
-      'Platforms where domain experts, not just engineers, build and run AI agents',
-    );
-    expect(MESSAGES.pt.hero.thesis.join(' ')).toBe(
-      'Plataformas onde especialistas do negócio, não só engenheiros, criam agentes de IA',
-    );
+  it('has a plain hero (role + stack, no tagline) and no "not just" copy', () => {
+    expect('thesis' in MESSAGES.en.hero).toBe(false);
+    expect('thesis' in MESSAGES.pt.hero).toBe(false);
+    for (const lang of LANGS) {
+      expect(JSON.stringify(MESSAGES[lang])).not.toMatch(
+        /not just|não só engenheiros|nao so engenheiros/i,
+      );
+    }
     expect(MESSAGES.en.hero.stack).toBe('React, TypeScript, Next.js, Python');
     for (const lang of LANGS) {
       const t = MESSAGES[lang];
@@ -187,7 +188,6 @@ describe('stage copy', () => {
   it('reads as natural pt-BR, with little English jargon', () => {
     const pt = JSON.stringify(MESSAGES.pt);
     for (const phrase of [
-      'especialistas do negócio',
       'modulares',
       'escopo restrito',
       'por um barramento',

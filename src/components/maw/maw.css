@@ -11,15 +11,12 @@
   --maw-rs: 16.5px;
   --maw-l1: 26px;
   --maw-l2: 25px;
-  --maw-l3: 25px;
   --maw-cg: 14px;
   --maw-ch: 42px;
-  /* role, the two thesis lines, the stack line, the cue */
+  /* role, the stack line, the cue */
   --maw-mh: calc(
     var(--maw-l1) +
-    var(--maw-l2) *
-    2 +
-    var(--maw-l3) +
+    var(--maw-l2) +
     var(--maw-cg) +
     var(--maw-ch)
   );
@@ -348,16 +345,9 @@
   font-weight: 700;
   color: var(--bone);
 }
-/* The thesis: two masked lines, one sentence. */
 .maw .maw-role-2 {
-  height: calc(var(--maw-l2) * 2);
+  height: var(--maw-l2);
   line-height: var(--maw-l2);
-  font-weight: 400;
-  color: var(--bone-2);
-}
-.maw .maw-role-3 {
-  height: var(--maw-l3);
-  line-height: var(--maw-l3);
   font-weight: 400;
   color: var(--bone-2);
 }
@@ -446,7 +436,6 @@
     --maw-rs: 19.5px;
     --maw-l1: 29px;
     --maw-l2: 28px;
-    --maw-l3: 28px;
     --maw-cg: 15px;
     --maw-ch: 46px;
     --maw-bm: 6.8svh;
@@ -463,8 +452,7 @@
     margin-right: 16px;
     font-size: 18px;
   }
-  .maw .maw-role-2,
-  .maw .maw-role-3 {
+  .maw .maw-role-2 {
     font-size: 18px;
   }
   .maw .maw-cue {

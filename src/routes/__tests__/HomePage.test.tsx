@@ -107,7 +107,7 @@ describe('HomePage', () => {
     window.localStorage.clear();
   });
 
-  it('renders the Maw hero with name, thesis and controls, no section menu', () => {
+  it('renders the Maw hero with name, role and stack, no tagline, no section menu', () => {
     renderHomePage();
 
     expect(
@@ -117,12 +117,12 @@ describe('HomePage', () => {
     expect(hero).not.toBeNull();
     for (const role of [
       'Senior Full Stack Engineer',
-      'Platforms where domain experts, not just engineers, build and run AI agents',
       'React, TypeScript, Next.js, Python',
     ]) {
       expect(hero?.textContent).toContain(role);
     }
     expect(hero?.textContent).not.toMatch(/in production/i);
+    expect(document.body.textContent).not.toMatch(/not just/i);
     // One way in: the Work cue under the hero, plus the GA home link.
     expect(
       Array.from(hero?.querySelectorAll('a') ?? []).map((a) =>
@@ -775,7 +775,10 @@ describe('HomePage', () => {
         screen.getByRole('region', { name: 'Contato' }).textContent,
       ).toContain('Moro em Madri (CET).');
       expect(document.querySelector('header.maw')).toHaveTextContent(
-        'Plataformas onde especialistas do negócio, não só engenheiros, criam agentes de IA',
+        'Engenheiro Full Stack Sênior',
+      );
+      expect(document.body.textContent).not.toMatch(
+        /não só engenheiros|not just/i,
       );
       expect(pageText(['#contact'])).not.toMatch(/madri/i);
       expect(footer.textContent).toContain('Voltar ao topo');

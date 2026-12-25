@@ -1,10 +1,10 @@
 # Gabriel Andrade
 
-> Gabriel Andrade is a Senior Full Stack Engineer building platforms where domain experts, not just engineers, build and run AI agents. React, TypeScript, Next.js, Python.
+> Gabriel Andrade is a Senior Full Stack Engineer building AI agent platforms and production web apps. React, TypeScript, Next.js, Python.
 
 Senior Full Stack Engineer with seven years across consumer products, e-commerce and financial services. He likes software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge. Based in Madrid (CET).
 
-The site is available in English (https://andradegabriel.com/) and Brazilian Portuguese (https://andradegabriel.com/pt-BR/). The Portuguese hero line reads: "Plataformas onde especialistas do negócio, não só engenheiros, criam agentes de IA".
+The site is available in English (https://andradegabriel.com/) and Brazilian Portuguese (https://andradegabriel.com/pt-BR/).
 
 Page order (one linear scroll, no in-page jump menu): Work, Agent platform (what he builds at InteractiveAI), Agent harness (Holdout, a personal project: how he works), Experience, About, Contact.
 

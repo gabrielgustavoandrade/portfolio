@@ -54,7 +54,7 @@ const en = {
   meta: {
     title: 'Gabriel Andrade — Senior Full Stack Engineer',
     description:
-      'Gabriel Andrade is a Senior Full Stack Engineer in Madrid. He builds platforms where domain experts, not just engineers, build and run AI agents, with React, TypeScript, Next.js and Python.',
+      'Gabriel Andrade is a Senior Full Stack Engineer in Madrid. He builds AI agent platforms and production web apps with React, TypeScript, Next.js and Python.',
   },
   skipLink: 'Skip to main content',
   nav: {
@@ -69,11 +69,6 @@ const en = {
   },
   hero: {
     role: 'Senior Full Stack Engineer',
-    /** The thesis, in two hero lines (read as one sentence). */
-    thesis: [
-      'Platforms where domain experts,',
-      'not just engineers, build and run AI agents',
-    ],
     stack: 'React, TypeScript, Next.js, Python',
     pause: 'Pause motion',
     resume: 'Resume motion',
@@ -299,7 +294,7 @@ const pt: Messages = {
   meta: {
     title: 'Gabriel Andrade — Engenheiro Full Stack Sênior',
     description:
-      'Gabriel Andrade é Engenheiro Full Stack Sênior em Madri. Constrói plataformas onde especialistas do negócio, não só engenheiros, criam e operam agentes de IA, com React, TypeScript, Next.js e Python.',
+      'Gabriel Andrade é Engenheiro Full Stack Sênior em Madri. Constrói plataformas de agentes de IA e aplicações web em produção com React, TypeScript, Next.js e Python.',
   },
   skipLink: 'Pular para o conteúdo principal',
   nav: {
@@ -313,10 +308,6 @@ const pt: Messages = {
   },
   hero: {
     role: 'Engenheiro Full Stack Sênior',
-    thesis: [
-      'Plataformas onde especialistas do negócio,',
-      'não só engenheiros, criam agentes de IA',
-    ],
     stack: 'React, TypeScript, Next.js, Python',
     pause: 'Pausar movimento',
     resume: 'Retomar movimento',

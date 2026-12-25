@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { type Lang, MESSAGES } from '../../i18n/messages';
 import { loadMawScripts } from './loadScript';
@@ -122,7 +122,7 @@ export function MawHero(_props: { reducedMotion: boolean }) {
     runtimeRef.current?.setPaused(next);
   };
 
-  const { role, thesis, stack } = shown.hero;
+  const { role, stack } = shown.hero;
 
   return (
     <header id="top" className="maw" data-intro="pending" ref={rootRef}>
@@ -222,19 +222,7 @@ export function MawHero(_props: { reducedMotion: boolean }) {
               <span className="maw-t">{role}</span>
             </span>
           </p>
-          {/* The thesis: one sentence on two masked lines (each rises on its
-              own); the space between them keeps the text one sentence. */}
           <p className="maw-role maw-role-2">
-            {thesis.map((line, i) => (
-              <Fragment key={line}>
-                {i > 0 ? ' ' : null}
-                <span className="maw-mask">
-                  <span className="maw-t">{line}</span>
-                </span>
-              </Fragment>
-            ))}
-          </p>
-          <p className="maw-role maw-role-3">
             <span className="maw-mask">
               <span className="maw-t">{stack}</span>
             </span>
