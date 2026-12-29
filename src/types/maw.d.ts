@@ -4,6 +4,8 @@
  * Only the surface the hero actually uses is described.
  */
 
+import type { ShotPose } from '../components/maw/shot';
+
 export type GsapVars = Record<string, unknown>;
 
 export interface GsapTween {
@@ -60,13 +62,24 @@ export interface MawRect {
 }
 
 export interface MawApi {
-  cam: { zoom: number; el: number; az: number; glow: number };
+  cam: {
+    zoom: number;
+    el: number;
+    az: number;
+    glow: number;
+    x: number;
+    y: number;
+    expo: number;
+  };
+  /** Scroll camera, composed on top of `cam`. */
+  shot: ShotPose;
   paused: boolean;
   onPause: ((paused: boolean) => void) | null;
   onRestore?: (() => void) | null;
   measure?: (() => void) | null;
   ready: Promise<unknown>;
   rects: MawRect[];
+  rectDy: number;
   init(canvas: HTMLCanvasElement, options?: { preserve?: boolean }): boolean;
   setPaused(paused: boolean): void;
   resize(cssW: number, cssH: number, dpr: number, scale: number): void;

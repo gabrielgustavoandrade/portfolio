@@ -4,11 +4,13 @@
  * ui.js (intro timeline, pause button, pills, text swap).
  *
  * Differences from the prototype are intentional: everything is scoped to the
- * hero root, the loop sleeps while the hero is off screen, language state
+ * hero root, the scene stays fixed behind Work and scroll flies the camera
+ * (shot.ts), the loop sleeps once that shot has gone black, language state
  * lives in React, and start() is idempotent and fully reversible (destroy).
  */
 import type { Lang } from '../../i18n/messages';
 import type { GsapTimeline, GsapTween } from '../../types/maw';
+import { heroTextAlpha, REST, shotAt, shotEnd } from './shot';
 
 export interface MawRuntimeOptions {
   root: HTMLElement;
@@ -191,6 +193,9 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     MAW.cam.zoom = 1;
     MAW.cam.el = 0;
     MAW.cam.az = 0;
+    MAW.cam.x = 0;
+    MAW.cam.y = 0;
+    MAW.cam.expo = 1;
   }
 
   function buildIntro(): GsapTimeline {
@@ -209,9 +214,13 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     gsap.set(cueLine, { scaleX: 0 });
     gsap.set(arrow, { opacity: 0, x: -10 });
     gsap.set(list(langEl, pauseEl), { autoAlpha: 0, scale: 0.8 });
-    MAW.cam.zoom = 0.86;
-    MAW.cam.el = 7;
-    MAW.cam.az = -7;
+    // right up against the ring, in the dark
+    MAW.cam.zoom = 2.1;
+    MAW.cam.el = -4.5;
+    MAW.cam.az = 0;
+    MAW.cam.x = 0.12;
+    MAW.cam.y = 0.065;
+    MAW.cam.expo = 0;
     root.removeAttribute('data-intro');
 
     const tl = gsap.timeline({
@@ -224,9 +233,13 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       },
     });
 
-    tl.to(MAW.cam, { zoom: 1, duration: 3.2, ease: 'expo.out' }, 0);
-    tl.to(MAW.cam, { el: 0, duration: 3.2, ease: 'power4.out' }, 0);
-    tl.to(MAW.cam, { az: 0, duration: 3.2, ease: 'power4.out' }, 0);
+    // light comes up on the ring, then one pull-back; the name lands on it
+    tl.to(MAW.cam, { expo: 1, duration: 0.8, ease: 'power2.out' }, 0);
+    tl.to(
+      MAW.cam,
+      { zoom: 1, el: 0, x: 0, y: 0, duration: 3, ease: 'power3.inOut' },
+      0.1,
+    );
 
     const letterTo = {
       yPercent: 0,
@@ -237,8 +250,8 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       ease: 'expo.out',
       clearProps: 'transform',
     };
-    tl.to(chA, { stagger: 0.045, ...letterTo }, 0.1);
-    tl.to(chB, { stagger: { each: 0.045, from: 'end' }, ...letterTo }, 0.35);
+    tl.to(chA, { stagger: 0.045, ...letterTo }, 1.1);
+    tl.to(chB, { stagger: { each: 0.045, from: 'end' }, ...letterTo }, 1.3);
 
     tl.to(
       roles,
@@ -249,7 +262,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.1,
         clearProps: 'transform',
       },
-      1.15,
+      1.9,
     );
     tl.to(
       cueT,
@@ -259,7 +272,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         ease: 'power4.out',
         clearProps: 'transform',
       },
-      1.5,
+      2.15,
     );
     tl.to(
       arrow,
@@ -270,12 +283,12 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       },
-      1.65,
+      2.3,
     );
     tl.to(
       cueLine,
       { scaleX: 1, duration: 0.8, ease: 'expo.inOut', clearProps: 'transform' },
-      1.75,
+      2.4,
     );
 
     tl.to(
@@ -287,7 +300,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.06,
         clearProps: 'transform',
       },
-      1.7,
+      2.2,
     );
     tl.to(
       list(langEl, pauseEl),
@@ -299,7 +312,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.08,
         clearProps: 'transform,opacity,visibility',
       },
-      2.2,
+      2.35,
     );
 
     intro = tl;
@@ -394,6 +407,49 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   let floor = 1;
   let dpr = 1;
 
+  /* ---------- the continuous shot: scroll flies the camera from here into Work ---------- */
+  const name = $('.maw-name');
+  const meta = $('.maw-meta');
+  const geo = { hero: 0, work: 0 };
+  let shotY = 0; // smoothed scroll position
+  const shotOn = () => webgl && !reduce.matches;
+  const scrollTarget = () =>
+    Math.min(Math.max(0, window.scrollY), shotEnd(geo) || 0);
+  function measureShot() {
+    const work = document.getElementById('work');
+    geo.hero = root.offsetHeight;
+    geo.work = work ? work.getBoundingClientRect().top + window.scrollY : 0;
+  }
+  /** The scene still has something to show at this scroll position. */
+  const active = () =>
+    shotOn() && geo.work > 0
+      ? Math.min(scrollTarget(), shotY) < shotEnd(geo) - 1
+      : inView;
+  function stepShot(dt: number, snap = false) {
+    if (!shotOn() || !geo.work) {
+      Object.assign(MAW.shot, REST);
+      MAW.rectDy = 0;
+      for (const el of [name, meta]) el?.style.removeProperty('opacity');
+      return;
+    }
+    const to = scrollTarget();
+    // Wheel steps are eased; a jump (reload, End key) is not flown through.
+    if (snap || Math.abs(to - shotY) > geo.hero * 2) shotY = to;
+    else shotY += (to - shotY) * (1 - Math.exp(-dt * 12));
+    if (Math.abs(to - shotY) < 0.3) shotY = to;
+    const phone = window.innerWidth / window.innerHeight < 0.95;
+    Object.assign(MAW.shot, shotAt(shotY, geo, phone));
+    MAW.rectDy = -window.scrollY;
+    const a = heroTextAlpha(window.scrollY, geo.hero).toFixed(3);
+    for (const el of [name, meta]) {
+      if (el && el.style.opacity !== a) el.style.opacity = a;
+    }
+  }
+  const showCanvas = (v: boolean) => {
+    const to = v ? '' : 'hidden';
+    if (canvas.style.visibility !== to) canvas.style.visibility = to;
+  };
+
   const setRunning = (v: boolean) => {
     const s = v ? 'true' : 'false';
     if (root.dataset.mawRunning !== s) root.dataset.mawRunning = s;
@@ -401,7 +457,12 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   setRunning(false);
 
   function kick() {
-    if (destroyed || capture || !inView || raf || document.hidden) return;
+    if (destroyed || capture || raf || document.hidden) return;
+    if (!active()) {
+      showCanvas(!shotOn());
+      return;
+    }
+    showCanvas(true);
     raf = requestAnimationFrame(tick);
     setRunning(true);
   }
@@ -491,6 +552,8 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     // sky is dimmed under small text only; the text itself is never touched
     const rects: typeof MAW.rects = [];
     const o = canvas.getBoundingClientRect();
+    // the fixed canvas does not scroll with the text: keep page positions
+    const page = shotOn() ? window.scrollY : 0;
     const defs: Array<[string, number]> = [
       ['[data-quiet="roles"]', 0.62],
       ['[data-quiet="nav"]', 0.5],
@@ -503,7 +566,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       const r = el.getBoundingClientRect();
       rects.push({
         x: r.left - o.left,
-        y: r.top - o.top,
+        y: r.top - o.top + page,
         w: r.width,
         h: r.height,
         k,
@@ -519,6 +582,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   function fit() {
     const r = canvas.getBoundingClientRect();
     MAW.resize(r.width, r.height, dpr, scale);
+    measureShot();
     skip = 6; // never judge the frames right after a resize
     acc = [];
     fast = 0;
@@ -542,6 +606,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   function frame(dt: number, moving: boolean) {
     if (moving) simT += dt;
     spring(dt);
+    stepShot(dt);
     const d = drift(simT);
     if (webgl) MAW.render(simT, cam.az + d[0], cam.el + d[1], dt);
   }
@@ -608,6 +673,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   }
   const busy = () =>
     held ||
+    (shotOn() && geo.work > 0 && scrollTarget() !== shotY) ||
     MAW.fading() ||
     Math.abs(cam.taz - cam.az) +
       Math.abs(cam.tel - cam.el) +
@@ -683,7 +749,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         fast = 0;
         kick();
       } else if (!inView && was) {
-        stopLoop();
+        if (!active()) stopLoop();
         hx = 0;
         hy = 0;
         restTarget();
@@ -692,6 +758,15 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     io.observe(root);
     cleanups.push(() => io.disconnect());
   }
+
+  // The tick also stops by itself once the shot has gone black (see kick).
+  if (!capture) on(window, 'scroll', kick);
+  cleanups.push(() => {
+    Object.assign(MAW.shot, REST);
+    MAW.rectDy = 0;
+    showCanvas(true);
+    for (const el of [name, meta]) el?.style.removeProperty('opacity');
+  });
 
   /* ---------- start ---------- */
   scale = pickScale();
@@ -834,6 +909,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       simT = t;
       tl.pause();
       tl.totalTime(Math.min(t, tl.duration()), true);
+      stepShot(0, true); // the frame matches the scroll position
       const d = drift(t);
       if (webgl) MAW.render(t, cam.az + d[0], cam.el + d[1], 0);
       MAW.finish();
@@ -883,6 +959,14 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     void fonts.then(() => {
       if (!destroyed) measure();
     });
+    return api;
+  }
+
+  // Reloaded further down the page: no intro to play off screen.
+  if (webgl && window.scrollY > geo.hero * 0.5) {
+    showStatic();
+    stepShot(0, true);
+    kick();
     return api;
   }
 

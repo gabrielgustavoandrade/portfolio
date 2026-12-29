@@ -4,7 +4,8 @@
   var S = window.MAW_SHADERS, PI = Math.PI, BC = 1.5 * Math.sqrt(3), RAD = PI / 180;
 
   var MAW = window.MAW = {
-    cam: { zoom: 1, el: 0, az: 0, glow: 1 },   // offsets tweened by the intro timeline
+    cam: { zoom: 1, el: 0, az: 0, glow: 1, x: 0, y: 0, expo: 1 },   // offsets tweened by the intro timeline
+    shot: { zoom: 1, el: 0, az: 0, x: 0, y: 0, sky: 1, push: 1, expo: 1 },   // scroll camera (shot.ts), on top of cam
     paused: false, onPause: null,
     setPaused: function (v) { MAW.paused = !!v; if (MAW.onPause) MAW.onPause(MAW.paused); }
   };
@@ -215,6 +216,7 @@
     for (var i = 0; i < 7 && Math.min(cw, ch) > 5; i++) { chain.push({ d: mkRT(cw, ch), u: mkRT(cw, ch) }); cw = Math.max(1, cw >> 1); ch = Math.max(1, ch >> 1); }
   };
   MAW.rects = [];   // css-px rects of small text; the sky is dimmed behind them
+  MAW.rectDy = 0;   // moves them with the page while the scene stays fixed
 
   function fadeStep(dt) {
     [['sky', 'skyOn'], ['gal', 'galOn'], ['earth', 'earthOn']].forEach(function (k) { if (fade[k[1]]) fade[k[0]] = Math.min(1, fade[k[0]] + dt / .7); });
@@ -227,13 +229,13 @@
   MAW.render = function (t, az, el, dt) {
     if (!gl || gl.isContextLost() || !rt) return;
     fadeStep(dt || 0);
-    var L = MAW.layout(), cam = MAW.cam, A = (az + cam.az) * RAD, E = (el + cam.el) * RAD;
+    var L = MAW.layout(), cam = MAW.cam, sh = MAW.shot, A = (az + cam.az + sh.az) * RAD, E = (el + cam.el + sh.el) * RAD;
     var sA = Math.sin(A), cA = Math.cos(A), sE = Math.sin(E), cE = Math.cos(E);
     var C = [sA * cE, sE, cA * cE], R = [cA, 0, -sA], U = cross(C, R);
     var Bz = basis(L), N = Bz.N, E1 = Bz.E1, E2 = Bz.E2;
     var K = Math.tan(Math.asin(BC * Math.sqrt(1 - 1 / D) / D));
-    var shadowCss = (L.shadowBy === 'w' ? Math.min(size.cssW * L.shadow, size.cssH * L.shadowH) : Math.min(size.cssH * L.shadow, size.cssW * .125)) * cam.zoom;
-    var cx = .5, cy = 1 - L.cy, k = size.sh / size.cssH, kOut = size.h / size.cssH;
+    var shadowCss = (L.shadowBy === 'w' ? Math.min(size.cssW * L.shadow, size.cssH * L.shadowH) : Math.min(size.cssH * L.shadow, size.cssW * .125)) * cam.zoom * sh.zoom;
+    var cx = .5 + cam.x + sh.x, cy = 1 - (L.cy + cam.y + sh.y), k = size.sh / size.cssH, kOut = size.h / size.cssH;
 
     gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(0);
     var u = use('SCENE');
@@ -247,7 +249,7 @@
     gl.uniform4f(u.uPo, (n0 * .381) % 1, (n0 * .618) % 1, (n1 * .381 + .5) % 1, (n1 * .618 + .37) % 1);
     gl.uniform1f(u.uTime, t); gl.uniform1f(u.uOut, L.outer); gl.uniform1f(u.uDust, L.dust); gl.uniform1f(u.uLensK, L.lensK); gl.uniform1f(u.uEarthK, L.earthK);
     gl.uniform1f(u.uGlow, cam.glow); gl.uniform1f(u.uEnc, half ? 0 : 1); gl.uniform1f(u.uStarGain, Math.pow(Math.min(1, size.sh / size.h), 1.3)); // smaller buffer, bigger star image: keep the flux
-    gl.uniform1f(u.uSkyOn, fade.sky); gl.uniform1f(u.uGalOn, fade.gal); gl.uniform1f(u.uEarthOn, fade.earth);
+    gl.uniform1f(u.uSkyOn, fade.sky * sh.sky); gl.uniform1f(u.uGalOn, fade.gal); gl.uniform1f(u.uEarthOn, fade.earth);
     // sky placement
     var dir = function (x, y) { return norm([x * K, y * K, -1]); };
     var frame = function (d, roll) {
@@ -271,10 +273,14 @@
     gl.uniformMatrix3fv(u.uMW, false, [].concat(col[0], col[1], col[2]));
     // Earth: lit from the hole, so the day side always faces the disk
     var e = L.earth, es = L.skyK * (1 + (L.skyK - 1) * .06), eh = (e.hold || 0) / K;
-    var ex = e.edge == null ? e.x : Math.min(e.far, Math.max(e.x, size.cssW / 2 / (shadowCss / cam.zoom) - e.edge));
-    var ed = dir(ex * es - eh * A, e.y * es - eh * E), ef = frame(ed, 0), el2 = Math.hypot(ex, e.y);
+    var ex = e.edge == null ? e.x : Math.min(e.far, Math.max(e.x, size.cssW / 2 / (shadowCss / (cam.zoom * sh.zoom)) - e.edge)) * sh.push, ey = e.y * sh.push;
+    var ed = dir(ex * es - eh * A, ey * es - eh * E), ef = frame(ed, 0), el2 = Math.hypot(ex, ey);
+    // the scroll camera carries the Earth along, so `push` alone moves it out of frame
+    var sa = Math.sin(sh.az * RAD), sc1 = Math.cos(sh.az * RAD), se = Math.sin(sh.el * RAD), ce = Math.cos(sh.el * RAD);
+    var turn = function (v) { var y = ce * v[1] + se * v[2], z = -se * v[1] + ce * v[2]; return [sc1 * v[0] + sa * z, y, -sa * v[0] + sc1 * z]; };
+    ed = turn(ed); ef = [turn(ef[0]), turn(ef[1])];
     gl.uniform3fv(u.uEd, ed); gl.uniform3fv(u.uEx, ef[0]); gl.uniform3fv(u.uEy, ef[1]); gl.uniform1f(u.uErad, e.r * K * (1 + (L.skyK - 1) * .65));
-    gl.uniform3fv(u.uEl, norm([-ex / el2, -e.y / el2, -.16]));
+    gl.uniform3fv(u.uEl, norm([-ex / el2, -ey / el2, -.16]));
     var lon = (e.lon + t * .9) * RAD, lat = e.lat * RAD, ti = e.tilt * RAD;
     var rot = function (v) { // view -> tilt -> latitude -> longitude
       var x = Math.cos(ti) * v[0] + Math.sin(ti) * v[1], y = -Math.sin(ti) * v[0] + Math.cos(ti) * v[1], z = v[2];
@@ -303,10 +309,10 @@
     u = use('COMP');
     bind(u, 'uT', 0, rt.t); bind(u, 'uB', 1, up.t);
     gl.uniform2f(u.uRes, size.w, size.h); gl.uniform2f(u.uTRes, rt.w, rt.h); gl.uniform2f(u.uCenter, cx * size.w, cy * size.h);
-    gl.uniform1f(u.uS, shadowCss * kOut); gl.uniform1f(u.uEnc, half ? 0 : 1); gl.uniform1f(u.uBloom, .12); gl.uniform1f(u.uExpo, 1);
+    gl.uniform1f(u.uS, shadowCss * kOut); gl.uniform1f(u.uEnc, half ? 0 : 1); gl.uniform1f(u.uBloom, .12); gl.uniform1f(u.uExpo, cam.expo * sh.expo);
     gl.uniform1f(u.uSeed, Math.floor(t * 24) % 97); gl.uniform1f(u.uFeather, 70 * kOut);
     var rc4 = new Float32Array(16), rk = new Float32Array(4);
-    MAW.rects.slice(0, 4).forEach(function (q, j) { rc4.set([(q.x + q.w / 2) * kOut, size.h - (q.y + q.h / 2) * kOut, q.w / 2 * kOut, q.h / 2 * kOut], j * 4); rk[j] = q.k; });
+    MAW.rects.slice(0, 4).forEach(function (q, j) { rc4.set([(q.x + q.w / 2) * kOut, size.h - (q.y + MAW.rectDy + q.h / 2) * kOut, q.w / 2 * kOut, q.h / 2 * kOut], j * 4); rk[j] = q.k; });
     gl.uniform4fv(u.uRect, rc4); gl.uniform1fv(u.uRectK, rk);
     draw(null, size.w, size.h); log('frame ' + t.toFixed(2));
   };

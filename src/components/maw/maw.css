@@ -14,12 +14,7 @@
   --maw-cg: 14px;
   --maw-ch: 42px;
   /* role, the stack line, the cue */
-  --maw-mh: calc(
-    var(--maw-l1) +
-    var(--maw-l2) +
-    var(--maw-cg) +
-    var(--maw-ch)
-  );
+  --maw-mh: calc(var(--maw-l1) + var(--maw-l2) + var(--maw-cg) + var(--maw-ch));
   --maw-ngap: 14px;
   --maw-navfs: 13px;
   --maw-navgap: 12px;
@@ -31,7 +26,7 @@
   /* biome-ignore lint/suspicious/noDuplicateProperties: vh fallback */
   height: 100svh;
   overflow: clip;
-  background: #000 url(/maw/poster-phone.webp) 50% 0 / cover no-repeat;
+  background: #000;
   color: var(--bone);
   font-family:
     "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -67,9 +62,30 @@
     #000 100%
   );
 }
+/* The still composition, under the canvas: seen without WebGL2, with reduced
+   motion, or (faded in late) when the scripts take long. The opening shot
+   starts from black, so the still must not flash before it. */
+.maw::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url(/maw/poster-phone.webp) 50% 0 / cover no-repeat;
+}
 @media (min-aspect-ratio: 19 / 20) {
-  .maw {
+  .maw::before {
     background-image: url(/maw/poster-desk.webp);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maw[data-intro="pending"]::before {
+    animation: maw-still 0.8s ease 1.4s both;
+  }
+}
+@keyframes maw-still {
+  from {
+    opacity: 0;
   }
 }
 
@@ -475,4 +491,48 @@
 .maw[data-capture] *::before,
 .maw[data-capture] *::after {
   transition: none !important;
+}
+
+/* ---------- the continuous shot (shot.ts) ----------
+   With WebGL and motion allowed the scene stays fixed behind the page and
+   scroll flies the camera from the hero into Work. Everything else (no WebGL,
+   no JS, reduced motion) keeps the hero as a closed frame and the old art. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .maw:not([data-webgl="false"]) .maw-canvas {
+    position: fixed;
+  }
+  .maw:not([data-webgl="false"])::after,
+  .maw:not([data-webgl="false"]) + .voyage .work__art,
+  .maw:not([data-webgl="false"]) + .voyage .sky__ember {
+    display: none;
+  }
+  .maw:not([data-webgl="false"]) + .voyage {
+    background: transparent;
+  }
+  /* Room for the pull-away, with nothing over it. */
+  .maw:not([data-webgl="false"]) + .voyage .journey {
+    padding-block-start: 56svh;
+  }
+  /* "Work" lands with the title under the hole, not past it. */
+  .maw:not([data-webgl="false"]) + .voyage .work {
+    scroll-margin-top: 50svh;
+  }
+  /* The amber wash gives way to the real light; this only quiets the scene
+     behind the rows. */
+  .maw:not([data-webgl="false"]) + .voyage .tone-departure::before {
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0.5) 34svh,
+      rgba(0, 0, 0, 0.72) 70svh,
+      rgba(0, 0, 0, 0.72) calc(100% - 40svh),
+      rgba(0, 0, 0, 0) 100%
+    );
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  /* The scene has its own stars; the page sky takes over as it fades. */
+  .maw:not([data-webgl="false"]) + .voyage .sky__canvas {
+    opacity: clamp(0, calc((var(--leg, 9) - 0.35) * 2.5), 1);
+  }
 }
