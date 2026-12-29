@@ -1,6 +1,7 @@
 """Renders the ringed planet of Agent Platform (public/deep/orbit-planet.webp).
 
-    python3 scripts/planet/render.py public/deep
+    python3 scripts/planet/render.py public/deep          # the still
+    python3 scripts/planet/render.py public/deep --maps   # for the live one
 
 Needs numpy, scipy and Pillow. Entirely procedural: no source images. The ring
 plane (TILT) is shared with src/components/platform/orbit.ts, so the orbit
@@ -49,6 +50,33 @@ DEN *= (1 - ss(2.36, 2.41, U)) * (1 - np.exp(-((U - 2.27) / .006) ** 2) * .8)
 COL = np.stack([np.interp(U, [1.32, 1.6, 2.0, 2.4], q) for q in ([.55, .98, 1.0, .72], [.33, .72, .80, .52], [.18, .44, .56, .36])], -1)
 # one screen pixel of the foreshortened ring covers many strands: pre-average
 DENS = gaussian_filter1d(DEN, 5)
+
+# the same maps for the live version (platform/planetGl.ts)
+if '--maps' in sys.argv:
+    # storms: the bands curl around them, so the turning can be followed
+    yy, xx = np.mgrid[0:TH, 0:TW].astype(F)
+    sx, sy, add = xx.copy(), yy.copy(), np.zeros_like(xx)
+    rng = np.random.default_rng(21)
+    storms = [(900, 1235, 215, 82, -2.3), (2900, 760, 120, 40, 1.5), (2050, 1420, 86, 34, 1.7)]
+    storms += [(rng.uniform(0, TW), 1500 + rng.uniform(-14, 14), 46, 22, 1.8) for _ in range(9)]
+    storms += [(rng.uniform(0, TW), rng.uniform(560, 1300), 40, 17, rng.choice([-1.3, 1.5])) for _ in range(12)]
+    for cx, cy, rx, ry, v in storms:
+        dx = (xx - cx + TW / 2) % TW - TW / 2
+        dy = yy - cy
+        e = np.sqrt((dx / rx) ** 2 + (dy / ry) ** 2)
+        a = 4.2 * np.exp(-(e / .85) ** 2)
+        ca, sa = np.cos(a), np.sin(a)
+        u, w = dx / rx, dy / ry
+        sx += (u * ca - w * sa - u) * rx
+        sy += (u * sa + w * ca - w) * ry
+        add += v * np.exp(-(e / .72) ** 4) - v * .55 * np.exp(-((e - 1.12) / .2) ** 2)
+    T2 = map_coordinates(TEX, [sy, sx % TW], order=1, mode='nearest') * (1 - .35 * np.clip(np.abs(add), 0, 1)) + add
+    b = np.clip(ss(-1.7, 1.7, T2.reshape(TH // 2, 2, TW // 2, 2).mean((1, 3))) * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(b, 'L').save(os.path.join(sys.argv[1], 'planet-bands.webp'), quality=80, method=6)
+    r = np.concatenate([COL, DENS[:, None]], -1)[::2]
+    # colour and density on two rows: alpha would premultiply the colour away
+    rows = np.stack([r[:, :3], np.repeat(r[:, 3:], 3, 1)])
+    Image.fromarray(np.clip(rows * 255 + .5, 0, 255).astype(np.uint8), 'RGB').save(os.path.join(sys.argv[1], 'planet-ring.png'))
 
 
 def ring(rr):
@@ -103,6 +131,8 @@ def strip(y0, y1):
 
 out = np.concatenate([strip(a, min(H, a + STRIP)) for a in range(0, H, STRIP)], 0)
 img, al = out[..., :3], out[..., 3]
+if '--maps' in sys.argv:   # the live planet draws no bloom: keep only that
+    img, al = img * 0, al * 0
 for s, w in ((14, .30), (60, .16)):
     img = img + gaussian_filter(np.clip(out[..., :3] - .5, 0, 4), (s, s, 0)) * w
 v = img * .85
@@ -113,5 +143,8 @@ edge = ss(0, 40, np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - y
 al = np.maximum(al, np.clip(v.max(-1) * 1.05, 0, 1) * edge)
 rgb = np.where(al[..., None] > 1e-3, np.minimum(1, v / np.maximum(al, 1e-3)[..., None]), 0)
 im = Image.fromarray((np.clip(np.concatenate([rgb, al[..., None]], -1), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
-im.save(os.path.join(sys.argv[1], 'orbit-planet.webp'), quality=82, alpha_quality=85, method=6)
+if '--maps' in sys.argv:
+    im.resize((W // 2, H // 2), Image.LANCZOS).save(os.path.join(sys.argv[1], 'planet-glow.webp'), quality=80, alpha_quality=90, method=6)
+else:
+    im.save(os.path.join(sys.argv[1], 'orbit-planet.webp'), quality=82, alpha_quality=85, method=6)
 print(im.size)

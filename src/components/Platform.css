@@ -64,14 +64,40 @@
   pointer-events: none;
 }
 
-.loop__planet img {
+.planet {
   position: absolute;
   top: 48%;
   left: 60%;
   width: 205vw;
-  max-width: none;
-  height: auto;
+  aspect-ratio: 1900 / 1010;
   transform: translate(-50%, -50%) rotate(24deg);
+}
+
+.planet img,
+.planet__live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.planet__live {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.planet[data-turning="true"] .planet__live {
+  opacity: 1;
+}
+
+/* The still steps back once it is covered; its glow stays, as its own layer. */
+.planet[data-turning="true"] {
+  background: url("/deep/planet-glow.webp") center / 100% 100% no-repeat;
+}
+
+.planet[data-turning="true"] img {
+  opacity: 0;
+  transition: opacity 300ms ease 700ms;
 }
 
 .loop__list {
@@ -263,7 +289,7 @@
     height: auto;
   }
 
-  .loop__planet img {
+  .planet {
     top: var(--planet-y);
     left: var(--planet-x);
     width: var(--planet-w);

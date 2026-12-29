@@ -13,6 +13,7 @@ import {
   sideX,
   stagePosition,
 } from './platform/orbit';
+import { Planet } from './platform/Planet';
 import { SectionHead } from './SectionHead';
 import './Platform.css';
 
@@ -38,8 +39,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * Author -> Run -> Evaluate -> Observe -> Improve, and the Copilot feeds back
  * into Author.
  *
- * The planet is a still with transparency (scripts/planet): the back of the
- * orbit is drawn under it and the front over it, so the loop really goes
+ * The planet turns (platform/Planet.tsx) and is transparent around: the back of
+ * the orbit is drawn under it and the front over it, so the loop really goes
  * around. The stages are a real list; geometry lives in platform/orbit.ts.
  * The runner is composited transforms only and carries `.amb` (it runs while
  * the section is live) under no-preference.
@@ -87,14 +88,7 @@ export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
               <path d={BACK} />
             </svg>
             <div className="loop__planet" data-r="rise">
-              <img
-                src="/deep/orbit-planet.webp"
-                width={1900}
-                height={1010}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
+              <Planet reducedMotion={reducedMotion} />
             </div>
             <svg
               className="loop__path loop__path--front"

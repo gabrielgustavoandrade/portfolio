@@ -11,14 +11,14 @@ import {
 
 const PLAN: FlightPlan = {
   points: [
-    { y: 560, x: 250, scale: 1.5 },
-    { y: 1290, x: 9, scale: 1 },
-    { y: 4000, x: 9, scale: 1 },
-    { y: 4400, x: 270, scale: 1.9 },
-    { y: 4800, x: 9, scale: 1 },
-    { y: 9050, x: 9, scale: 1 },
+    { y: 560, x: 250, size: 1.5, roll: 0 },
+    { y: 1290, x: 9, size: 1, roll: 0 },
+    { y: 4000, x: 9, size: 1, roll: 0 },
+    { y: 4400, x: 270, size: 1.9, roll: 0 },
+    { y: 4800, x: 9, size: 1, roll: 0 },
+    { y: 9050, x: 9, size: 1, roll: 0 },
   ],
-  pin: { y: 9500, x: 150, scale: 0.6 },
+  pin: { y: 9500, x: 150, size: 0.6, roll: 0 },
   vh: 844,
   end: 8930,
   startAt: 0.66,
@@ -65,7 +65,7 @@ describe('flight: the path', () => {
     for (const p of PLAN.points) {
       const at = pointAt(p.y, PLAN);
       expect(at.x).toBeCloseTo(p.x);
-      expect(at.scale).toBeCloseTo(p.scale);
+      expect(at.size).toBeCloseTo(p.size);
     }
   });
 

@@ -12,3 +12,10 @@ earth-home-*.webp
 
 orbit-planet.webp
   Drawn by scripts/planet/render.py. Procedural: no source images.
+
+planet-bands.webp, planet-ring.png, planet-glow.webp
+  Drawn by scripts/planet/render.py --maps. Procedural: no source images.
+
+voyager.webp
+  Modelled and rendered for this site by scripts/voyager/render.py, after
+  NASA/JPL's published configuration of Voyager 1. No NASA imagery is used.

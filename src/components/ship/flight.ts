@@ -9,8 +9,10 @@
 export interface Waypoint {
   y: number;
   x: number;
-  /** Ship size: 1 beside the text, more in open space, less far away. */
-  scale: number;
+  /** Width of the drawn frame in px: small beside text, large in the open. */
+  size: number;
+  /** Roll about the direction of flight, in degrees; keeps counting up. */
+  roll: number;
 }
 
 export interface FlightPlan {
@@ -84,7 +86,8 @@ export function pointAt(y: number, plan: FlightPlan): Waypoint {
     return {
       y: Math.min(y, pin.y),
       x: last.x + (pin.x - last.x) * t ** 1.9,
-      scale: last.scale + (pin.scale - last.scale) * t,
+      size: last.size + (pin.size - last.size) * t,
+      roll: last.roll + (pin.roll - last.roll) * t,
     };
   }
   let i = 0;
@@ -95,7 +98,8 @@ export function pointAt(y: number, plan: FlightPlan): Waypoint {
   return {
     y,
     x: a.x + (b.x - a.x) * t,
-    scale: a.scale + (b.scale - a.scale) * t,
+    size: a.size + (b.size - a.size) * t,
+    roll: a.roll + (b.roll - a.roll) * t,
   };
 }
 

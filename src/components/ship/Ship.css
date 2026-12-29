@@ -27,103 +27,32 @@
 .ship__trail {
   fill: none;
   stroke: url(#ship-trail);
-  stroke-width: 2;
+  stroke-width: 1.5;
+  opacity: 0.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .ship__trail--glow {
-  stroke-width: 6;
-  opacity: 0.22;
+  stroke-width: 5;
+  opacity: 0.14;
 }
 
-/* A point: the transform puts it on the path, the body hangs around it. */
+/* A point: the transform puts it on the path and the sprite hangs around it. */
 .ship__craft {
-  --thrust: 0;
   position: absolute;
   top: 0;
   left: 0;
   width: 0;
   height: 0;
-  will-change: transform;
 }
 
+/* One cell of the sheet; the bus sits 1.2 m of 9.8 m above the cell's middle. */
 .ship__body {
-  --w: 18px;
   position: absolute;
-  width: var(--w);
-  height: calc(var(--w) * 60 / 36);
-  /* the hull's centre (viewBox 0,0) sits on the point */
-  left: calc(var(--w) * -0.5);
-  top: calc(var(--w) * -24 / 36);
-  overflow: visible;
-}
-
-@media (min-width: 900px) {
-  .ship__body {
-    --w: 25px;
-  }
-}
-
-.ship__hull {
-  fill: #f3ebd8;
-}
-
-.ship__shade {
-  fill: #a99d86;
-  opacity: 0.75;
-}
-
-.ship__wing {
-  fill: #d8ccb2;
-}
-
-.ship__wing--shade {
-  fill: #8d826d;
-}
-
-.ship__glass {
-  fill: #17120c;
-  stroke: #ffb04a;
-  stroke-width: 0.7;
-}
-
-.ship__engine {
-  fill: #3a3125;
-}
-
-.ship__flame path {
-  fill: url(#ship-flame);
-}
-
-/* Idle it only glows; with speed the flame stretches. */
-.ship__flame {
-  transform-origin: 0 13px;
-  transform: scale(
-    calc(0.75 + var(--thrust) * 0.35),
-    calc(0.42 + var(--thrust) * 0.95)
-  );
-}
-
-.ship__flame path {
-  transform-origin: 0 13px;
-  animation: ship-flicker 160ms steps(2, jump-none) infinite alternate;
-}
-
-/* Home: engine off. */
-.ship[data-landed="true"] .ship__flame {
-  opacity: 0;
-  transition: opacity 500ms ease;
-}
-
-@keyframes ship-flicker {
-  from {
-    transform: scaleY(0.9);
-    opacity: 0.86;
-  }
-
-  to {
-    transform: scaleY(1.06);
-    opacity: 1;
-  }
+  width: 288px;
+  height: 288px;
+  left: -144px;
+  top: calc(-144px + 288px * 1.2 / 9.8);
+  background: url("/deep/voyager.webp") 0 0 / 800% 500% no-repeat;
 }
