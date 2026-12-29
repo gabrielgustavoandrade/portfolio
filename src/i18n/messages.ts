@@ -332,7 +332,8 @@ const pt: Messages = {
     },
   },
   platform: {
-    label: 'O que eu faço',
+    // two lines on a phone, never a lone "O"
+    label: 'O\u00a0que eu\u00a0faço',
     kicker: 'Órbita',
     loopTitle: 'As áreas em que eu trabalho',
     stages: [
