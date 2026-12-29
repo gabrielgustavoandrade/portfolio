@@ -12,7 +12,6 @@ export const experience: Experience[] = [
   },
   {
     company: 'Red Ventures',
-    clients: 'SaveOnEnergy\u00a0· ChooseEnergy\u00a0· ChooseTexasPower',
   },
   {
     company: 'Valtech',

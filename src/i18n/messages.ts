@@ -84,8 +84,8 @@ const en = {
           'I built energy e-⁠commerce marketplaces (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), including Strata plan comparison, for millions of users a month.',
         summary: 'I also led 2–⁠3 engineers.',
         figure: {
-          value: '~50–60%',
-          label: 'Faster sites across the energy marketplaces',
+          value: '~25%',
+          label: 'Shorter load times, from bundle analysis and caching',
         },
       },
       valtech: {
@@ -170,6 +170,8 @@ const en = {
         metrics: [],
       },
       'Red Ventures': {
+        scope:
+          'Through BairesDev, for SaveOnEnergy, ChooseEnergy and ChooseTexasPower',
         period: 'May 2024 – Mar 2026',
         takeaway:
           'Introduced trunk-based development for a 12-⁠person team: ~40% faster development.',
@@ -195,7 +197,7 @@ const en = {
     text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in Europe and the United States since 2021. In 2025 I moved to Madrid.',
     // Two short paragraphs; _underscores_ set a title in italics.
     more: [
-      'The hobby I take seriously is coffee. I grind specialty beans for a V60, and in every city I visit I look for the good coffee shops.',
+      'The hobby I take seriously is coffee. I grind specialty beans for a V60, and in every city I visit I look for the good roasters.',
       'I read fiction, like _The Posthumous Memoirs of Brás Cubas_, _Pebble in the Sky_ and _The Three-Body Problem_, and I love the film _Project Hail Mary_. I also study astronomy, which explains the black hole. Otherwise I’m with my daughter, cooking, listening to music or playing the odd game.',
     ],
   },
@@ -303,8 +305,9 @@ const pt: Messages = {
           'Construí marketplaces de e-⁠commerce de energia (SaveOnEnergy, ChooseEnergy, ChooseTexasPower), incluindo o comparador de planos Strata, para milhões de usuários por mês.',
         summary: 'Também liderei 2–⁠3 engenheiros.',
         figure: {
-          value: '~50–60%',
-          label: 'Sites mais rápidos nos marketplaces de energia',
+          value: '~25%',
+          label:
+            'A menos no tempo de carregamento, com análise de bundle e cache',
         },
       },
       valtech: {
@@ -390,6 +393,8 @@ const pt: Messages = {
         metrics: [],
       },
       'Red Ventures': {
+        scope:
+          'Pela BairesDev, para SaveOnEnergy, ChooseEnergy e ChooseTexasPower',
         period: 'maio 2024 – mar. 2026',
         takeaway:
           'Introduzi o trunk-based development em uma equipe de 12 pessoas: desenvolvimento ~40% mais rápido.',
@@ -420,7 +425,7 @@ const pt: Messages = {
     kicker: 'Partida',
     text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes da Europa e dos Estados Unidos. Em 2025, me mudei para Madri.',
     more: [
-      'O hobby que levo a sério é o café. Moo grãos especiais para a V60 e, em cada cidade que visito, procuro as boas cafeterias.',
+      'O hobby que levo a sério é o café. Moo grãos especiais para a V60 e, em cada cidade que visito, procuro as boas torrefações.',
       'Leio ficção, como _Memórias Póstumas de Brás Cubas_, _Pedra no Céu_ e _O Problema dos Três Corpos_, e adoro o filme _Devoradores de Estrelas_. Também estudo astronomia, o que explica o buraco negro. No mais, fico com a minha filha, cozinho, ouço música e jogo de vez em quando.',
     ],
   },

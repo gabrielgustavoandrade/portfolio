@@ -267,7 +267,7 @@ describe('HomePage', () => {
       expect(interactive.querySelector('.work-row__value')).toBeNull();
       expect(interactive.textContent).toMatch(/Next\.js/);
       expect(redVentures.querySelector('.work-row__value')).toHaveTextContent(
-        '~50–60%',
+        '~25%',
       );
       expect(redVentures.textContent).toMatch(/SaveOnEnergy/);
       expect(valtech.querySelector('.work-row__value')).toHaveTextContent(
@@ -387,8 +387,9 @@ describe('HomePage', () => {
     expect(takeaways[1]).toMatch(/trunk-based development/);
     expect(takeaways[2]).toMatch(/Catalyst\/LEAP/);
     expect(takeaways[3]).toMatch(/component library that cut dev time 35%/);
+    expect(experience.textContent).toMatch(/Through BairesDev/);
     // The big Work figures are told once, in Work.
-    expect(experience.textContent).not.toMatch(/50–60%|500K\+/);
+    expect(experience.textContent).not.toMatch(/~25%|50–60%|500K\+/);
     // Pacto's scale lives in its scope line, once.
     const scopes = Array.from(
       experience.querySelectorAll('.experience__scope'),

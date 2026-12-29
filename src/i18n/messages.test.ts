@@ -154,7 +154,7 @@ describe('stage copy', () => {
         expect(item.takeaway).toBeTruthy();
         expect(item.period).not.toMatch(/Contract|Contrato/);
         // The big Work figures are told once, in Work.
-        expect(item.takeaway).not.toMatch(/50–60|500K|500 mil/);
+        expect(item.takeaway).not.toMatch(/25%|50–60|500K|500 mil/);
         // A takeaway never retells the Work row word for word.
         expect(stage).not.toContain(item.takeaway);
       }

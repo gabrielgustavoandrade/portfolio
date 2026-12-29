@@ -23,7 +23,7 @@ Page order (one linear scroll): About, What I do, Side projects (Holdout, smart-
 ## Experience
 
 - InteractiveAI — Mar 2026 – Present. Enterprise agent platform. Built the production Copilot agent, which helps teams scaffold and improve their agents.
-- Red Ventures — May 2024 – Mar 2026. SaveOnEnergy, ChooseEnergy, ChooseTexasPower. Built energy e-commerce marketplaces, including Strata plan comparison, for millions of users a month; made the sites ~50–60% faster; led 2–3 engineers; introduced trunk-based development for a 12-person team (~40% faster development).
+- Red Ventures (through BairesDev) — May 2024 – Mar 2026. SaveOnEnergy, ChooseEnergy, ChooseTexasPower. Built energy e-commerce marketplaces, including Strata plan comparison, for millions of users a month; cut load times ~25% through bundle analysis and caching; led 2–3 engineers; introduced trunk-based development for a 12-person team (~40% faster development).
 - Valtech — Sep 2021 – May 2024. Good Eggs, M&M's Design Your Own. M&M's Design Your Own: 500K+ customizations a month, live in 12 countries; cut the configurator's image payload 65% and its API calls 50%. Good Eggs: web and React Native app with 7,000+ products. Worked on the Catalyst/LEAP design system, which cut site rollout times 40%.
 - Pacto — Jul 2019 – Sep 2021. 1,000+ daily users and USD 1M+/day in payments; built a component library that cut dev time 35%.
 
