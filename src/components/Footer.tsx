@@ -5,7 +5,9 @@ import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useI18n } from '../i18n/I18nProvider';
 import { starTile } from '../utils/stars';
 import './Footer.css';
+import './RouteLine.css';
 import { HawkingDot } from './easter/HawkingDot';
+import { LandingLine } from './footer/LandingLine';
 import { NightEarth } from './footer/NightEarth';
 
 // Sparse sky: bone and amber only (blue is reserved for Earth).
@@ -77,6 +79,8 @@ export function Footer() {
       <div className="footer__earth" ref={earthRef}>
         <NightEarth />
       </div>
+
+      <LandingLine host={footerRef} reducedMotion={reducedMotion} />
     </footer>
   );
 }

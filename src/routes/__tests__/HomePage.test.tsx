@@ -609,14 +609,23 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows one Earth: the arrival in Experience matches the one at home', () => {
+  it('shows the Earth once, at the very end, with one line leading there', () => {
     renderHomePage();
-    const arrival = document.querySelector('#experience .experience__earth');
-    expect(arrival?.getAttribute('src')).toMatch(/earth-sunrise-phone/);
+    const earths = [...document.querySelectorAll('.voyage img[src*="earth"]')];
+    expect(earths.length).toBeGreaterThan(0);
+    for (const img of earths) expect(img.closest('footer')).not.toBeNull();
+    // Experience hands the line over to About and Contact; the footer lands it.
     expect(
-      document.querySelector('#experience source')?.getAttribute('srcset'),
-    ).toMatch(/earth-sunrise-desk/);
-    expect(arrival?.getAttribute('loading')).toBe('lazy');
+      document.querySelector('#experience .experience__exit'),
+    ).not.toBeNull();
+    for (const id of ['#about', '#contact']) {
+      expect(
+        document.querySelector(`${id} > .route`)?.getAttribute('aria-hidden'),
+      ).toBe('true');
+    }
+    expect(document.querySelectorAll('footer .landing')).toHaveLength(1);
+    // one Madrid per framing (phone, desktop): the line needs a target
+    expect(document.querySelectorAll('footer [data-madrid]')).toHaveLength(2);
   });
 
   it('opens Agent harness on the galaxy, with its full credit', () => {
@@ -660,7 +669,7 @@ describe('HomePage', () => {
     const stills = [...footer.querySelectorAll('img')];
     expect(stills).toHaveLength(2);
     for (const img of stills) {
-      expect(img.getAttribute('src')).toMatch(/^\/deep\/earth-night-/);
+      expect(img.getAttribute('src')).toMatch(/^\/deep\/earth-home-/);
       expect(img.getAttribute('alt')).toBe('');
       expect(img.getAttribute('loading')).toBe('lazy');
     }

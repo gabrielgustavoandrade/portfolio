@@ -1,4 +1,4 @@
-/* Footer: "Home". Night sky above, the night side of Earth below. */
+/* Footer: "Home". Night sky above, the one Earth below, and the line lands. */
 .footer {
   position: relative;
   isolation: isolate;
@@ -89,11 +89,12 @@
 
 /* ---------- Earth ----------
    The clip wrapper owns all the room the Earth moves in (tilt, rise, the
-   satellite) so none of it can change the page's scroll size. Its top 120px
-   is the atmosphere's glow spilling up into the sky: pulled back with a
+   satellite) so none of it can change the page's scroll size. Its top
+   (--reach) is the atmosphere's glow spilling up into the sky: pulled back with a
    negative margin, so the layout is the same as without it. */
 .footer__earth {
-  --reach: 120px;
+  /* the glow above the limb: 200 of the 520 units of the phone frame */
+  --reach: 38vw;
   /* Bottom clearance: iOS Safari / in-app browsers float a toolbar over the
      last ~90px. The globe keeps drawing into this room (the still
      overflows its frame), so the Earth simply continues under the toolbar
@@ -114,7 +115,7 @@
   display: block;
   width: 100%;
   /* Room for the glow above the limb, taken back so nothing moves. */
-  --halo: min(16vw, 70px);
+  --halo: var(--reach);
   margin: calc(-1 * var(--halo)) 0 0;
   padding-block: var(--halo) var(--earth-clear);
   line-height: 0;
@@ -147,12 +148,12 @@
 
 .night-earth__frame--phone {
   display: block;
-  aspect-ratio: 520 / 320;
+  aspect-ratio: 520 / 560;
 }
 
 .night-earth__frame--desktop {
   display: none;
-  aspect-ratio: 1600 / 500;
+  aspect-ratio: 1600 / 640;
 }
 
 /* Every layer shares the frame's viewBox box, so they register exactly. */
@@ -212,7 +213,7 @@
 
 @media (min-width: 700px) {
   .night-earth {
-    --halo: min(6vw, 90px);
+    --halo: var(--reach);
   }
 
   .night-earth__frame--phone {
@@ -229,6 +230,7 @@
   }
 
   .footer__earth {
+    --reach: 14vw;
     --earth-clear: calc(
       clamp(40px, 4vw, 64px) +
       env(safe-area-inset-bottom, 0px)
@@ -242,18 +244,7 @@
    .footer__earth by useScrollProgress (anchor 1: it is 1 when the viewport
    bottom meets the page bottom). */
 @media (prefers-reduced-motion: no-preference) {
-  /* Scroll: the Earth rises into place, the land slides under you and
-     settles level at the end of the page, the dawn comes up. */
-  .night-earth {
-    transform: translateY(calc((1 - var(--p, 1)) * 14%));
-    will-change: transform;
-  }
-
-  .night-earth__ground {
-    transform: rotate(calc((1 - var(--p, 1)) * 0.9deg));
-    will-change: transform;
-  }
-
+  /* Scroll: the sun comes up as you arrive. */
   .night-earth__dawn {
     opacity: calc(0.45 + 0.55 * var(--p, 1));
   }
@@ -263,9 +254,28 @@
     animation: night-dawn 9s ease-in-out infinite;
   }
 
-  /* Madrid pings outward every 3.2 s. */
-  .night-earth__ping {
-    animation: night-ping 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  /* Touchdown: Madrid is a dim light until the line reaches it, then it warms
+     up, rings once and says its name. */
+  .night-earth__touch,
+  .night-earth__leader,
+  .night-earth__label {
+    transition: opacity 700ms ease;
+  }
+
+  .night-earth__label {
+    transition-delay: 220ms;
+  }
+
+  .footer[data-landed="false"] .night-earth__touch,
+  .footer[data-landed="false"] .night-earth__leader,
+  .footer[data-landed="false"] .night-earth__label {
+    opacity: 0;
+    transition-duration: 200ms;
+    transition-delay: 0s;
+  }
+
+  .footer[data-landed="true"] .night-earth__ping {
+    animation: night-ping 1900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   /* A satellite crosses along the limb every 26 s. */
@@ -355,4 +365,51 @@
     opacity: 0;
     transform: rotate(var(--sweep));
   }
+}
+
+/* ---------- the landing line (LandingLine.tsx) ---------- */
+.landing {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Only marks the x of the line; the SVG draws it. */
+.landing__side {
+  position: absolute;
+  top: 0;
+  left: var(--route-x);
+  width: 2px;
+  height: 1px;
+  margin-inline-start: -1px;
+}
+
+.landing__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.landing__line,
+.landing__glow {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.landing__line {
+  stroke: url(#landing-line);
+  stroke-width: 2;
+}
+
+.landing__glow {
+  stroke: url(#landing-glow);
+  stroke-width: 7;
+}
+
+.landing__head {
+  opacity: 0;
+  transition: opacity 0.3s linear;
 }

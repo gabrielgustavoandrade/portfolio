@@ -1,5 +1,5 @@
 /**
- * Geometry of the footer Earth: one orthographic projection shared by the
+ * Geometry of the Earth at the end of the page: one orthographic projection shared by the
  * stills in public/deep (rendered with these same views, see scripts/earth)
  * and by what the page draws on top of them (Madrid, dawn, satellite). Pure,
  * no DOM access.
@@ -76,61 +76,60 @@ export type Still = {
 
 export type Framing = {
   view: View;
-  /** Where the Madrid callout leader ends, and where the label text starts. */
-  leader: { x: number; y: number; labelX: number };
+  /** Where the label hangs, from Madrid. */
+  leader: { dx: number; dy: number };
   /** Dawn glow: angle on the limb (degrees clockwise from up) and radius. */
   dawn: { angle: number; radius: number };
   still: Still;
 };
 
 /*
-  Both framings look from slightly south of the equator, so Iberia sits near
-  the limb (the way it does in an orbital photograph) and the limb arcs across
-  the top of the band while Spain stays large.
+  Both framings look from near the equator, so Europe sits between the limb
+  and the bottom of the frame: night over Iberia, sunrise far to the right.
 */
 export const DESKTOP: Framing = {
   view: {
-    lat0: -12,
-    lon0: 4,
-    roll: 0,
+    lat0: -2,
+    lon0: 7,
+    roll: -6,
     cx: 800,
-    cy: 1407,
-    r: 1400,
+    cy: 1214,
+    r: 1200,
     w: 1600,
-    h: 500,
+    h: 640,
   },
-  leader: { x: 722, y: 392, labelX: 738 },
-  dawn: { angle: 27.1, radius: 340 },
+  leader: { dx: 34, dy: 56 },
+  dawn: { angle: 27.6, radius: 330 },
   still: {
-    src: '/deep/earth-night-desk.webp',
-    width: 3300,
-    height: 1400,
-    scale: 2,
-    x: 50,
-    y: 200,
+    src: '/deep/earth-home-desk.webp',
+    width: 2592,
+    height: 1584,
+    scale: 1.6,
+    x: 16,
+    y: 400,
   },
 };
 
 export const PHONE: Framing = {
   view: {
-    lat0: -12,
+    lat0: 5,
     lon0: 0,
-    roll: 0,
+    roll: -4,
     cx: 260,
-    cy: 914,
-    r: 900,
+    cy: 716,
+    r: 702,
     w: 520,
-    h: 320,
+    h: 560,
   },
-  leader: { x: 240, y: 276, labelX: 250 },
-  dawn: { angle: 11.3, radius: 210 },
+  leader: { dx: 30, dy: 62 },
+  dawn: { angle: 17.5, radius: 190 },
   still: {
-    src: '/deep/earth-night-phone.webp',
-    width: 1690,
-    height: 1680,
-    scale: 3,
-    x: 65,
-    y: 300,
+    src: '/deep/earth-home-phone.webp',
+    width: 1206,
+    height: 2070,
+    scale: 2.25,
+    x: 18,
+    y: 495,
   },
 };
 

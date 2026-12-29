@@ -21,8 +21,8 @@ type FrameProps = {
 
 /*
   Stacked layers sharing one viewBox:
-    ground    the still (night Europe, limb, dawn) with the Madrid callout on
-              it; the globe turns a touch with scroll
+    ground    the still (Europe at night, limb, sunrise) with Madrid on it;
+              it never moves, because the trip's line lands on it
     dawn      sunrise glow; brightens with scroll, breathes
     orbit     satellite crossing along the limb
 */
@@ -63,27 +63,34 @@ function Frame({ id, framing, unit, label }: FrameProps) {
           decoding="async"
         />
         <svg {...svgProps} className="night-earth__layer night-earth__callout">
+          <defs>
+            <radialGradient id={`ne-${id}-touch`}>
+              <stop offset="0" stopColor="#FFE3B0" stopOpacity="0.9" />
+              <stop offset="0.3" stopColor="#FFB04A" stopOpacity="0.4" />
+              <stop offset="1" stopColor="#FFB04A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           <circle
-            className="night-earth__ping amb"
+            className="night-earth__touch"
             cx={m.x}
             cy={m.y}
-            r={k(8)}
+            r={k(34)}
+            fill={`url(#ne-${id}-touch)`}
+          />
+          <circle
+            className="night-earth__ping"
+            cx={m.x}
+            cy={m.y}
+            r={k(9)}
             fill="none"
             stroke="#FFD9A0"
             strokeWidth="1.5"
             vectorEffect="non-scaling-stroke"
           />
-          <circle
-            cx={m.x}
-            cy={m.y}
-            r={k(8)}
-            fill="none"
-            stroke="#F3EBD8"
-            strokeWidth="1.25"
-            vectorEffect="non-scaling-stroke"
-          />
+          <circle data-madrid="" cx={m.x} cy={m.y} r={k(3.4)} fill="#FFF7E6" />
           <path
-            d={`M${m.x + k(5.6)} ${m.y + k(5.6)}L${leader.x} ${leader.y}H${leader.labelX - 4}`}
+            className="night-earth__leader"
+            d={`M${m.x + k(4)} ${m.y + k(7)}L${m.x + leader.dx} ${m.y + leader.dy}`}
             fill="none"
             stroke="#F3EBD8"
             strokeOpacity="0.8"
@@ -92,14 +99,13 @@ function Frame({ id, framing, unit, label }: FrameProps) {
           />
         </svg>
         <span
-          className="night-earth__label r-m"
-          data-r="mask"
+          className="night-earth__label"
           style={{
-            left: `${(((leader.labelX - 4) / w) * 100).toFixed(2)}%`,
-            top: `${((leader.y / h) * 100).toFixed(2)}%`,
+            left: `${(((m.x + leader.dx) / w) * 100).toFixed(2)}%`,
+            top: `${(((m.y + leader.dy) / h) * 100).toFixed(2)}%`,
           }}
         >
-          <span className="r-t">{label}</span>
+          {label}
         </span>
       </div>
 
@@ -140,7 +146,7 @@ function Frame({ id, framing, unit, label }: FrameProps) {
   );
 }
 
-/** The night side of Earth over Iberia: home, with Madrid marked. */
+/** The one Earth of the page: home, with Madrid marked where the line lands. */
 export function NightEarth() {
   const { t } = useI18n();
   return (

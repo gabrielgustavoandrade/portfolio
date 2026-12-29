@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef } from 'react';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useI18n } from '../i18n/I18nProvider';
+import { RouteLine } from './RouteLine';
 import { SectionHead } from './SectionHead';
 import './About.css';
 
@@ -22,6 +23,7 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
       className="section tone-atmosphere about"
       aria-labelledby="about-label"
     >
+      <RouteLine reducedMotion={reducedMotion} />
       <SectionHead
         id="about-label"
         kicker={t.about.kicker}
