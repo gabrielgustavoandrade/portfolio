@@ -4,6 +4,12 @@
   gap: clamp(24px, 3vw, 40px);
 }
 
+/* One short line: it only wraps when the screen is narrower than it. */
+.contact__body .section__lede {
+  max-width: none;
+  text-wrap: balance;
+}
+
 /* 31 characters, ~0.56em average advance at weight 650: N = 18.5 leaves
    margin so it never wraps or overflows from 320px up. */
 .contact__email {

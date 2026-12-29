@@ -1,9 +1,9 @@
 /* Deep space: pure black, a quiet sky, one distant barred spiral, then my own
    projects. The bottom room holds only the banana. */
 .section.harness {
-  --galaxy-room: 96svh;
+  --galaxy-room: calc(36svh + 790px);
   overflow-x: clip;
-  padding-block-start: var(--galaxy-room);
+  padding-block-start: 0;
   padding-bottom: 148px;
 }
 
@@ -51,7 +51,7 @@
   width: 172vw;
   height: auto;
   max-width: none;
-  opacity: 0.9;
+  opacity: 0.62;
   transform: translate(-50%, -50%) rotate(var(--turn));
 }
 
@@ -78,8 +78,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .harness__galaxy {
     opacity: min(
+      max(0.62, calc(1.5 - var(--p, 0.4) * 2)),
       clamp(0, calc((var(--p, 0.4) - 0.06) * 5), 1),
-      clamp(0, calc((0.6 - var(--p, 0.4)) * 6), 1)
+      clamp(0, calc((0.64 - var(--p, 0.4)) * 6), 1)
     );
     transform: translate(-50%, -50%)
       rotate(calc(var(--turn) + (var(--p, 0.4) - 0.4) * 34deg))
@@ -94,21 +95,6 @@
   z-index: 2;
   bottom: 64px;
   left: 9%;
-}
-
-.harness > .harness__credit {
-  position: absolute;
-  z-index: 1;
-  right: var(--inset);
-  top: calc(var(--galaxy-room) - 44px);
-  max-width: 40ch;
-  transform: translateY(-100%);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  text-align: right;
-  text-wrap: balance;
-  color: var(--bone-2);
 }
 
 .harness__layout {
@@ -468,6 +454,7 @@
 
 @media (min-width: 1000px) {
   .section.harness {
+    --galaxy-room: max(108svh, 900px);
     padding-bottom: 168px;
   }
 

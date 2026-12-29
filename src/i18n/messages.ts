@@ -4,6 +4,8 @@
  * session stay as they are in both languages.
  */
 
+import type { StarId } from '../components/offworkChart';
+
 export type Lang = 'en' | 'pt';
 
 export const LANGS: readonly Lang[] = ['en', 'pt'];
@@ -27,6 +29,12 @@ export interface PlatformStage {
   name: string;
   detail: string;
   note: string;
+}
+
+/** One star of the off-work chart; `text` only where there is a fact to add. */
+export interface OffworkStar {
+  name: string;
+  text?: string;
 }
 
 export interface AboutFact {
@@ -138,6 +146,23 @@ const en = {
       },
     ] as PlatformStage[],
   },
+  offwork: {
+    label: 'Off work',
+    stars: {
+      daughter: { name: 'Time with my daughter' },
+      books: { name: 'Books' },
+      astronomy: {
+        name: 'Astronomy',
+        text: 'I study it. Hence the black hole.',
+      },
+      music: { name: 'Music' },
+      cooking: {
+        name: 'Cooking',
+        text: 'And specialty coffee, in a V60.',
+      },
+      games: { name: 'Games', text: 'Casually, on a handheld.' },
+    } as Record<StarId, OffworkStar>,
+  },
   harness: {
     label: 'Side projects',
     kicker: 'Deep space',
@@ -195,7 +220,7 @@ const en = {
   about: {
     label: 'About',
     kicker: 'Departure',
-    text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in London and California since 2021. In 2025 I moved to Madrid.',
+    text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in Europe and the United States since 2021. In 2025 I moved to Madrid.',
     facts: [
       {
         term: 'What I like',
@@ -207,7 +232,6 @@ const en = {
       },
       { term: 'Studied', text: 'Computer Science, PUC Goiás.' },
       { term: 'Languages', text: 'Portuguese and English.' },
-      { term: 'Off work', text: 'Specialty coffee in a V60, and Goiás EC.' },
     ] as AboutFact[],
   },
   contact: {
@@ -364,6 +388,23 @@ const pt: Messages = {
       },
     ],
   },
+  offwork: {
+    label: 'Fora do trabalho',
+    stars: {
+      daughter: { name: 'Tempo com a minha filha' },
+      books: { name: 'Livros' },
+      astronomy: {
+        name: 'Astronomia',
+        text: 'Estudo o assunto. Daí o buraco negro.',
+      },
+      music: { name: 'Música' },
+      cooking: {
+        name: 'Cozinhar',
+        text: 'E café especial, na V60.',
+      },
+      games: { name: 'Jogos', text: 'Sem compromisso, num portátil.' },
+    } as Record<StarId, OffworkStar>,
+  },
   harness: {
     label: 'Projetos pessoais',
     kicker: 'Espaço profundo',
@@ -427,7 +468,7 @@ const pt: Messages = {
   about: {
     label: 'Sobre',
     kicker: 'Partida',
-    text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes de Londres e da Califórnia. Em 2025, me mudei para Madri.',
+    text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes da Europa e dos Estados Unidos. Em 2025, me mudei para Madri.',
     facts: [
       {
         term: 'Do que eu gosto',
@@ -439,7 +480,6 @@ const pt: Messages = {
       },
       { term: 'Formação', text: 'Ciência da Computação, PUC Goiás.' },
       { term: 'Idiomas', text: 'Português e inglês.' },
-      { term: 'Fora do trabalho', text: 'Café especial na V60 e Goiás EC.' },
     ],
   },
   contact: {
