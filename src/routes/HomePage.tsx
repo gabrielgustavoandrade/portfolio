@@ -17,11 +17,11 @@ import { registerLeg } from '../utils/scrollDriver';
 
 /** Legs of the trip, in page order; `--leg` is the continuous index. */
 const LEGS = [
-  '#work',
+  '#about',
   '#platform',
   '#harness',
+  '#work',
   '#experience',
-  '#about',
   '#contact',
   'footer',
 ];
@@ -75,11 +75,11 @@ export function HomePage() {
       <div ref={voyageRef} className="voyage">
         <JourneySky />
         <main id="main-content" className="journey">
-          <Work reducedMotion={reducedMotion} />
+          <About reducedMotion={reducedMotion} />
           <Platform reducedMotion={reducedMotion} />
           <Harness reducedMotion={reducedMotion} />
+          <Work reducedMotion={reducedMotion} />
           <Experience reducedMotion={reducedMotion} />
-          <About reducedMotion={reducedMotion} />
           <Contact reducedMotion={reducedMotion} />
         </main>
         <Footer />

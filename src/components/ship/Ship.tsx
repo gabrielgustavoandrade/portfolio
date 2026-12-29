@@ -40,12 +40,12 @@ export interface Route extends FlightPlan {
 /** Reads the flight plan off the page as it is laid out right now. */
 export function measurePlan(): Route | null {
   const hero = $('#top');
-  const work = $('#work');
+  const first = $('main section');
   const footer = $('footer');
   const pin = [...document.querySelectorAll('footer [data-madrid]')]
     .map((el) => el.getBoundingClientRect())
     .find((r) => r.width > 0);
-  if (!hero || !work || !footer || !pin) return null;
+  if (!hero || !first || !footer || !pin) return null;
   const scroll = window.scrollY;
   const vh = window.innerHeight;
   const w = document.documentElement.clientWidth;
@@ -65,7 +65,7 @@ export function measurePlan(): Route | null {
 
   // Beside the text column: half way into the page margin, never further
   // than 28px from the column on wide screens.
-  const inset = Number.parseFloat(getComputedStyle(work).paddingLeft) || 18;
+  const inset = Number.parseFloat(getComputedStyle(first).paddingLeft) || 18;
   const column = Math.max(inset, (w - 1240) / 2);
   const side = column - Math.min(28, Math.max(9, inset * 0.5));
   const small = wide ? 84 : 40;
@@ -78,7 +78,7 @@ export function measurePlan(): Route | null {
 
   const startAt = wide ? 0.74 : 0.69;
   const heroH = hero.offsetHeight;
-  const workHead = box(work.querySelector('.section-head'));
+  const firstHead = box(first.querySelector('.section-head'));
   const loop = box($('#platform .loop'));
   const planet = box($('#platform .planet'));
   const harness = box($('#harness'));
@@ -90,10 +90,10 @@ export function measurePlan(): Route | null {
     at(heroH * startAt, w * (wide ? 0.36 : 0.62), wide ? 220 : 136, 1),
   ];
   // Off the hero, across the open stretch, into the margin before the title.
-  if (workHead) {
+  if (firstHead) {
     points.push(
       at(heroH * 1.02, w * (wide ? 0.32 : 0.58), wide ? 330 : 210, 1),
-      at(workHead.top - 30),
+      at(firstHead.top - 30),
     );
   }
   // Out in front of Saturn, where it throws a shadow, and down past the names.
@@ -271,7 +271,8 @@ export function Ship() {
       lastScroll = scroll;
       if (Math.abs(moved) > 0.5) way = moved > 0 ? 1 : -1;
       const y = yAt(scroll, plan);
-      if (y >= plan.pin.y - 0.5) way = 1;
+      // it waits dish down at the top, and lands facing home
+      if (y >= plan.pin.y - 0.5 || scroll < 6) way = 1;
       turn += (way - turn) * (1 - Math.exp(-dt * 6));
       if (Math.abs(way - turn) < 0.004) turn = way;
 

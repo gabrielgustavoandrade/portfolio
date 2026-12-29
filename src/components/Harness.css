@@ -1,7 +1,5 @@
-/* Deep space: pure black, a quiet sky, one distant barred spiral.
-   "How I work", a personal project: set visibly smaller than Orbit (capped
-   title, tighter type, shorter tail). The bottom room holds only the
-   banana. */
+/* Deep space: pure black, a quiet sky, one distant barred spiral, then my own
+   projects. The bottom room holds only the banana. */
 .section.harness {
   --galaxy-room: 96svh;
   overflow-x: clip;
@@ -143,7 +141,7 @@
   color: var(--bone);
 }
 
-/* "Personal project" + "In progress": two quiet uppercase labels, no box. */
+/* "In progress": a quiet label, no box. */
 .harness__badges {
   display: inline-flex;
   flex-wrap: wrap;
@@ -151,12 +149,40 @@
   gap: 6px var(--space-16);
 }
 
-.harness__personal {
-  font-stretch: 100%;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* The second project: name on the left, what it is and its links beside it. */
+.harness__more {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(24px, 4vw, 56px);
+  padding-top: clamp(24px, 2.4vw, 32px);
+  border-top: 1px solid var(--bone-16);
+}
+
+.harness__links {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.harness__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-8);
+  margin-block: -12px;
+  margin-inline: calc(-1 * var(--space-8)) 0;
+  color: var(--bone-2);
+  text-decoration: underline;
+  text-decoration-color: var(--bone-16);
+  text-underline-offset: 3px;
+}
+
+.harness__link + .harness__link {
+  margin-inline-start: 0;
+}
+
+.harness__link:hover {
   color: var(--bone);
+  text-decoration-color: currentcolor;
 }
 
 .harness__lede {
@@ -449,6 +475,13 @@
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     column-gap: clamp(40px, 5vw, 80px);
     align-items: start;
+  }
+
+  .harness__more {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+    column-gap: clamp(40px, 5vw, 80px);
+    align-items: baseline;
   }
 
   .harness > .harness__banana {

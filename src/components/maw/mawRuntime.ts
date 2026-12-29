@@ -425,7 +425,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   const scrollTarget = () =>
     Math.min(Math.max(0, window.scrollY), shotEnd(geo) || 0);
   function measureShot() {
-    const work = document.getElementById('work');
+    const work = document.querySelector('main section');
     geo.hero = root.offsetHeight;
     geo.work = work ? work.getBoundingClientRect().top + window.scrollY : 0;
   }

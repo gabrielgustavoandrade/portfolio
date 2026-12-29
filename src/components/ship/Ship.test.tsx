@@ -19,9 +19,11 @@ function Page() {
   return (
     <>
       <header id="top" />
-      <section id="work">
-        <div className="section-head" />
-      </section>
+      <main>
+        <section id="about">
+          <div className="section-head" />
+        </section>
+      </main>
       <footer>
         <p className="footer__meta">credit</p>
         <i data-madrid="hidden" />
@@ -36,7 +38,7 @@ function mockLayout() {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(768);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
-      if (this.matches('#work .section-head')) return rect(18, 1300, 354, 200);
+      if (this.matches('#about .section-head')) return rect(18, 1300, 354, 200);
       if (this.matches('.footer__meta')) return rect(18, 5000, 200, 30);
       if (this.matches('[data-madrid="shown"]')) return rect(148, 5498, 4, 4);
       return rect(0, 0, 0, 0);

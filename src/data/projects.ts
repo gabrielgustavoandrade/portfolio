@@ -33,22 +33,3 @@ export const projects: Project[] = [
   // No line ever starts with the dot: it stays glued to "Valtech".
   { slug: 'valtech', index: '03', name: 'Valtech\u00a0· M&M’s' },
 ];
-
-export interface SideProject {
-  slug: string;
-  name: string;
-  links?: ProjectLink[];
-}
-
-/** Personal and open-source work: a discreet footnote under the main rows. */
-export const sideProjects: SideProject[] = [
-  { slug: 'holdout', name: 'Holdout' },
-  {
-    slug: 'smart-date-input',
-    name: 'smart-date-input',
-    links: [
-      { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
-      { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },
-    ],
-  },
-];

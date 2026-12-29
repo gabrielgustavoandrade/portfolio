@@ -23,19 +23,15 @@ export interface ProjectCopy {
   since?: string;
 }
 
-export interface SideProjectCopy {
-  summary: string;
-}
-
 export interface PlatformStage {
   name: string;
   detail: string;
   note: string;
 }
 
-export interface PlatformPillar {
-  title: string;
-  body: string;
+export interface AboutFact {
+  term: string;
+  text: string;
 }
 
 export interface ExperienceCopy {
@@ -76,14 +72,15 @@ const en = {
   },
   work: {
     label: 'Work',
-    kicker: 'Departure',
+    kicker: 'Approach',
     highlights: 'Highlights',
     links: 'Links',
     projects: {
       'interactive-ai': {
         tag: 'Agent platform',
         descriptor:
-          'Where I work today: an enterprise platform for building and running AI agents in production, on Next.js and Python.',
+          'An enterprise platform for building and running AI agents in production. I own the screens where teams build their agents and watch how they run.',
+        summary: 'Next.js on the front, Python services behind it.',
         since: 'Since Mar 2026',
       },
       'red-ventures': {
@@ -108,76 +105,44 @@ const en = {
         },
       },
     } as Record<string, ProjectCopy>,
-    side: {
-      kicker: 'Personal & open source',
-      items: {
-        holdout: {
-          summary:
-            'Coding-agent harness with hidden evals a naive fix fails (3/8 checks) and a correct one passes (8/8).',
-        },
-        'smart-date-input': {
-          summary:
-            'Natural-language React date and time input, like “next friday 3pm”.',
-        },
-      } as Record<string, SideProjectCopy>,
-    },
   },
   platform: {
-    label: 'Agent platform',
+    label: 'What I do',
     kicker: 'Orbit',
-    name: 'InteractiveAI',
-    lede: 'What I build here: one loop that keeps AI agents reliable in production. Every turn is governed, evaluated and traced, and the traces shape the next version.',
-    loopTitle: 'Production agent loop',
-    loopBack: 'Back to Author',
+    loopTitle: 'The areas I work in',
     stages: [
       {
-        name: 'Author',
-        detail: 'Policies, routines, tools',
-        note: 'Plain language, versioned',
+        name: 'Front end',
+        detail: 'React, Next.js, TypeScript',
+        note: 'Dashboards, editors, storefronts',
       },
       {
-        name: 'Run',
-        detail: 'Governed turn by turn',
-        note: 'Model routing, scoped connectors',
+        name: 'Back end',
+        detail: 'Python, FastAPI, PostgreSQL',
+        note: 'The services behind the screens',
       },
       {
-        name: 'Evaluate',
-        detail: 'Per-turn evals',
-        note: 'Structured checks on every decision',
+        name: 'AI agents',
+        detail: 'Copilots, evals, traces',
+        note: 'Every run can be inspected',
       },
       {
-        name: 'Observe',
-        detail: 'Traces and sessions',
-        note: 'ClickHouse observability',
+        name: 'Performance',
+        detail: 'Load time, images, API calls',
+        note: 'Measured before and after',
       },
       {
-        name: 'Improve',
-        detail: 'Copilot agent',
-        note: 'Reads traces and evals to refine policies and routines',
+        name: 'Delivery',
+        detail: 'CI/CD, trunk-based development',
+        note: 'The pipeline, and training the team on it',
       },
     ] as PlatformStage[],
-    pillars: [
-      {
-        title: 'Composable operational specs',
-        body: 'Domain experts write policies, routines and tools themselves, in plain language, without waiting on an engineering queue.',
-      },
-      {
-        title: 'Per-turn governance and observability',
-        body: 'Structured evaluations on every turn and ClickHouse trace tooling to inspect and verify each agent decision at scale.',
-      },
-      {
-        title: 'Production platform architecture',
-        body: 'React/Next.js frontend and Python/FastAPI services on Kubernetes, with hardened authentication and scoped secrets handling.',
-      },
-    ] as PlatformPillar[],
   },
   harness: {
-    label: 'Agent harness',
+    label: 'Side projects',
     kicker: 'Deep space',
-    /** Framing badge: this chapter is not part of the day job. */
-    personal: 'Personal project',
     status: 'In progress',
-    lede: 'How I work: coding agents plan, implement and test, while hidden evals check everything before it merges.',
+    lede: 'My harness for coding agents: they plan, implement and test, while hidden evals check everything before it merges.',
     note: 'Private repo for now.',
     facts: [
       'A lead agent delegates to workers, each in its own process, over a SQLite (WAL) message bus',
@@ -188,6 +153,8 @@ const en = {
       'Recorded offline without a model key, so the agents answer locally. The eval check runs a naive and a correct fix against the same hidden checks. Cut to the key steps, temp paths shortened.',
     imageCredit:
       'NGC 1300. Image: NASA, ESA and The Hubble Heritage Team (STScI/AURA). Acknowledgment: P. Knezek (WIYN).',
+    dateInput:
+      'An open source React date and time input that reads plain language, like “next friday 3pm”.',
   },
   terminal: {
     replay: 'Replay',
@@ -195,7 +162,7 @@ const en = {
   },
   experience: {
     label: 'Experience',
-    kicker: 'Approach',
+    kicker: 'Atmosphere',
     current: 'Current',
     items: {
       InteractiveAI: {
@@ -227,13 +194,26 @@ const en = {
   },
   about: {
     label: 'About',
-    kicker: 'Atmosphere',
-    text: 'I’m a Senior Full Stack Engineer with seven years across consumer products, e-⁠commerce and financial services. I like software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge.',
+    kicker: 'Departure',
+    text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in London and California since 2021. In 2025 I moved to Madrid.',
+    facts: [
+      {
+        term: 'What I like',
+        text: 'Software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge.',
+      },
+      {
+        term: 'AI coding tools',
+        text: 'I’ve used them every day for over three years.',
+      },
+      { term: 'Studied', text: 'Computer Science, PUC Goiás.' },
+      { term: 'Languages', text: 'Portuguese and English.' },
+      { term: 'Off work', text: 'Specialty coffee in a V60, and Goiás EC.' },
+    ] as AboutFact[],
   },
   contact: {
     label: 'Contact',
     kicker: 'Landing',
-    lede: 'Based in Madrid (CET). Email is the fastest way to reach me.',
+    lede: 'Email is the fastest way to reach me. I’m on Madrid time (CET).',
   },
   footer: {
     kicker: 'Home',
@@ -317,14 +297,15 @@ const pt: Messages = {
   },
   work: {
     label: 'Trabalhos',
-    kicker: 'Partida',
+    kicker: 'Aproximação',
     highlights: 'Destaques',
     links: 'Links',
     projects: {
       'interactive-ai': {
         tag: 'Plataforma de agentes',
         descriptor:
-          'Onde trabalho hoje: uma plataforma corporativa para criar e operar agentes de IA em produção, com Next.js e Python.',
+          'Uma plataforma corporativa para criar e operar agentes de IA em produção. Sou responsável pelas telas em que as equipes criam seus agentes e acompanham como eles rodam.',
+        summary: 'Next.js no front-end, serviços em Python por trás.',
         since: 'Desde mar. 2026',
       },
       'red-ventures': {
@@ -349,76 +330,44 @@ const pt: Messages = {
         },
       },
     },
-    side: {
-      kicker: 'Pessoal e open source',
-      items: {
-        holdout: {
-          summary:
-            'Harness de agentes de código com avaliações ocultas: uma correção ingênua falha (3/8 verificações) e a correta passa (8/8).',
-        },
-        'smart-date-input': {
-          summary:
-            'Campo de data e hora em React com linguagem natural; o parser entende apenas inglês (“next friday 3pm”).',
-        },
-      },
-    },
   },
   platform: {
-    label: 'Plataforma de agentes',
+    label: 'O que eu faço',
     kicker: 'Órbita',
-    name: 'InteractiveAI',
-    lede: 'O que eu construo aqui: um ciclo que mantém agentes de IA confiáveis em produção. Cada turno é governado, avaliado e registrado, e esses registros orientam a próxima versão.',
-    loopTitle: 'Ciclo dos agentes em produção',
-    loopBack: 'Volta para Criar',
+    loopTitle: 'As áreas em que eu trabalho',
     stages: [
       {
-        name: 'Criar',
-        detail: 'Políticas, rotinas, ferramentas',
-        note: 'Em linguagem natural, versionadas',
+        name: 'Front-end',
+        detail: 'React, Next.js, TypeScript',
+        note: 'Painéis, editores e lojas',
       },
       {
-        name: 'Executar',
-        detail: 'Governado turno a turno',
-        note: 'Roteamento de modelos, conectores com escopo restrito',
+        name: 'Back-end',
+        detail: 'Python, FastAPI, PostgreSQL',
+        note: 'Os serviços por trás das telas',
       },
       {
-        name: 'Avaliar',
-        detail: 'Avaliações por turno',
-        note: 'Verificações estruturadas em cada decisão',
+        name: 'Agentes de IA',
+        detail: 'Copilots, avaliações, traces',
+        note: 'Cada execução pode ser inspecionada',
       },
       {
-        name: 'Observar',
-        detail: 'Traces e sessões',
-        note: 'Observabilidade no ClickHouse',
+        name: 'Performance',
+        detail: 'Carregamento, imagens, chamadas de API',
+        note: 'Medida antes e depois',
       },
       {
-        name: 'Melhorar',
-        detail: 'Agente Copilot',
-        note: 'Lê traces e avaliações para refinar políticas e rotinas',
-      },
-    ],
-    pillars: [
-      {
-        title: 'Especificações operacionais modulares',
-        body: 'Especialistas do negócio escrevem políticas, rotinas e ferramentas em linguagem natural, sem esperar na fila da engenharia.',
-      },
-      {
-        title: 'Governança e observabilidade por turno',
-        body: 'Avaliações estruturadas em cada turno e ferramentas de trace no ClickHouse para inspecionar e verificar cada decisão dos agentes em escala.',
-      },
-      {
-        title: 'Arquitetura de plataforma em produção',
-        body: 'Frontend em React/Next.js e serviços em Python/FastAPI no Kubernetes, com autenticação reforçada e segredos com escopo restrito.',
+        name: 'Entrega',
+        detail: 'CI/CD, trunk-based development',
+        note: 'O pipeline e o treinamento da equipe',
       },
     ],
   },
   harness: {
-    // "DE AGENTES" stays together: "DE" never sits alone on a line.
-    label: 'Harness de agentes',
+    label: 'Projetos pessoais',
     kicker: 'Espaço profundo',
-    personal: 'Projeto pessoal',
     status: 'Em andamento',
-    lede: 'Como eu trabalho: agentes de código planejam, implementam e testam, enquanto avaliações ocultas conferem tudo antes do merge.',
+    lede: 'Meu harness para agentes de código: eles planejam, implementam e testam, enquanto avaliações ocultas conferem tudo antes do merge.',
     note: 'Repositório privado por enquanto.',
     facts: [
       'Um agente líder delega aos workers, cada um em seu próprio processo, por um barramento de mensagens em SQLite (WAL)',
@@ -429,6 +378,8 @@ const pt: Messages = {
       'Gravado offline, sem chave de modelo, então os agentes respondem localmente. A verificação roda uma correção ingênua e uma correta contra os mesmos testes ocultos. Recortado nos passos principais, caminhos temporários encurtados.',
     imageCredit:
       'NGC 1300. Imagem: NASA, ESA e The Hubble Heritage Team (STScI/AURA). Agradecimento: P. Knezek (WIYN).',
+    dateInput:
+      'Campo de data e hora open source para React que entende linguagem natural; por enquanto, só em inglês (“next friday 3pm”).',
   },
   terminal: {
     replay: 'Repetir',
@@ -436,7 +387,7 @@ const pt: Messages = {
   },
   experience: {
     label: 'Experiência',
-    kicker: 'Aproximação',
+    kicker: 'Atmosfera',
     current: 'Atual',
     items: {
       InteractiveAI: {
@@ -474,13 +425,26 @@ const pt: Messages = {
   },
   about: {
     label: 'Sobre',
-    kicker: 'Atmosfera',
-    text: 'Sou Engenheiro Full Stack Sênior, com sete anos em produtos de consumo, e-⁠commerce e serviços financeiros. Gosto de software que mostra que funciona: páginas cuja velocidade dá para medir, agentes com cada turno verificado e mudanças que passam nas avaliações antes do merge.',
+    kicker: 'Partida',
+    text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes de Londres e da Califórnia. Em 2025, me mudei para Madri.',
+    facts: [
+      {
+        term: 'Do que eu gosto',
+        text: 'Software que mostra que funciona: páginas cuja velocidade dá para medir, agentes com cada turno verificado e mudanças que passam nas avaliações antes do merge.',
+      },
+      {
+        term: 'Ferramentas de IA',
+        text: 'Uso para programar todos os dias, há mais de três anos.',
+      },
+      { term: 'Formação', text: 'Ciência da Computação, PUC Goiás.' },
+      { term: 'Idiomas', text: 'Português e inglês.' },
+      { term: 'Fora do trabalho', text: 'Café especial na V60 e Goiás EC.' },
+    ],
   },
   contact: {
     label: 'Contato',
     kicker: 'Pouso',
-    lede: 'Moro em Madri (CET). E-mail é o jeito mais rápido de falar comigo.',
+    lede: 'E-mail é o jeito mais rápido de falar comigo. Sigo o horário de Madri (CET).',
   },
   footer: {
     kicker: 'Em casa',

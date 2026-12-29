@@ -36,7 +36,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section
       id="experience"
-      className="section tone-approach experience"
+      className="section tone-atmosphere experience"
       aria-labelledby="experience-label"
     >
       <SectionHead

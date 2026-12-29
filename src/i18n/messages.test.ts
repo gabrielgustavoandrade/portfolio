@@ -26,11 +26,11 @@ describe('stage copy', () => {
     for (const lang of LANGS) {
       const t = MESSAGES[lang];
       const stages = [
-        t.work,
+        t.about,
         t.platform,
         t.harness,
+        t.work,
         t.experience,
-        t.about,
         t.contact,
         t.footer,
       ];
@@ -76,32 +76,27 @@ describe('stage copy', () => {
     }
   });
 
-  it('describes the platform loop in five stages, closing back on Author', () => {
+  it('describes what I do in five areas, with no numbers to defend', () => {
     expect(MESSAGES.en.platform.stages.map((stage) => stage.name)).toEqual([
-      'Author',
-      'Run',
-      'Evaluate',
-      'Observe',
-      'Improve',
+      'Front end',
+      'Back end',
+      'AI agents',
+      'Performance',
+      'Delivery',
     ]);
-    expect(MESSAGES.pt.platform.stages.map((stage) => stage.name)).toEqual([
-      'Criar',
-      'Executar',
-      'Avaliar',
-      'Observar',
-      'Melhorar',
-    ]);
-    expect(MESSAGES.en.platform.loopBack).toMatch(/Author/);
-    expect(MESSAGES.pt.platform.loopBack).toMatch(/Criar/);
     for (const lang of LANGS) {
       const { platform } = MESSAGES[lang];
-      expect(platform.pillars).toHaveLength(3);
-      expect(JSON.stringify(platform)).toMatch(/ClickHouse/);
-      expect(JSON.stringify(platform)).toMatch(/Copilot/);
-      // No invented numbers: the only digits allowed are in product names.
-      expect(JSON.stringify(platform).replace(/Next\.js/g, '')).not.toMatch(
-        /\d/,
-      );
+      expect(platform.stages).toHaveLength(5);
+      expect(JSON.stringify(platform)).not.toMatch(/\d|InteractiveAI/);
+    }
+  });
+
+  it('introduces the person first: origin, move, facts', () => {
+    expect(MESSAGES.en.about.text).toMatch(/Goiânia, Brazil/);
+    expect(MESSAGES.en.about.text).toMatch(/In 2025 I moved to Madrid/);
+    expect(MESSAGES.pt.about.text).toMatch(/me mudei para Madri/);
+    for (const lang of LANGS) {
+      expect(MESSAGES[lang].about.facts).toHaveLength(5);
     }
   });
 
@@ -164,23 +159,11 @@ describe('stage copy', () => {
     expect(MESSAGES.en.experience.items.Pacto.takeaway).toMatch(/35%/);
   });
 
-  it('states the Holdout eval claim exactly', () => {
-    const en = JSON.stringify([
-      MESSAGES.en.work.side.items.holdout,
-      MESSAGES.en.harness,
-    ]);
-    const pt = JSON.stringify([
-      MESSAGES.pt.work.side.items.holdout,
-      MESSAGES.pt.harness,
-    ]);
-    expect(MESSAGES.en.work.side.items.holdout.summary).toMatch(
-      /naive fix fails \(3\/8 checks\) and a correct one passes \(8\/8\)/,
-    );
-    expect(MESSAGES.pt.work.side.items.holdout.summary).toMatch(
-      /ingênua falha \(3\/8 verificações\) e a correta passa \(8\/8\)/,
-    );
-    expect(MESSAGES.en.harness.personal).toBe('Personal project');
-    expect(MESSAGES.pt.harness.personal).toBe('Projeto pessoal');
+  it('describes Holdout without overclaiming', () => {
+    const en = JSON.stringify(MESSAGES.en.harness);
+    const pt = JSON.stringify(MESSAGES.pt.harness);
+    expect(en).toMatch(/hidden evals/);
+    expect(pt).toMatch(/avaliações ocultas/);
     expect(en).not.toMatch(/must fail|must pass/);
     expect(pt).not.toMatch(/deve falhar|deve passar/);
   });
@@ -188,10 +171,7 @@ describe('stage copy', () => {
   it('reads as natural pt-BR, with little English jargon', () => {
     const pt = JSON.stringify(MESSAGES.pt);
     for (const phrase of [
-      'modulares',
-      'escopo restrito',
       'por um barramento',
-      'produtos de consumo',
       'Criei o agente Copilot, já em produção',
       '500 mil+',
       'mar. 2026',
@@ -213,8 +193,6 @@ describe('stage copy', () => {
   });
 
   it('is honest that the date parser reads English', () => {
-    expect(MESSAGES.pt.work.side.items['smart-date-input'].summary).toMatch(
-      /inglês/,
-    );
+    expect(MESSAGES.pt.harness.dateInput).toMatch(/inglês/);
   });
 });

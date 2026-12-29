@@ -1,25 +1,8 @@
-/* Orbit: the platform loop as an actual orbit around a ringed planet
-   (geometry in platform/orbit.ts, still in scripts/planet). */
-/* Short tail: the pillars hand straight over to Deep space. */
+/* Orbit: what I do, as five areas on one orbit around Saturn (geometry in
+   platform/orbit.ts, still in scripts/planet). */
 .platform {
   overflow-x: clip;
   padding-bottom: clamp(48px, 5vw, 88px);
-}
-
-.platform__intro {
-  margin-top: clamp(44px, 5vw, 72px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-.platform__name {
-  font-size: clamp(30px, 3.4vw, 52px);
-  font-weight: 900;
-  font-stretch: 112%;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  color: var(--bone);
 }
 
 .platform__orbit {
@@ -160,20 +143,6 @@
   min-width: 0;
 }
 
-.loop__head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  line-height: 1.1;
-}
-
-.loop__index {
-  font: 500 12px / 1 var(--mono);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--amber-soft);
-}
-
 .loop__name {
   font-size: 20px;
   font-weight: 800;
@@ -200,20 +169,6 @@
   text-wrap: pretty;
 }
 
-.loop__return {
-  margin-top: 10px;
-  padding-inline-start: 76px;
-  font: 500 12px / 1.3 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--bone-2);
-}
-
-.loop__arrow {
-  margin-inline-end: 0.6em;
-  color: var(--amber-soft);
-}
-
 .loop__pulse {
   position: absolute;
   width: 9px;
@@ -226,46 +181,8 @@
     0 0 20px 5px rgba(255, 122, 26, 0.65);
 }
 
-/* ---------- pillars (same editorial grammar as the Harness facts) ---------- */
-.platform__pillars {
-  margin-top: clamp(40px, 5vw, 72px);
-  list-style: none;
-  border-top: 1px solid var(--bone-16);
-}
-
-.platform__pillar {
-  display: grid;
-  grid-template-columns: 2.6em minmax(0, 1fr);
-  gap: var(--space-16);
-  padding: var(--space-16) 0 18px;
-  border-bottom: 1px solid var(--bone-16);
-}
-
-.platform__pillar-title {
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--bone);
-}
-
-.platform__pillar-body {
-  margin-top: 4px;
-  font-size: var(--text-body);
-  line-height: 1.5;
-  color: var(--bone-2);
-  text-wrap: pretty;
-}
-
 /* ---------- desktop: around the planet ---------- */
 @media (min-width: 900px) {
-  .platform__intro {
-    margin-top: 150px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    column-gap: clamp(40px, 5vw, 80px);
-    align-items: end;
-  }
-
   .loop {
     aspect-ratio: 1240 / 570;
     container-type: inline-size;
@@ -327,13 +244,14 @@
   }
 
   .loop__name {
-    font-size: clamp(18px, 1.95cqw, 24px);
+    white-space: nowrap;
+    font-size: clamp(17px, 1.85cqw, 23px);
   }
 
   /* Labels hang where the orbit leaves room. */
   .loop__stage:nth-child(1) .loop__text {
     inset: -12px 24px auto auto;
-    width: clamp(120px, 13.5cqw, 168px);
+    width: clamp(126px, 14cqw, 174px);
   }
 
   .loop__stage:nth-child(2) .loop__text {
@@ -352,28 +270,6 @@
   .loop__stage:nth-child(5) .loop__text {
     inset: auto auto 16px 12px;
     width: clamp(200px, 21cqw, 262px);
-  }
-
-  .loop__return {
-    position: absolute;
-    top: 17%;
-    left: 23%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .platform__pillars {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(32px, 4vw, 64px);
-    border-top: 0;
-  }
-
-  .platform__pillar {
-    align-content: start;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--bone-16);
-    border-bottom: 0;
   }
 }
 

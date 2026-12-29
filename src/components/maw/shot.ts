@@ -1,5 +1,5 @@
 /**
- * The continuous shot: one camera move from the hero into Work, driven by
+ * The continuous shot: one camera move from the hero into the page, driven by
  * scroll. Pure (no DOM), so the path is unit-tested in shot.test.ts.
  *
  * Four poses sit at fixed document positions; between them every value follows
@@ -27,7 +27,7 @@ export interface ShotPose {
 export interface ShotGeometry {
   /** Hero height, px. */
   hero: number;
-  /** Top of #work in the document, px. */
+  /** Top of the first section under the hero in the document, px. */
   work: number;
 }
 

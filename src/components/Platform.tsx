@@ -32,21 +32,16 @@ const LOOP_VARS = {
   '--flat': RUNNER.flat,
 } as CSSProperties;
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 /**
- * Orbit: the InteractiveAI platform as one closed loop around a ringed planet.
- * Author -> Run -> Evaluate -> Observe -> Improve, and the Copilot feeds back
- * into Author.
+ * Orbit: what I do, as five areas on one orbit around Saturn.
  *
  * The planet turns (platform/Planet.tsx) and is transparent around: the back of
- * the orbit is drawn under it and the front over it, so the loop really goes
- * around. The stages are a real list; geometry lives in platform/orbit.ts.
- * The runner is composited transforms only and carries `.amb` (it runs while
- * the section is live) under no-preference.
+ * the orbit is drawn under it and the front over it, so the orbit really goes
+ * around. The areas are a real list; geometry lives in platform/orbit.ts. The
+ * runner is composited transforms only and carries `.amb` (it runs while the
+ * section is live) under no-preference.
  *
- * "What I build". The chapter is labelled ORBIT, so the three-body egg (bodies
- * in orbit) sits on this kicker row.
+ * The three-body egg (bodies in orbit) sits on this kicker row.
  */
 export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -134,12 +129,7 @@ export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
                   >
                     <span className="loop__node amb" aria-hidden="true" />
                     <span className="loop__text">
-                      <span className="loop__head">
-                        <span className="loop__index" aria-hidden="true">
-                          {pad(index + 1)}
-                        </span>
-                        <span className="loop__name">{stage.name}</span>
-                      </span>
+                      <span className="loop__name">{stage.name}</span>
                       <span className="loop__detail">{stage.detail}</span>
                       <span className="loop__note">{stage.note}</span>
                     </span>
@@ -147,37 +137,8 @@ export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
                 ))}
               </ol>
             </div>
-            <p className="loop__return">
-              <span className="loop__arrow" aria-hidden="true">
-                ←
-              </span>
-              {copy.loopBack}
-            </p>
           </div>
         </figure>
-
-        <div className="platform__intro" data-r-group="" data-r-stagger="80">
-          <h3 className="platform__name">
-            <span className="r-m" data-r="mask">
-              <span className="r-t">{copy.name}</span>
-            </span>
-          </h3>
-          <p className="section__lede platform__lede" data-r="rise">
-            {copy.lede}
-          </p>
-        </div>
-
-        <ol className="platform__pillars" data-r-group="" data-r-stagger="80">
-          {copy.pillars.map((pillar, index) => (
-            <li key={pillar.title} className="platform__pillar" data-r="wipe">
-              <span className="rows__n">{pad(index + 1)}</span>
-              <div className="platform__pillar-text">
-                <p className="platform__pillar-title">{pillar.title}</p>
-                <p className="platform__pillar-body">{pillar.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

@@ -521,7 +521,7 @@
     position: fixed;
   }
   .maw:not([data-webgl="false"])::after,
-  .maw:not([data-webgl="false"]) + .voyage .work__art,
+  .maw:not([data-webgl="false"]) + .voyage .about__art,
   .maw:not([data-webgl="false"]) + .voyage .sky__ember {
     display: none;
   }
@@ -533,7 +533,7 @@
     padding-block-start: 56svh;
   }
   /* "Work" lands with the title under the hole, not past it. */
-  .maw:not([data-webgl="false"]) + .voyage .work {
+  .maw:not([data-webgl="false"]) + .voyage .about {
     scroll-margin-top: 50svh;
   }
   /* The amber wash gives way to the real light; this only quiets the scene

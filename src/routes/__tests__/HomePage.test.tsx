@@ -57,11 +57,8 @@ const BANNED = [
   /agent-lab/i,
   /langfuse/i,
   /lang\s?chain/i,
-  // No availability copy. Madrid appears only in Contact and the footer
-  // Earth's map label (checked separately below).
-  /goi[âa]nia/i,
+  // No availability copy. Where I come from is told in About, once (below).
   /\bremote\b/i,
-  /brazil/i,
   /relocat/i,
   // M&M's stays "via Valtech" with no invented metrics.
   /\bmars\b/i,
@@ -173,11 +170,11 @@ describe('HomePage', () => {
       (section) => section.id,
     );
     expect(order).toEqual([
-      'work',
+      'about',
       'platform',
       'harness',
+      'work',
       'experience',
-      'about',
       'contact',
     ]);
     expect(document.getElementById('projects')).toBeNull();
@@ -199,45 +196,52 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows three production rows, then a discreet personal/OSS strip', () => {
-    for (const [path, name, since, heads, kicker] of [
-      [
-        '/',
-        'Work',
-        'Since Mar 2026',
-        ['InteractiveAI', 'Red Ventures', 'Valtech · M&M’s'],
-        'Personal & open source',
-      ],
+  it('introduces the person right after the hero', () => {
+    for (const [path, name, terms] of [
+      ['/', 'About', ['What I like', 'Studied', 'Languages', 'Off work']],
       [
         '/pt-BR/',
-        'Trabalhos',
-        'Desde mar. 2026',
-        ['InteractiveAI', 'Red Ventures', 'Valtech · M&M’s'],
-        'Pessoal e open source',
+        'Sobre',
+        ['Do que eu gosto', 'Formação', 'Idiomas', 'Fora do trabalho'],
       ],
+    ] as const) {
+      renderHomePage(path);
+      const about = screen.getByRole('region', { name });
+      expect(document.querySelector('main section')).toBe(about);
+      const shown = [...about.querySelectorAll('dt')].map(
+        (node) => node.textContent,
+      );
+      for (const term of terms) expect(shown).toContain(term);
+      expect(about.querySelectorAll('dd')).toHaveLength(shown.length);
+      expect(about.textContent).toMatch(/Goiânia/);
+      cleanup();
+    }
+  });
+
+  it('shows three production rows and nothing else in Work', () => {
+    for (const [path, name, since] of [
+      ['/', 'Work', 'Since Mar 2026'],
+      ['/pt-BR/', 'Trabalhos', 'Desde mar. 2026'],
     ] as const) {
       renderHomePage(path);
       const work = screen.getByRole('region', { name });
       const rows = within(work).getAllByRole('article');
-      expect(rows).toHaveLength(3);
       expect(within(work).queryAllByRole('img')).toHaveLength(0);
       expect(
         rows.map((row) =>
           plain(within(row).getByRole('heading', { level: 3 }).textContent),
         ),
-      ).toEqual(heads);
+      ).toEqual(['InteractiveAI', 'Red Ventures', 'Valtech · M&M’s']);
       // The dot never starts a wrapped line: it is glued to "Valtech".
       expect(
         within(rows[2]).getByRole('heading', { level: 3 }).textContent,
       ).toBe('Valtech\u00a0· M&M’s');
       const [interactive, redVentures, valtech] = rows;
-
       expect(interactive.querySelector('.work-row__since')).toHaveTextContent(
         since,
       );
       expect(interactive.querySelector('.work-row__value')).toBeNull();
       expect(interactive.textContent).toMatch(/Next\.js/);
-      expect(interactive.textContent).not.toMatch(/Node\.js/);
       expect(redVentures.querySelector('.work-row__value')).toHaveTextContent(
         '~50–60%',
       );
@@ -246,47 +250,7 @@ describe('HomePage', () => {
         /^500(K| mil)\+$/,
       );
       expect(valtech.textContent).toMatch(/65%/);
-
-      // Holdout and smart-date-input are no longer main rows.
-      for (const row of rows) {
-        expect(row.textContent).not.toMatch(/Holdout|smart-date-input/);
-        expect(row.textContent).not.toMatch(/8\/8/);
-      }
-      expect(work.querySelectorAll('.work-row')).toHaveLength(3);
-
-      const side = work.querySelector('aside.work-side') as HTMLElement;
-      expect(side).not.toBeNull();
-      expect(side.querySelector('.work-side__kicker')).toHaveTextContent(
-        kicker,
-      );
-      const items = Array.from(side.querySelectorAll('.work-side__item'));
-      expect(items).toHaveLength(2);
-      expect(items[0]).toHaveTextContent('Holdout');
-      expect(items[0]).toHaveTextContent(/3\/8/);
-      expect(items[0]).toHaveTextContent(/8\/8/);
-      expect(items[1]).toHaveTextContent('smart-date-input');
-      // No giant numerals, no display titles, no jump links in the strip.
-      expect(
-        side.querySelector('.work-row__value, .work-row__title'),
-      ).toBeNull();
-      expect(side.querySelectorAll('a[href^="#"]')).toHaveLength(0);
-      expect(
-        within(items[0] as HTMLElement).queryAllByRole('link'),
-      ).toHaveLength(0);
-      const links = within(items[1] as HTMLElement).getAllByRole('link');
-      expect(links.map((l) => l.getAttribute('href'))).toEqual([
-        'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
-        'https://github.com/gabrielgustavoandrade/smart-date-input',
-      ]);
-      // The strip comes after every production row.
-      expect(
-        rows[2].compareDocumentPosition(side) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      // Work stays an index: Platform and Harness ledes are not repeated.
-      expect(work.textContent).not.toContain(
-        'A harness for running coding agents as a team',
-      );
+      expect(work.textContent).not.toMatch(/Holdout|smart-date-input/);
       cleanup();
     }
   });
@@ -304,44 +268,47 @@ describe('HomePage', () => {
     }
   });
 
-  it('drops the Open source section; smart-date-input appears once, in the Work footnote', () => {
+  it('shows smart-date-input once, with its links, among the side projects', () => {
     renderHomePage();
     expect(document.getElementById('projects')).toBeNull();
-    expect(screen.queryByRole('region', { name: /open source/i })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(document.querySelector('img[src*="milkyway-band"]')).toBeNull();
     expect(screen.getAllByText('smart-date-input')).toHaveLength(1);
+    const own = screen.getByRole('region', { name: 'Side projects' });
+    expect(
+      within(own)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual([
+      'https://www.npmjs.com/package/@gabrielgustavoandrade/smart-date-input',
+      'https://github.com/gabrielgustavoandrade/smart-date-input',
+    ]);
   });
 
-  it('shows the InteractiveAI platform loop as an orbit around the planet', () => {
+  it('shows what I do as five areas in orbit around Saturn', () => {
     renderHomePage();
-    const platform = screen.getByRole('region', { name: 'Agent platform' });
+    const platform = screen.getByRole('region', { name: 'What I do' });
     expect(platform).toHaveAttribute('id', 'platform');
     expect(platform.textContent).toContain('Orbit');
-    expect(
-      within(platform).getByRole('heading', {
-        level: 3,
-        name: 'InteractiveAI',
-      }),
-    ).toBeInTheDocument();
-    expect(platform.textContent).toContain(
-      'What I build here: one loop that keeps AI agents reliable in production.',
-    );
+    expect(platform.textContent).not.toMatch(/InteractiveAI/);
     // ORBIT carries the three-body trigger in its head.
     expect(
       platform.querySelector('.section-head [data-easter="three-body"]'),
     ).not.toBeNull();
 
     const loop = within(platform).getByRole('figure', {
-      name: 'Production agent loop',
+      name: 'The areas I work in',
     });
     const stages = within(loop)
       .getAllByRole('listitem')
       .map((item) => item.querySelector('.loop__name')?.textContent);
-    expect(stages).toEqual(['Author', 'Run', 'Evaluate', 'Observe', 'Improve']);
-    expect(loop.textContent).toContain('ClickHouse observability');
-    expect(loop.textContent).toContain('Copilot agent');
-    expect(loop.textContent).toContain('Back to Author');
+    expect(stages).toEqual([
+      'Front end',
+      'Back end',
+      'AI agents',
+      'Performance',
+      'Delivery',
+    ]);
     // Drawings only decorate the list: hidden, and one lazy still, no canvas.
     for (const svg of loop.querySelectorAll('svg')) {
       expect(svg).toHaveAttribute('aria-hidden', 'true');
@@ -354,21 +321,6 @@ describe('HomePage', () => {
     // The runner and nodes are ambient loops, gated by data-live.
     expect(loop.querySelectorAll('.loop__node.amb')).toHaveLength(5);
     expect(loop.querySelectorAll('.loop__spin.amb')).toHaveLength(1);
-
-    const pillars = Array.from(
-      platform.querySelectorAll('.platform__pillar'),
-    ).map((pillar) => pillar.textContent);
-    expect(pillars).toHaveLength(3);
-    expect(pillars[0]).toMatch(/^01Composable operational specs/);
-    expect(pillars[0]).toMatch(/Domain experts write policies/);
-    expect(pillars[1]).toMatch(/^02Per-turn governance and observability/);
-    expect(pillars[2]).toMatch(/^03Production platform architecture/);
-    expect(pillars[2]).toMatch(/Python\/FastAPI services on Kubernetes/);
-    // Zero invented numbers in the section body.
-    const body = platform.querySelector('.section__body') as HTMLElement;
-    expect(
-      (body.textContent ?? '').replace(/0[1-5]|Next\.js/g, ''),
-    ).not.toMatch(/\d/);
   });
 
   it('keeps Experience a lean timeline with one takeaway per role', () => {
@@ -434,7 +386,7 @@ describe('HomePage', () => {
     renderHomePage();
     const contact = screen.getByRole('region', { name: /contact/i });
     expect(contact.textContent).toContain(
-      'Based in Madrid (CET). Email is the fastest way to reach me.',
+      'Email is the fastest way to reach me. I’m on Madrid time (CET).',
     );
     expect(
       within(contact).getByRole('link', {
@@ -456,19 +408,14 @@ describe('HomePage', () => {
     const restore = mockReducedMotion();
     try {
       renderHomePage();
-      const harness = screen.getByRole('region', { name: 'Agent harness' });
+      const harness = screen.getByRole('region', { name: 'Side projects' });
       expect(
         within(harness).getByRole('heading', { level: 3, name: 'Holdout' }),
       ).toBeInTheDocument();
       expect(
         within(harness).getByText('In progress').closest('.status-badge'),
       ).not.toBeNull();
-      // A personal project, and visibly the smaller head of the two.
-      expect(harness.querySelector('.harness__personal')).toHaveTextContent(
-        'Personal project',
-      );
-      expect(harness.querySelector('.section-head--minor')).not.toBeNull();
-      expect(harness.textContent).toContain('How I work:');
+      expect(harness.textContent).toContain('My harness for coding agents');
       expect(
         within(harness).getByText('Private repo for now.'),
       ).toBeInTheDocument();
@@ -499,18 +446,22 @@ describe('HomePage', () => {
       expect(transcript.textContent).not.toMatch(
         /\/tmp\/|\/workspace\/|\/Users\//,
       );
-      expect(within(harness).queryAllByRole('link')).toHaveLength(0);
+      expect(
+        harness
+          .querySelector('.harness__copy, .harness__figure')
+          ?.querySelector('a'),
+      ).toBeFalsy();
     } finally {
       restore();
     }
   });
 
-  it('drops the Fourier section and moves the three-body trigger to Platform', () => {
+  it('keeps the three-body trigger beside Saturn, and Fourier gone', () => {
     renderHomePage();
     expect(document.getElementById('fourier')).toBeNull();
     expect(screen.queryByRole('region', { name: /fourier/i })).toBeNull();
     expect(pageText()).not.toMatch(/fourier|capybara/i);
-    const platform = screen.getByRole('region', { name: 'Agent platform' });
+    const platform = screen.getByRole('region', { name: 'What I do' });
     const trigger = platform.querySelector(
       '.section-head [data-easter="three-body"]',
     );
@@ -529,8 +480,8 @@ describe('HomePage', () => {
     const cases = [
       {
         path: '/',
-        harness: 'Agent harness',
-        platform: 'Agent platform',
+        harness: 'Side projects',
+        platform: 'What I do',
         banana: 'A banana adrift in deep space',
         threeBody: 'Open a three-body gravity simulation',
         hawking: 'A distant amber point',
@@ -541,8 +492,8 @@ describe('HomePage', () => {
       },
       {
         path: '/pt-BR/',
-        harness: 'Harness de agentes',
-        platform: 'Plataforma de agentes',
+        harness: 'Projetos pessoais',
+        platform: 'O que eu faço',
         banana: 'Uma banana à deriva no espaço profundo',
         threeBody: 'Abrir uma simulação gravitacional de três corpos',
         hawking: 'Um ponto âmbar distante',
@@ -626,7 +577,7 @@ describe('HomePage', () => {
     expect(ship[0]).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('opens Agent harness on the galaxy, with its full credit', () => {
+  it('opens the side projects on the galaxy, with its full credit', () => {
     renderHomePage();
     const harness = document.querySelector('#harness') as HTMLElement;
     const galaxy = harness.querySelector('.harness__galaxy');
@@ -679,8 +630,10 @@ describe('HomePage', () => {
       for (const pattern of BANNED) {
         expect(text).not.toMatch(pattern);
       }
-      // Madrid appears once in text (Contact) plus the Earth's map label.
-      expect(pageText(['#contact'])).not.toMatch(/madri/i);
+      // Origin and move are told once, in About; Contact gives the time zone.
+      expect(pageText(['#about', '#contact'])).not.toMatch(/madri/i);
+      expect(pageText(['#about'])).not.toMatch(/brazil/i);
+      expect(text.match(/Goiânia/g)).toHaveLength(1);
       expect(text).not.toMatch(
         /agentic|selected systems|craft proof|capybara, in circles|lives in|keep it honest|fail-open|exposed secrets/i,
       );
@@ -765,10 +718,9 @@ describe('HomePage', () => {
       expect(screen.getByRole('group', { name: 'Idioma' })).toBeInTheDocument();
 
       const harness = screen.getByRole('region', {
-        name: 'Harness de agentes',
+        name: 'Projetos pessoais',
       });
       expect(within(harness).getByText('Em andamento')).toBeInTheDocument();
-      expect(within(harness).getByText('Projeto pessoal')).toBeInTheDocument();
       expect(harness.textContent).toContain('Espaço profundo');
       expect(
         screen.getByRole('region', { name: 'Experiência' }).textContent,
@@ -777,7 +729,7 @@ describe('HomePage', () => {
         screen.getByRole('region', { name: 'Experiência' }).textContent,
       ).not.toMatch(/Contrato/);
       const platform = screen.getByRole('region', {
-        name: 'Plataforma de agentes',
+        name: 'O que eu faço',
       });
       expect(platform).toHaveAttribute('id', 'platform');
       expect(platform.textContent).toContain('Órbita');
@@ -785,9 +737,13 @@ describe('HomePage', () => {
         Array.from(platform.querySelectorAll('.loop__name')).map(
           (node) => node.textContent,
         ),
-      ).toEqual(['Criar', 'Executar', 'Avaliar', 'Observar', 'Melhorar']);
-      expect(platform.textContent).toContain('Volta para Criar');
-      expect(platform.querySelectorAll('.platform__pillar')).toHaveLength(3);
+      ).toEqual([
+        'Front-end',
+        'Back-end',
+        'Agentes de IA',
+        'Performance',
+        'Entrega',
+      ]);
       expect(screen.queryByRole('textbox')).toBeNull();
       expect(
         screen
@@ -807,14 +763,14 @@ describe('HomePage', () => {
       expect(footer.textContent).not.toMatch(/fim da página/i);
       expect(
         screen.getByRole('region', { name: 'Contato' }).textContent,
-      ).toContain('Moro em Madri (CET).');
+      ).toContain('Sigo o horário de Madri (CET).');
       expect(document.querySelector('header.maw')).toHaveTextContent(
         'Engenheiro Full Stack Sênior',
       );
       expect(document.body.textContent).not.toMatch(
         /não só engenheiros|not just/i,
       );
-      expect(pageText(['#contact'])).not.toMatch(/madri/i);
+      expect(pageText(['#about', '#contact'])).not.toMatch(/madri/i);
       expect(footer.textContent).toContain('Voltar ao topo');
 
       // Brazilian, not European, Portuguese; and none of the retired copy.
@@ -831,7 +787,7 @@ describe('HomePage', () => {
       expect(document.documentElement.lang).toBe('en');
       expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('en');
       expect(
-        screen.getByRole('region', { name: 'Agent harness' }),
+        screen.getByRole('region', { name: 'Side projects' }),
       ).toBeInTheDocument();
     });
 

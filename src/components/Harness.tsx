@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { HARNESS, HARNESS_SESSION } from '../data/harness';
+import { SMART_DATE_INPUT_LINKS } from '../data/projects';
 import { useReveal } from '../hooks/useReveal';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useSeekParam } from '../hooks/useSeekParam';
@@ -9,6 +10,11 @@ import { BananaStar } from './easter/BananaStar';
 import { SectionHead } from './SectionHead';
 import { TerminalReplay } from './TerminalReplay';
 import './Harness.css';
+
+const SMART_DATE_LINKS = [
+  { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
+  { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },
+];
 
 // A quiet, sparse sky: the darkest stretch of the trip.
 const SKY_FAR = starTile({
@@ -34,9 +40,8 @@ const STARS_STYLE = {
 
 /**
  * Deep space: one full-screen galaxy first (a still that scroll pushes toward
- * you), then "how I work". Holdout is a personal project, so the chapter is
- * framed as one (badge next to the name) and set visibly smaller than the
- * Platform chapter: a capped title, tighter type and spacing.
+ * you), then my own projects: Holdout with a recorded session, and
+ * smart-date-input.
  */
 export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -90,9 +95,6 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
               </span>
             </h3>
             <span className="harness__badges" data-r="rise">
-              <span className="harness__personal micro">
-                {t.harness.personal}
-              </span>
               <span className="status-badge micro">
                 <span className="status-badge__dot amb" aria-hidden="true" />
                 {t.harness.status}
@@ -131,6 +133,30 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
           />
           <figcaption>{t.harness.caption}</figcaption>
         </figure>
+
+        <div className="harness__more" data-r-group="">
+          <h3 className="harness__name">
+            <span className="r-m" data-r="mask">
+              <span className="r-t">smart-date-input</span>
+            </span>
+          </h3>
+          <p className="section__lede harness__lede" data-r="rise">
+            {t.harness.dateInput}
+          </p>
+          <p className="harness__links" data-r="rise">
+            {SMART_DATE_LINKS.map((link) => (
+              <a
+                key={link.url}
+                className="harness__link"
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label} <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </p>
+        </div>
       </div>
     </section>
   );
