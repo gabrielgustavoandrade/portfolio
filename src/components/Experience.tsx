@@ -116,13 +116,16 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
     const limb = limbRef.current;
     const curve = curveRef.current;
     const disc = discRef.current;
-    if (!limb || !curve || !disc) return;
+    const planet = planetRef.current;
+    if (!limb || !curve || !disc || !planet) return;
     const lb = limb.getBoundingClientRect();
     const cb = curve.getBoundingClientRect();
     const w = Math.max(1, Math.round(cb.width));
     const h = Math.max(1, Math.round(cb.height));
-    const offX = cb.left - lb.left;
-    const offY = cb.top - lb.top;
+    // The planet box is anchored to the end of the section; its own offset is
+    // used because its rect moves with the scroll transform.
+    const offX = cb.left - lb.left - planet.offsetLeft;
+    const offY = cb.top - lb.top - planet.offsetTop;
     const rd = disc.offsetWidth / 2;
     const cx = disc.offsetLeft + rd;
     const cy = disc.offsetTop + rd;
@@ -234,14 +237,14 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
               <source
                 media="(min-width: 900px)"
                 srcSet="/deep/earth-sunrise-desk.webp"
-                width={3110}
-                height={1814}
+                width={2520}
+                height={1450}
               />
               <img
                 className="experience__earth"
                 src="/deep/earth-sunrise-phone.webp"
-                width={1410}
-                height={2212}
+                width={1175}
+                height={1830}
                 alt=""
                 loading="lazy"
                 decoding="async"

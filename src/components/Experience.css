@@ -4,7 +4,7 @@
 .experience {
   /* Earth radius, and how much of it stands above the end of the section */
   --earth-r: 135vw;
-  --earth-v: min(76svh, 150vw);
+  --earth-v: 148vw;
   overflow: clip;
   padding-bottom: var(--earth-v);
 }
@@ -17,16 +17,6 @@
   z-index: 0;
   overflow: clip;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 calc(100% - var(--earth-v) * 0.5),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    #000 calc(100% - var(--earth-v) * 0.5),
-    transparent 100%
-  );
 }
 
 /* The planet and everything that happens on it moves as one box (rise with
@@ -34,8 +24,12 @@
    disc centre, --rd disc radius, --nx/--ny outward normal at the impact. */
 .experience__planet {
   position: absolute;
-  inset: 0;
-  transform-origin: var(--ix, 80%) var(--iy, 80%);
+  inset-inline: 0;
+  bottom: 0;
+  /* Only as tall as the Earth and the glow above it: the heat and ripple
+     layers fill this box, and at section size they froze a laptop. */
+  height: calc(var(--earth-v) + 110px);
+  transform-origin: var(--ix, 60%) var(--iy, 110px);
 }
 
 .experience__limb-disc {
@@ -51,12 +45,10 @@
 .experience__earth {
   position: absolute;
   top: -10%;
-  left: 27.69%;
-  width: 44.62%;
+  left: 27.690%;
+  width: 44.620%;
   max-width: none;
   height: auto;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 8%);
 }
 
 /* The sun clearing the limb: centred on the sun of the still. */
@@ -79,13 +71,13 @@
 @media (min-width: 900px) {
   .experience.section {
     --earth-r: 75vw;
-    --earth-v: min(80svh, 50vw);
+    --earth-v: 50vw;
   }
 
   .experience__earth {
-    top: -6.99%;
+    top: -7.000%;
     left: 14%;
-    width: 71.99%;
+    width: 72%;
   }
 
   .experience__sun {

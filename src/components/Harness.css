@@ -53,7 +53,6 @@
   width: 172vw;
   height: auto;
   max-width: none;
-  mix-blend-mode: screen;
   opacity: 0.9;
   transform: translate(-50%, -50%) rotate(var(--turn));
 }
