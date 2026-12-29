@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CENTER,
   FRAME,
+  HIDDEN,
   lapAt,
   orbitArc,
   orbitPoint,
   planetBox,
+  RADIUS,
   STAGE_AT,
   sidePath,
   sideX,
@@ -37,6 +40,17 @@ describe('orbit (wide)', () => {
     const d = orbitArc(180, 0);
     expect(d.startsWith(`M${a.x} ${a.y}`)).toBe(true);
     expect(d.endsWith(`L${b.x} ${b.y}`)).toBe(true);
+  });
+
+  it('hides the runner only where the planet covers it', () => {
+    const off = (deg: number) => {
+      const p = orbitPoint(deg);
+      return Math.hypot(p.x - CENTER.x, p.y - CENTER.y);
+    };
+    for (const deg of HIDDEN) {
+      expect(Math.abs(off(deg) - RADIUS)).toBeLessThan(8);
+    }
+    expect(off(-90)).toBeLessThan(RADIUS);
   });
 
   it('gives CSS boxes in percent', () => {

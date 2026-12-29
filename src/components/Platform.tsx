@@ -4,7 +4,6 @@ import { useI18n } from '../i18n/I18nProvider';
 import { ThreeBodyTrigger } from './easter/ThreeBodyTrigger';
 import {
   FRAME,
-  HIDDEN,
   lapAt,
   orbitArc,
   planetBox,
@@ -19,7 +18,8 @@ import './Platform.css';
 
 const VIEW_BOX = `0 0 ${FRAME.w} ${FRAME.h}`;
 const FRONT = orbitArc(186, -6);
-const BACK = orbitArc(-6, HIDDEN[0]) + orbitArc(HIDDEN[1], -174);
+// drawn whole: the planet lies over it and hides its own part
+const BACK = orbitArc(-6, -174);
 const SIDE = sidePath();
 const PLANET = planetBox();
 const LOOP_VARS = {

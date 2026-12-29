@@ -8,13 +8,13 @@
 
 /** Frame of the wide layout, in its own units. */
 export const FRAME = { w: 1240, h: 570 } as const;
-const CENTER = { x: 620, y: 278 } as const;
+export const CENTER = { x: 620, y: 278 } as const;
 const A = 432;
 /** Tilt of the ring plane, and roll of the whole system (deg, clockwise). */
 const TILT = 16;
 export const ROLL = 11;
 /** Planet radius in frame units; its image is 1900x1010 for a 370px radius. */
-const RADIUS = 157;
+export const RADIUS = 157;
 const IMAGE = { w: 1900, h: 1010, r: 370 } as const;
 
 const D = Math.PI / 180;
@@ -24,8 +24,9 @@ const pct = (n: number) => `${(Math.round(n * 1000) / 1000).toString()}%`;
 
 /** Where each stage sits: degrees on the orbit, 0 right, 90 front. */
 export const STAGE_AT = [180, 118, 62, 8, -72] as const;
-/** The runner is behind the planet between these two angles. */
-export const HIDDEN = [-84, -118] as const;
+/** The runner is behind the planet between these two angles (see
+    loop-upright in Platform.css, which hides it for that part of the lap). */
+export const HIDDEN = [-76, -104] as const;
 
 /** Point on the orbit at `deg`, frame units, y down. */
 export function orbitPoint(deg: number) {
