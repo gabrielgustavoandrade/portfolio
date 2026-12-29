@@ -165,7 +165,7 @@
 
 @keyframes email-glint {
   0% {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateX(-72px);
   }
 
@@ -180,7 +180,7 @@
 
   36%,
   100% {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateX(100%);
   }
 }

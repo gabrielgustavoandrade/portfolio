@@ -113,14 +113,14 @@
 @keyframes egg-banana-spark {
   0%,
   55% {
-    opacity: 0;
+    opacity: 0.01;
     transform: rotate(calc(var(--a, 0) * 1turn)) translateX(0);
   }
   62% {
     opacity: 1;
   }
   100% {
-    opacity: 0;
+    opacity: 0.01;
     transform: rotate(calc(var(--a, 0) * 1turn)) translateX(9px);
   }
 }

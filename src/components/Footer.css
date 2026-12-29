@@ -361,7 +361,7 @@
 
 @keyframes night-orbit {
   0% {
-    opacity: 0;
+    opacity: 0.01;
     transform: rotate(calc(var(--sweep) * -1));
   }
 
@@ -372,7 +372,7 @@
 
   41%,
   100% {
-    opacity: 0;
+    opacity: 0.01;
     transform: rotate(var(--sweep));
   }
 }

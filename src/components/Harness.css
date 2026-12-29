@@ -243,7 +243,7 @@
   70%,
   100% {
     transform: scale(3.2);
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 

@@ -19,7 +19,7 @@
   70%,
   100% {
     transform: scale(3);
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 

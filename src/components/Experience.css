@@ -217,7 +217,7 @@
 
 @keyframes rail-pulse {
   0% {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(-100%);
   }
 
@@ -231,7 +231,7 @@
   }
 
   100% {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(100%);
   }
 }
@@ -255,7 +255,7 @@
   }
 
   to {
-    opacity: 0;
+    opacity: 0.01;
     transform: scale(1.5);
   }
 }

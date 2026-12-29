@@ -347,7 +347,7 @@
 @keyframes photon-glint {
   0% {
     transform: translateX(-1px);
-    opacity: 0;
+    opacity: 0.01;
   }
 
   3% {
@@ -362,7 +362,7 @@
   41%,
   100% {
     transform: translateX(calc(100% + 72px));
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 
