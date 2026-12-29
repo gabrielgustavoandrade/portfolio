@@ -1,5 +1,5 @@
 import { HARNESS_SESSION } from '../data/harness';
-import { buildTimeline, replayFrameAt } from './terminalReplay';
+import { buildTimeline, headStart, replayFrameAt } from './terminalReplay';
 
 describe('terminal replay', () => {
   const timeline = buildTimeline(HARNESS_SESSION);
@@ -31,5 +31,16 @@ describe('terminal replay', () => {
     expect(mid.chars).toBeGreaterThan(0);
     expect(mid.chars).toBeLessThan(HARNESS_SESSION[0].command.length);
     expect(mid.lines).toBe(0);
+  });
+
+  it('opens with the earlier commands done and the last two still to type', () => {
+    const at = headStart(timeline);
+    expect(replayFrameAt(HARNESS_SESSION, timeline, at)).toEqual({
+      step: HARNESS_SESSION.length - 2,
+      chars: 0,
+      lines: 0,
+      done: false,
+    });
+    expect(headStart(buildTimeline(HARNESS_SESSION.slice(0, 1)))).toBe(0);
   });
 });

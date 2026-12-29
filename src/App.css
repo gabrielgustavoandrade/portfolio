@@ -261,6 +261,25 @@
   hyphens: none;
 }
 
+/* From tablets up there are two title sizes, whatever the length of the word:
+   one for the main legs, a smaller one for the two in between. */
+@media (min-width: 700px) {
+  .section-head__title {
+    --main: min(
+      152px,
+      calc(
+        (min(100vw, var(--measure) + 2 * var(--inset)) - 2 * var(--inset)) /
+        var(--fit-main, 9)
+      )
+    );
+    font-size: var(--main);
+  }
+
+  .section-head--minor .section-head__title {
+    font-size: calc(var(--main) * 0.62);
+  }
+}
+
 /* Title split into words (clip masks) and characters (SectionHead.tsx).
    Each word is a mask padded so accents and the Ç tail are never cropped. */
 .section-head__title .w {
@@ -301,6 +320,14 @@
 .voyage [data-live="on"] .egg-banana__glyph,
 .voyage [data-live="on"] .egg-hawking__dot {
   animation-play-state: running !important;
+}
+
+/* The visitor pressed pause: every loop on the page holds still. */
+:root[data-motion="paused"] .amb,
+:root[data-motion="paused"] .voyage [data-live] .egg-banana__glyph,
+:root[data-motion="paused"] .voyage [data-live] .egg-hawking__dot,
+:root[data-motion="paused"] .voyage [data-live] .egg-3body-trigger__glyph {
+  animation-play-state: paused !important;
 }
 
 /* animation-play-state is not inherited: pseudo-element loops on an `.amb`

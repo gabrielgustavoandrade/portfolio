@@ -31,7 +31,7 @@
   letter-spacing: -0.015em;
   white-space: nowrap;
   color: var(--bone);
-  padding-block: 6px;
+  padding-block: 11px;
 }
 
 /* The underline is a real element: it draws in, then a glint crosses it */
@@ -62,7 +62,6 @@
 
 .contact__links {
   list-style: none;
-  border-top: 1px solid rgba(74, 155, 255, 0.5);
 }
 
 .contact__links a {

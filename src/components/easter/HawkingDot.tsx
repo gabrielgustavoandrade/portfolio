@@ -18,6 +18,23 @@ export function HawkingDot({ className = '' }: { className?: string }) {
   // reveals the line, so the dot reads as alive and worth one more tap.
   const charge = Math.min(taps, REVEAL_AT);
 
+  // Another tap, Escape or a press anywhere else puts it away.
+  useEffect(() => {
+    if (!revealed) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setTaps(0);
+    };
+    const onPress = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setTaps(0);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPress);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPress);
+    };
+  }, [revealed]);
+
   // Keep the revealed line inside the viewport wherever the dot sits.
   useEffect(() => {
     if (!revealed) return;
@@ -44,7 +61,7 @@ export function HawkingDot({ className = '' }: { className?: string }) {
         aria-label={t.eggs.hawking.trigger}
         data-charge={charge}
         style={{ '--charge': charge / REVEAL_AT } as CSSProperties}
-        onClick={() => setTaps((n) => n + 1)}
+        onClick={() => setTaps((n) => (n >= REVEAL_AT ? 0 : n + 1))}
       >
         {taps > 0 && taps < REVEAL_AT ? (
           <span key={taps} className="egg-hawking__ring" aria-hidden="true" />

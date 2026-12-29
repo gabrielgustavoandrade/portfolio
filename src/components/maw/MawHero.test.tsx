@@ -3,7 +3,7 @@
  * static state (text visible, poster only, no runtime scripts injected).
  * No environment variables needed.
  */
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { I18nProvider } from '../../i18n/I18nProvider';
@@ -71,11 +71,16 @@ describe('MawHero', () => {
     expect(pt).toHaveTextContent('PT');
   });
 
-  it('has a pause button', () => {
+  it('pauses the motion of the whole page, and says what the button does', () => {
     renderHero();
-    expect(
-      screen.getByRole('button', { name: 'Pause motion' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    const button = screen.getByRole('button', { name: 'Pause motion' });
+    // the label changes, so there is no pressed state on top of it
+    expect(button).not.toHaveAttribute('aria-pressed');
+    fireEvent.click(button);
+    expect(button).toHaveAccessibleName('Resume motion');
+    expect(document.documentElement.dataset.motion).toBe('paused');
+    fireEvent.click(button);
+    expect(document.documentElement.dataset.motion).toBe('on');
   });
 
   it('ends in the static state without WebGL2', () => {

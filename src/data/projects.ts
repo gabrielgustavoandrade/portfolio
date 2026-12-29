@@ -14,8 +14,6 @@ export interface Project {
   slug: string;
   index: string;
   name: string;
-  /** Keep the title on one line (e.g. hyphenated package names). */
-  nowrapTitle?: boolean;
   metrics?: ProjectMetric[];
   links?: ProjectLink[];
   lead?: boolean;

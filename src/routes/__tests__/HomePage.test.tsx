@@ -373,9 +373,9 @@ describe('HomePage', () => {
       'Jul 2019 – Sep 2021',
     ]);
     expect(experience.textContent).not.toMatch(/Contract/);
-    expect(experience.querySelector('.experience__current')).toHaveTextContent(
-      'Current',
-    );
+    // "Present" says it once; the first stop pulses, no second label.
+    expect(experience.querySelectorAll('.is-current')).toHaveLength(1);
+    expect(experience.textContent).not.toMatch(/Current/);
     // No bullet lists and no display figures: one takeaway per role.
     expect(within(experience).queryAllByRole('list')).toHaveLength(0);
     expect(
@@ -630,7 +630,7 @@ describe('HomePage', () => {
     renderHomePage();
     const footer = document.querySelector('footer') as HTMLElement;
     expect(plain(footer.querySelector('.footer__meta')?.textContent)).toMatch(
-      /^Built with React, TypeScript and WebGL · Gabriel Andrade © \d{4} · Image credits$/,
+      /^Built with React, TypeScript and WebGL © \d{4} Gabriel Andrade · Image credits$/,
     );
     // "Home" once (the kicker), no end-of-page caption.
     expect(footer.textContent).not.toMatch(/end of page/i);
@@ -793,7 +793,7 @@ describe('HomePage', () => {
       ).toBeNull();
       const footer = document.querySelector('footer') as HTMLElement;
       expect(plain(footer.textContent)).toContain(
-        'Feito com React, TypeScript e WebGL · Gabriel Andrade ©',
+        'Feito com React, TypeScript e WebGL © ',
       );
       expect(footer.querySelector('.footer__kicker')).toHaveTextContent(
         'Em casa',

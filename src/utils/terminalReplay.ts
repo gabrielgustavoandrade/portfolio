@@ -40,6 +40,15 @@ export function buildTimeline(steps: TerminalStep[]): ReplayTimeline {
   return { steps: timeline, duration: cursor };
 }
 
+/** Commands still to be typed when the terminal first comes into view. */
+const TYPED_LIVE = 2;
+
+/** Where the replay starts: the earlier commands are already on screen, so
+ *  nobody scrolls past an empty box. */
+export function headStart({ steps }: ReplayTimeline): number {
+  return steps[steps.length - 1 - TYPED_LIVE]?.end ?? 0;
+}
+
 export interface ReplayFrame {
   /** Steps fully or partly on screen. */
   step: number;

@@ -57,6 +57,10 @@ export function fitWidth(title: string) {
   return Math.max(4, ...words.map(width)) + 0.08;
 }
 
+/** The widest of several titles: they share one size from tablets up. */
+export const widestFit = (titles: string[]) =>
+  Math.max(...titles.map(fitWidth)).toFixed(2);
+
 interface SectionHeadProps {
   /** id of the h2; the section is aria-labelledby it. */
   id: string;

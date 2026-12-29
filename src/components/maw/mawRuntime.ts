@@ -14,6 +14,8 @@ import { hasRoom, pixelBudget, refreshOf, tooSlow } from './quality';
 import { heroTextAlpha, REST, shotAt, shotEnd } from './shot';
 
 export interface MawRuntimeOptions {
+  /** The text is already on screen: start the scene without the entrance. */
+  skipIntro?: boolean;
   root: HTMLElement;
   canvas: HTMLCanvasElement;
   /** Current language, used for the initial pill state. */
@@ -258,8 +260,8 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       ease: 'expo.out',
       clearProps: 'transform',
     };
-    tl.to(chA, { stagger: 0.045, ...letterTo }, 1.1);
-    tl.to(chB, { stagger: { each: 0.045, from: 'end' }, ...letterTo }, 1.3);
+    tl.to(chA, { stagger: 0.045, ...letterTo }, 0.45);
+    tl.to(chB, { stagger: { each: 0.045, from: 'end' }, ...letterTo }, 0.6);
 
     tl.to(
       roles,
@@ -270,7 +272,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.1,
         clearProps: 'transform',
       },
-      1.9,
+      1.05,
     );
     tl.to(
       cueT,
@@ -280,7 +282,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         ease: 'power4.out',
         clearProps: 'transform',
       },
-      2.15,
+      1.3,
     );
     tl.to(
       arrow,
@@ -291,12 +293,12 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       },
-      2.3,
+      1.45,
     );
     tl.to(
       cueLine,
       { scaleX: 1, duration: 0.8, ease: 'expo.inOut', clearProps: 'transform' },
-      2.4,
+      1.55,
     );
 
     tl.to(
@@ -308,7 +310,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.06,
         clearProps: 'transform',
       },
-      2.2,
+      1.35,
     );
     tl.to(
       list(mailEl, langEl, pauseEl),
@@ -320,7 +322,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         stagger: 0.08,
         clearProps: 'transform,opacity,visibility',
       },
-      2.35,
+      1.5,
     );
 
     intro = tl;
@@ -967,7 +969,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   }
 
   // Reloaded further down the page: no intro to play off screen.
-  if (webgl && window.scrollY > geo.hero * 0.5) {
+  if (webgl && (opts.skipIntro || window.scrollY > geo.hero * 0.5)) {
     showStatic();
     stepShot(0, true);
     kick();

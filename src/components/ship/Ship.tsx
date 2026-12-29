@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { motionPaused, onMotionPause } from '../../utils/live';
 import { onScrollUpdate } from '../../utils/scrollDriver';
 import { craft } from './craft';
 import { type CraftGl, createCraft } from './craftGl';
@@ -47,8 +48,13 @@ export function measurePlan(): Route | null {
     .find((r) => r.width > 0);
   if (!hero || !first || !footer || !pin) return null;
   const scroll = window.scrollY;
-  const vh = window.innerHeight;
   const w = document.documentElement.clientWidth;
+  // On phones the hero is one small viewport tall whatever the browser bars
+  // do, so the craft does not jump when they slide away.
+  const vh =
+    w < 900
+      ? Math.min(window.innerHeight, hero.offsetHeight)
+      : window.innerHeight;
   const box = (el: Element | null | undefined) => {
     if (!el) return null;
     const r = el.getBoundingClientRect();
@@ -68,7 +74,8 @@ export function measurePlan(): Route | null {
   const inset = Number.parseFloat(getComputedStyle(first).paddingLeft) || 18;
   const column = Math.max(inset, (w - 1240) / 2);
   const side = column - Math.min(28, Math.max(9, inset * 0.5));
-  const small = wide ? 84 : 40;
+  // no larger than the margin it flies in
+  const small = wide ? Math.min(84, Math.max(40, column * 1.8)) : 34;
   const at = (y: number, x = side, size = small, free = 0): Waypoint => ({
     y,
     x,
@@ -76,8 +83,10 @@ export function measurePlan(): Route | null {
     free,
   });
 
-  const startAt = wide ? 0.74 : 0.69;
   const heroH = hero.offsetHeight;
+  // On phones it waits above the surname, also on short screens.
+  const surname = box($('#top .maw-nline-b'))?.top ?? heroH;
+  const startAt = wide ? 0.74 : Math.min(0.69, (surname - 62) / heroH);
   const firstHead = box(first.querySelector('.section-head'));
   const loop = box($('#platform .loop'));
   const planet = box($('#platform .planet'));
@@ -102,9 +111,8 @@ export function measurePlan(): Route | null {
     if (wide) {
       points.push(
         at(loop.top - 90),
-        at(cy - loop.width * 0.012, loop.left + loop.width * 0.652, 200, 1),
+        at(cy - loop.width * 0.012, loop.left + loop.width * 0.57, 200, 1),
         at(loop.bottom - 60, loop.left + loop.width * 0.43, 150, 1),
-        at(loop.bottom + 130),
       );
     } else {
       points.push(
@@ -118,7 +126,7 @@ export function measurePlan(): Route | null {
   if (harness && harnessHead) {
     const room = harnessHead.top - harness.top;
     points.push(
-      at(harness.top - 60),
+      ...(wide ? [] : [at(harness.top - 60)]),
       at(
         harness.top + room * 0.46,
         w * (wide ? 0.64 : 0.62),
@@ -152,7 +160,7 @@ export function measurePlan(): Route | null {
       free: 0,
     },
     vh,
-    end: document.documentElement.scrollHeight - vh,
+    end: document.documentElement.scrollHeight - window.innerHeight,
     startAt: (heroH * startAt) / vh,
     swell: wide ? 190 : 120,
     saturn: planet && {
@@ -289,12 +297,13 @@ export function Ship() {
       if (thrust < 0.004) thrust = 0;
 
       // Free, it spins; beside text it settles where the booms are tucked in.
-      const spin = (24 + speed * 150) * way * p.free;
+      const still = motionPaused();
+      const spin = still ? 0 : (24 + speed * 150) * way * p.free;
       roll += spin * dt;
       const rest = Math.round((roll - TUCKED) / 360) * 360 + TUCKED;
       const pull = (rest - roll) * (1 - Math.exp(-dt * 5)) * (1 - p.free) ** 2;
       roll += pull;
-      const settled = p.free < 0.01 && Math.abs(rest - roll) < 0.2;
+      const settled = still || (p.free < 0.01 && Math.abs(rest - roll) < 0.2);
 
       const vx = p.x;
       const vy = p.y - scroll;
@@ -376,6 +385,7 @@ export function Ship() {
     });
     window.addEventListener('resize', remeasure, { passive: true });
     document.addEventListener('visibilitychange', kick);
+    const offPause = onMotionPause(kick);
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(remeasure);
@@ -386,6 +396,7 @@ export function Ship() {
       gl?.destroy();
       craft.on = false;
       off();
+      offPause();
       ro?.disconnect();
       window.removeEventListener('resize', remeasure);
       document.removeEventListener('visibilitychange', kick);

@@ -1,15 +1,10 @@
 /* Deep space: pure black, a quiet sky, one distant barred spiral, then my own
    projects. The bottom room holds only the banana. */
 .section.harness {
-  --galaxy-room: 44svh;
+  --galaxy-room: 32svh;
   overflow-x: clip;
   padding-block-start: var(--galaxy-room);
   padding-bottom: 148px;
-}
-
-/* Subordinate title: the fitted size, scaled down (and capped by maxSize). */
-.harness .section-head--minor {
-  --title-scale: 0.68;
 }
 
 .harness > .harness__sky {
@@ -45,19 +40,22 @@
 
 .harness__galaxy {
   --turn: 56deg;
+  /* how far it dims behind the text */
+  --dim: 0.42;
   position: absolute;
   top: 44%;
   left: 50%;
   width: 172vw;
   height: auto;
   max-width: none;
-  opacity: 0.62;
+  opacity: var(--dim);
   transform: translate(-50%, -50%) rotate(var(--turn));
 }
 
 @media (min-width: 900px) {
   .harness__galaxy {
     --turn: -8deg;
+    --dim: 0.62;
     width: max(100vw, 150svh);
   }
 }
@@ -78,7 +76,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .harness__galaxy {
     opacity: min(
-      max(0.62, calc(1.5 - var(--p, 0.4) * 2)),
+      max(var(--dim), calc(1.5 - var(--p, 0.4) * 2)),
       clamp(0, calc((var(--p, 0.4) - 0.06) * 5), 1),
       clamp(0, calc((0.64 - var(--p, 0.4)) * 6), 1)
     );
@@ -165,6 +163,7 @@
 
 .harness__link {
   display: inline-flex;
+  gap: 5px;
   align-items: center;
   min-height: 44px;
   padding-inline: var(--space-8);
@@ -318,12 +317,12 @@
 }
 
 @media (hover: hover) {
-  .terminal__replay:hover:not(:disabled) {
+  .terminal__replay:hover:not([aria-disabled="true"]) {
     color: var(--bone);
   }
 }
 
-.terminal__replay:disabled {
+.terminal__replay[aria-disabled="true"]:not(:focus-visible) {
   opacity: 0;
   cursor: default;
 }
@@ -468,7 +467,8 @@
 
 @media (min-width: 1000px) {
   .section.harness {
-    padding-bottom: 168px;
+    --galaxy-room: 40svh;
+    padding-bottom: 132px;
   }
 
   .harness__layout {
@@ -479,9 +479,13 @@
 
   .harness__more {
     grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     column-gap: clamp(40px, 5vw, 80px);
     align-items: baseline;
+  }
+
+  .harness__links {
+    grid-column: 2;
   }
 
   .harness > .harness__banana {

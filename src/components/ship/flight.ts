@@ -93,7 +93,8 @@ export function pointAt(y: number, plan: FlightPlan): Waypoint {
       size:
         last.size +
         (pin.size - last.size) * t +
-        Math.sin(Math.PI * Math.min(1, t * 1.12)) * plan.swell,
+        // once it has moved in from the edge of the screen
+        Math.sin(Math.PI * clamp01((t - 0.12) * 1.27)) * plan.swell,
       free: smooth(clamp01(t * 5)) * (1 - smooth(clamp01((t - 0.62) / 0.3))),
     };
   }
@@ -152,7 +153,7 @@ export function trailPath(
 ): string {
   const top = Math.max(plan.points[0]?.y ?? 0, y - length);
   if (y - top < 2) return '';
-  const n = 40;
+  const n = 120;
   let d = '';
   for (let i = 0; i <= n; i += 1) {
     const p = pointAt(top + ((y - top) * i) / n, plan);

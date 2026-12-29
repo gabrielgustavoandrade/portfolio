@@ -28,10 +28,7 @@ export function WorkRow({ project }: { project: Project }) {
             <span className="r-t">{copy.tag}</span>
           </span>
         </p>
-        <h3
-          id={titleId}
-          className={`work-row__title${project.nowrapTitle ? ' work-row__title--nowrap' : ''}`}
-        >
+        <h3 id={titleId} className="work-row__title">
           <span className="r-m" data-r="mask">
             <span className="r-t">{project.name}</span>
           </span>

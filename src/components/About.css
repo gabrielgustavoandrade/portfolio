@@ -24,10 +24,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Scroll: words light from 20% to 100%; all lit before the paragraph
+  /* Scroll: words light from 40% to 100%; all lit before the paragraph
      centre reaches mid-viewport. */
   .about__word {
-    opacity: clamp(0.2, calc((var(--p, 1) * 1.25 - var(--w, 0)) * 8 + 0.2), 1);
+    opacity: clamp(0.4, calc((var(--p, 1) * 1.5 - var(--w, 0)) * 8 + 0.4), 1);
   }
 }
 
@@ -49,7 +49,7 @@
   font-style: italic;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 600px) {
   .about__more {
     max-width: 58ch;
   }

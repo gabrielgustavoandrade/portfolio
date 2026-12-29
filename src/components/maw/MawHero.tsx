@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EMAIL } from '../../data/contact';
 import { useI18n } from '../../i18n/I18nProvider';
 import { type Lang, MESSAGES } from '../../i18n/messages';
+import { setMotionPaused } from '../../utils/live';
 import { loadMawScripts } from './loadScript';
 import './maw.css';
 import { type MawRuntime, showStaticFallback, startMaw } from './mawRuntime';
@@ -11,6 +12,14 @@ const LOAD_TIMEOUT_MS = 6000;
 /** Without JS the intro never runs: show everything. */
 const NOSCRIPT_CSS =
   '<style>.maw[data-intro="pending"] :is(.maw-ch,.maw-t,.maw-reveal,.maw-arrow,.maw-cue-line){visibility:visible!important}</style>';
+
+const textShown = (root: HTMLElement) => {
+  const letter = root.querySelector('.maw-ch');
+  return (
+    Boolean(letter) &&
+    getComputedStyle(letter as Element).visibility === 'visible'
+  );
+};
 
 const LINE_A = ['G', 'A', 'B', 'R', 'I', 'E', 'L'];
 const LINE_B = ['A', 'N', 'D', 'R', 'A', 'D', 'E'];
@@ -38,6 +47,9 @@ export function MawHero(_props: { reducedMotion: boolean }) {
   const shownLangRef = useRef<Lang>(shownLang);
   const commitRef = useRef<(() => void) | null>(null);
   const shown = MESSAGES[shownLang];
+
+  // The button in the bar stops the whole page, not only the hero.
+  useEffect(() => setMotionPaused(paused), [paused]);
 
   // Start the runtime once the scripts are in; fall back to the still.
   useEffect(() => {
@@ -67,6 +79,9 @@ export function MawHero(_props: { reducedMotion: boolean }) {
         window.clearTimeout(timer);
         runtimeRef.current = startMaw({
           root,
+          // On a slow line the CSS has shown the text by now (maw.css): bring
+          // the scene in behind it, without a second entrance.
+          skipIntro: textShown(root),
           canvas,
           lang: langRef.current,
           onPausedChange: setPaused,
@@ -178,7 +193,7 @@ export function MawHero(_props: { reducedMotion: boolean }) {
             <button
               type="button"
               className="maw-pause maw-reveal"
-              aria-pressed={paused}
+              data-paused={paused}
               aria-label={paused ? t.hero.resume : t.hero.pause}
               onClick={togglePause}
             >

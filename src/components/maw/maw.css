@@ -5,6 +5,11 @@
 */
 
 .maw {
+  --maw-side: max(
+    var(--maw-pad),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   --maw-pad: 18px;
   --maw-fs: min(13.3vw, 10.7svh);
   --maw-bm: max(calc(env(safe-area-inset-bottom, 0px) + 24px), 5.3svh);
@@ -18,7 +23,7 @@
   --maw-ngap: 14px;
   --maw-navfs: 13px;
   --maw-navgap: 12px;
-  --maw-langw: 35px;
+  --maw-langw: 38px;
 
   position: relative;
   isolation: isolate;
@@ -154,6 +159,13 @@
   .maw[data-intro="pending"] .maw-arrow,
   .maw[data-intro="pending"] .maw-cue-line {
     visibility: hidden;
+    /* On a slow line it stops waiting for the scripts. */
+    animation: maw-text-anyway 0s 2s forwards;
+  }
+}
+@keyframes maw-text-anyway {
+  to {
+    visibility: visible;
   }
 }
 
@@ -168,7 +180,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: max(calc(env(safe-area-inset-top, 0px) + 18px), 5.7svh)
-    calc(var(--maw-pad) - 2px) 0 var(--maw-pad);
+    calc(var(--maw-side) - 2px) 0 var(--maw-side);
   height: auto;
 }
 .maw .maw-nav {
@@ -187,7 +199,7 @@
 .maw .maw-ga {
   display: inline-flex;
   align-items: center;
-  height: 40px;
+  height: 44px;
   font-weight: 900;
   font-stretch: 125%;
   font-size: 16px;
@@ -216,7 +228,7 @@
 .maw .maw-mail {
   display: inline-flex;
   align-items: center;
-  height: 40px;
+  height: 44px;
   padding-inline: 10px;
   font-size: var(--maw-navfs);
   font-weight: 600;
@@ -235,7 +247,7 @@
 .maw .maw-lang {
   position: relative;
   display: flex;
-  height: 40px;
+  height: 44px;
 }
 .maw .maw-lang::before {
   content: "";
@@ -252,7 +264,7 @@
   position: relative;
   isolation: isolate;
   width: var(--maw-langw);
-  height: 40px;
+  height: 44px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -283,8 +295,8 @@
 
 .maw .maw-pause {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-grid;
   place-items: center;
   color: var(--bone);
@@ -314,10 +326,10 @@
   opacity: 0;
 }
 /* the runtime animates the icons inline; this is the still / no-script state */
-.maw .maw-pause[aria-pressed="true"] .maw-ic-pause {
+.maw .maw-pause[data-paused="true"] .maw-ic-pause {
   opacity: 0;
 }
-.maw .maw-pause[aria-pressed="true"] .maw-ic-play {
+.maw .maw-pause[data-paused="true"] .maw-ic-play {
   opacity: 1;
 }
 .maw .maw-pause,
@@ -349,7 +361,7 @@
   height: 0.86em;
   line-height: 0.86;
   overflow: clip;
-  left: var(--maw-pad);
+  left: var(--maw-side);
 }
 .maw .maw-nline-a {
   top: max(calc(19.5svh - 0.764em), 66px);
@@ -366,7 +378,7 @@
 /* ---------- meta ---------- */
 .maw .maw-meta {
   position: absolute;
-  left: var(--maw-pad);
+  left: var(--maw-side);
   bottom: var(--maw-bm);
   height: var(--maw-mh);
 }
@@ -449,7 +461,7 @@
     --maw-pad: 14px;
     --maw-navfs: 13px;
     --maw-navgap: 11px;
-    --maw-langw: 31px;
+    --maw-langw: 34px;
   }
   html[lang="pt-BR"] .maw {
     --maw-navfs: 11.5px;
@@ -495,12 +507,12 @@
   }
   .maw .maw-nline-a {
     top: calc(21svh - 0.764em);
-    left: var(--maw-pad);
+    left: var(--maw-side);
   }
   .maw .maw-nline-b {
     bottom: auto;
     left: auto;
-    right: var(--maw-pad);
+    right: var(--maw-side);
     top: calc(87.8svh - 0.764em);
   }
 }

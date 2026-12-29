@@ -2,7 +2,7 @@
    platform/orbit.ts, still in scripts/planet). */
 .platform {
   overflow-x: clip;
-  padding-bottom: clamp(48px, 5vw, 88px);
+  padding-bottom: clamp(24px, 5vw, 88px);
 }
 
 .platform__orbit {

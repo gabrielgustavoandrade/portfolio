@@ -60,7 +60,7 @@ export function Platform({ reducedMotion }: { reducedMotion: boolean }) {
         id="platform-label"
         kicker={copy.kicker}
         title={copy.label}
-        maxSize={96}
+        className="section-head--minor"
         aside={<ThreeBodyTrigger />}
       />
 

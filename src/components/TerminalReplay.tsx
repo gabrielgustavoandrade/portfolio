@@ -9,9 +9,11 @@ import {
 } from 'react';
 import type { TerminalStep } from '../data/harness';
 import { useFrame, useLive } from '../hooks/useLive';
+import { useMotionPaused } from '../hooks/useMotionPaused';
 import { useI18n } from '../i18n/I18nProvider';
 import {
   buildTimeline,
+  headStart,
   type ReplayFrame,
   replayFrameAt,
   sameFrame,
@@ -124,17 +126,18 @@ export function TerminalReplay({
 }) {
   const { t } = useI18n();
   const timeline = useMemo(() => buildTimeline(steps), [steps]);
-  const frozen = reducedMotion || seek !== null;
+  const paused = useMotionPaused();
+  const frozen = reducedMotion || paused || seek !== null;
   const rootRef = useRef<HTMLDivElement>(null);
   const liveRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<ReplayFrame>(() =>
     replayFrameAt(
       steps,
       timeline,
-      frozen ? (seek ?? 1) * timeline.duration : 0,
+      frozen ? (seek ?? 1) * timeline.duration : headStart(timeline),
     ),
   );
-  const elapsedRef = useRef(0);
+  const elapsedRef = useRef(headStart(timeline));
   const currentRef = useRef(frame);
   currentRef.current = frame;
 
@@ -144,7 +147,8 @@ export function TerminalReplay({
   // Frozen output (reduced motion or ?replay=): show the requested frame.
   useEffect(() => {
     if (frozen) {
-      setFrame(replayFrameAt(steps, timeline, (seek ?? 1) * timeline.duration));
+      elapsedRef.current = (seek ?? 1) * timeline.duration;
+      setFrame(replayFrameAt(steps, timeline, elapsedRef.current));
     }
   }, [frozen, seek, steps, timeline]);
 
@@ -164,6 +168,7 @@ export function TerminalReplay({
   );
 
   const restart = () => {
+    if (!currentRef.current.done) return;
     elapsedRef.current = 0;
     setFrame(replayFrameAt(steps, timeline, 0));
   };
@@ -204,7 +209,8 @@ export function TerminalReplay({
             type="button"
             className="terminal__replay"
             onClick={restart}
-            disabled={!frame.done}
+            // not `disabled`: that would drop the keyboard focus on press
+            aria-disabled={!frame.done}
           >
             {t.terminal.replay}
           </button>

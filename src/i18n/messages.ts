@@ -158,9 +158,8 @@ const en = {
   experience: {
     label: 'Experience',
     kicker: 'Atmosphere',
-    current: 'Current',
     studied:
-      'I studied Computer Science at PUC Goiás. I speak Portuguese and English.',
+      'I studied Computer Science at PUC Goiás. I\u00a0speak Portuguese and English.',
     items: {
       InteractiveAI: {
         scope: 'Enterprise agent platform',
@@ -197,7 +196,7 @@ const en = {
     text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in Europe and the United States since 2021. In 2025 I moved to Madrid.',
     // Two short paragraphs; _underscores_ set a title in italics.
     more: [
-      'The hobby I take seriously is coffee. I grind specialty beans for a V60, and in every city I visit I look for the good roasters.',
+      'The hobby I take seriously is coffee. I grind specialty beans for a V60, and in every city I\u00a0visit I look for the good roasters.',
       'I read fiction, like _The Posthumous Memoirs of Brás Cubas_, _Pebble in the Sky_ and _The Three-Body Problem_, and I love the film _Project Hail Mary_. I also study astronomy, which explains the black hole. Otherwise I’m with my daughter, cooking, listening to music or playing the odd game.',
     ],
   },
@@ -382,7 +381,6 @@ const pt: Messages = {
   experience: {
     label: 'Experiência',
     kicker: 'Atmosfera',
-    current: 'Atual',
     studied:
       'Estudei Ciência da Computação na PUC Goiás. Falo português e inglês.',
     items: {
@@ -409,13 +407,13 @@ const pt: Messages = {
       },
       Pacto: {
         scope:
-          'Mais de 1.000 usuários por dia\u00a0· mais de US$ 1 milhão por dia em pagamentos',
+          'Mais de 1.000 usuários por dia\u00a0· mais de US$\u00a01\u00a0milhão por\u00a0dia em pagamentos',
         period: 'jul. 2019 – set. 2021',
         takeaway:
           'Criei uma biblioteca de componentes que reduziu o tempo de desenvolvimento em 35%.',
         metrics: [
           'Mais de 1.000 usuários por dia',
-          'US$ 1 milhão por dia',
+          'US$\u00a01\u00a0milhão por\u00a0dia',
           '35%',
         ],
       },

@@ -8,6 +8,15 @@
 */
 
 @font-face {
+  /* the terminal only */
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
   font-family: "Archivo";
   font-style: normal;
   font-weight: 100 900;
@@ -50,7 +59,11 @@
   --text-heading: clamp(28px, 1.6vw + 22px, 48px);
 
   /* Space: phone inset matches the hero (18px at 390), ~48px on desktop */
-  --inset: clamp(18px, 3.4vw, 64px);
+  --inset: max(
+    clamp(18px, 3.4vw, 64px),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   --measure: 1240px;
   --space-8: 8px;
   --space-16: 16px;

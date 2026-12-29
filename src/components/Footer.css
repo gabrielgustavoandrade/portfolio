@@ -87,6 +87,20 @@
   text-wrap: balance;
 }
 
+.footer__built {
+  display: block;
+}
+
+@media (min-width: 600px) {
+  .footer__built {
+    display: inline;
+  }
+
+  .footer__built::after {
+    content: " ·";
+  }
+}
+
 .footer__credits {
   /* a taller target than the line it sits on */
   padding-block: 14px;

@@ -2,7 +2,7 @@
 
 > Gabriel Andrade is a Senior Full Stack Engineer building AI agent platforms and production web apps. React, TypeScript, Next.js, Python.
 
-Senior Full Stack Engineer from Goiânia, Brazil, living in Madrid (CET) since 2025. He has built software for the web since 2019, and with teams in Europe and the United States since 2021. He likes software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge. Studied Computer Science at PUC Goiás. Speaks Portuguese and English. Off work: specialty coffee (V60), time with his daughter, cooking, fiction (Machado de Assis, Asimov, Liu Cixin), music, astronomy and the odd game.
+Senior Full Stack Engineer from Goiânia, Brazil, living in Madrid (CET) since 2025. He has built software for the web since 2019, and with teams in Europe and the United States since 2021. Studied Computer Science at PUC Goiás. Speaks Portuguese and English. Off work: specialty coffee (V60), time with his daughter, cooking, fiction (Machado de Assis, Asimov, Liu Cixin), music, astronomy and the odd game.
 
 The site is available in English (https://andradegabriel.com/) and Brazilian Portuguese (https://andradegabriel.com/pt-BR/).
 

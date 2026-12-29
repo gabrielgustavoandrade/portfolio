@@ -3,11 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05060a" />
+    <meta name="theme-color" content="#000000" />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Page not found — Gabriel Andrade</title>
     <style>
+      @font-face {
+        font-family: "Archivo";
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-display: swap;
+        src: url("/fonts/Archivo-latin-100_900.woff2") format("woff2");
+      }
       :root {
         color-scheme: dark;
       }
@@ -16,9 +23,9 @@
         min-block-size: 100vh;
         display: grid;
         place-items: center;
-        background: #05060a;
-        color: #f2ebe0;
-        font: 400 16px / 1.5 "Inter", system-ui, -apple-system, sans-serif;
+        background: #000;
+        color: #f3ebd8;
+        font: 400 16px / 1.5 "Archivo", system-ui, -apple-system, sans-serif;
       }
       .not-found {
         padding: 32px;
@@ -26,7 +33,7 @@
       }
       .not-found__code {
         margin: 0 0 8px;
-        color: #8b93a7;
+        color: #ffb04a;
         font-size: 13px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
@@ -34,8 +41,11 @@
       .not-found__title {
         margin: 0 0 24px;
         font-size: clamp(30px, 4vw, 44px);
-        font-weight: 600;
-        letter-spacing: -0.02em;
+        font-weight: 900;
+        font-stretch: 125%;
+        text-transform: uppercase;
+        line-height: 0.95;
+        letter-spacing: -0.01em;
       }
       .not-found__links {
         display: flex;
@@ -43,14 +53,14 @@
         justify-content: center;
       }
       .not-found__links a {
-        color: #f2ebe0;
+        color: #f3ebd8;
         text-decoration: none;
-        border-block-end: 1px solid rgba(242, 235, 224, 0.24);
+        border-block-end: 1px solid rgba(243, 235, 216, 0.3);
         padding-block-end: 2px;
       }
       .not-found__links a:hover,
       .not-found__links a:focus-visible {
-        border-color: #f2ebe0;
+        border-color: #f3ebd8;
       }
     </style>
   </head>

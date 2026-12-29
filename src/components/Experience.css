@@ -2,7 +2,7 @@
    up behind the ship as it passes the stops. */
 .experience {
   overflow: clip;
-  padding-bottom: clamp(130px, 15vw, 210px);
+  padding-bottom: clamp(48px, 5vw, 72px);
 }
 
 .experience__list {
@@ -141,25 +141,6 @@
   margin-top: 8px;
 }
 
-.experience__current {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--amber);
-}
-
-.experience__current::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--amber);
-}
-
 .experience__body {
   display: flex;
   flex-direction: column;
@@ -191,8 +172,13 @@
    dates | scope and takeaway), so the timeline never sits in the left half. */
 @media (min-width: 900px) {
   .experience__item {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-64);
+    /* the second column starts where the terminal does in Side projects */
+    --rail: clamp(30px, 5vw, 64px);
+    --gap: clamp(40px, 5vw, 80px);
+    grid-template-columns:
+      calc((100% + var(--rail) - var(--gap)) * 0.45 - var(--rail))
+      minmax(0, 1fr);
+    column-gap: var(--gap);
     align-items: start;
   }
 
@@ -277,6 +263,6 @@
 .experience .experience__studied {
   margin-top: 28px;
   padding-left: clamp(30px, 5vw, 64px);
-  font-size: var(--text-lede);
+  font-size: var(--text-body);
   color: var(--bone);
 }

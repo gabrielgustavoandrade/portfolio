@@ -70,14 +70,18 @@ export function Footer() {
           data-r="rise"
           suppressHydrationWarning
         >
-          {/* no-break spaces: a line never starts with a dot */}
-          {t.footer.built}
-          {'\u00a0· Gabriel\u00a0Andrade ©\u00a0'}
-          {new Date().getFullYear()}
-          {'\u00a0· '}
-          <a className="footer__credits" href="/credits.txt">
-            {t.footer.credits}
-          </a>
+          <span className="footer__built">{t.footer.built}</span>{' '}
+          <span className="footer__line">
+            © {new Date().getFullYear()} Gabriel Andrade ·{' '}
+            <a
+              className="footer__credits"
+              href="/credits.txt"
+              target="_blank"
+              rel="noopener"
+            >
+              {t.footer.credits}
+            </a>
+          </span>
         </p>
       </div>
 

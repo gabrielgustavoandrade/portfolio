@@ -83,11 +83,6 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
                     <span className="experience__period micro">
                       {copy.period}
                     </span>
-                    {current ? (
-                      <span className="experience__current">
-                        {t.experience.current}
-                      </span>
-                    ) : null}
                   </p>
                 </div>
                 <div className="experience__body">

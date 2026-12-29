@@ -83,7 +83,7 @@
 }
 
 .work-row__title {
-  font-size: min(calc(100cqi / 7.6), 56px);
+  font-size: min(calc(100cqi / 8.4), 56px);
   font-weight: 900;
   font-stretch: 100%;
   line-height: 0.98;
@@ -91,12 +91,6 @@
   color: var(--bone);
   text-wrap: balance;
   overflow-wrap: break-word;
-}
-
-/* One line at any width: ~16 characters of Archivo 900 at ~0.62em each */
-.work-row__title--nowrap {
-  font-size: min(calc(100cqi / 10.8), 56px);
-  white-space: nowrap;
 }
 
 .work-row__descriptor {
@@ -228,16 +222,18 @@
     align-items: start;
   }
 
+  /* index, tag and date share a first line */
   .work-row__index {
-    padding-top: 0.3em;
+    padding-top: 0;
+    line-height: 20px;
+  }
+
+  .work-row__tag {
+    line-height: 20px;
   }
 
   .work-row__title {
-    font-size: min(calc(100cqi / 8), 64px);
-  }
-
-  .work-row__title--nowrap {
-    font-size: min(calc(100cqi / 10.8), 64px);
+    font-size: min(calc(100cqi / 8.4), 64px);
   }
 
   .work-row__figure {
@@ -246,7 +242,8 @@
   }
 
   .work-row__since {
-    padding-top: 0.6em;
+    padding-top: 0;
+    line-height: 20px;
   }
 
   .work-row__aside {

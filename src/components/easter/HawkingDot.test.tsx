@@ -15,8 +15,23 @@ describe('HawkingDot', () => {
     expect(line).not.toBeNull();
     expect(line).toHaveTextContent('Hawking radiation');
 
+    // One more tap puts it away.
     fireEvent.click(dot);
-    expect(container.querySelector('[data-easter-line]')).not.toBeNull();
+    expect(container.querySelector('[data-easter-line]')).toBeNull();
+  });
+
+  it('closes on Escape and on a press outside', () => {
+    const { container } = render(<HawkingDot />);
+    const dot = screen.getByRole('button', { name: 'A distant amber point' });
+    for (const close of [
+      () => fireEvent.keyDown(document, { key: 'Escape' }),
+      () => fireEvent.pointerDown(document.body),
+    ]) {
+      for (let i = 0; i < 5; i++) fireEvent.click(dot);
+      expect(container.querySelector('[data-easter-line]')).not.toBeNull();
+      close();
+      expect(container.querySelector('[data-easter-line]')).toBeNull();
+    }
   });
 
   it('gives visible feedback on each of taps 1-4', () => {

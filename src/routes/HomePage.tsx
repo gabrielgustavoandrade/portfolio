@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { About } from '../components/About';
 import { JourneySky } from '../components/atmosphere/JourneySky';
@@ -8,6 +8,7 @@ import { Footer } from '../components/Footer';
 import { Harness } from '../components/Harness';
 import { MawHero } from '../components/maw/MawHero';
 import { Platform } from '../components/Platform';
+import { widestFit } from '../components/SectionHead';
 import { Ship } from '../components/ship/Ship';
 import { Work } from '../components/Work';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -72,7 +73,20 @@ export function HomePage() {
         {t.skipLink}
       </a>
       <MawHero reducedMotion={reducedMotion} />
-      <div ref={voyageRef} className="voyage">
+      <div
+        ref={voyageRef}
+        className="voyage"
+        style={
+          {
+            '--fit-main': widestFit([
+              t.about.label,
+              t.work.label,
+              t.experience.label,
+              t.contact.label,
+            ]),
+          } as CSSProperties
+        }
+      >
         <JourneySky />
         <main id="main-content" className="journey">
           <About reducedMotion={reducedMotion} />

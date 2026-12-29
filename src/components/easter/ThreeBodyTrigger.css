@@ -4,7 +4,8 @@
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
-  margin: 0;
+  /* a 44px target in a 24px row */
+  margin: -10px 0;
   border: 0;
   border-radius: 0;
   background: transparent;

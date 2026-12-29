@@ -11,6 +11,10 @@ import { SectionHead } from './SectionHead';
 import { TerminalReplay } from './TerminalReplay';
 import './Harness.css';
 
+/** Without JS nothing types: show the last command and its result. */
+const NOSCRIPT_CSS =
+  '<style>.terminal__sizer{visibility:visible!important}.terminal__live,.terminal__replay{display:none!important}</style>';
+
 const SMART_DATE_LINKS = [
   { label: 'npm', url: SMART_DATE_INPUT_LINKS.npm },
   { label: 'GitHub', url: SMART_DATE_INPUT_LINKS.github },
@@ -75,14 +79,11 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
           </div>
         </div>
       </div>
-      <BananaStar className="harness__banana" />
 
-      <p className="harness__credit">{t.harness.imageCredit}</p>
       <SectionHead
         id="harness-label"
         kicker={t.harness.kicker}
         title={t.harness.label}
-        maxSize={84}
         className="section-head--minor"
       />
 
@@ -158,6 +159,12 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
           </p>
         </div>
       </div>
+
+      {/* after the content, where they sit on screen */}
+      <BananaStar className="harness__banana" />
+      <p className="harness__credit">{t.harness.imageCredit}</p>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, trusted CSS */}
+      <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />
     </section>
   );
 }

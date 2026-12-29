@@ -11,6 +11,8 @@
  *   only advances while it runs. State is mirrored as
  *   `el.dataset.loop = 'running' | 'paused'`. The rAF stops completely when no
  *   loop is running.
+ * - `setMotionPaused(paused)`: the visitor's own pause (the button in the
+ *   hero). Stops every loop, and the CSS ones through `html[data-motion]`.
  */
 
 type LiveListener = (live: boolean) => void;
@@ -50,6 +52,28 @@ export function motionReduced() {
   return Boolean(
     window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
   );
+}
+
+let paused = false;
+const pauseListeners = new Set<() => void>();
+
+export const motionPaused = () => paused;
+
+export function setMotionPaused(next: boolean) {
+  if (next === paused) return;
+  paused = next;
+  if (hasWindow())
+    document.documentElement.dataset.motion = next ? 'paused' : 'on';
+  syncLoops();
+  for (const listener of pauseListeners) listener();
+}
+
+/** Called whenever the visitor pauses or resumes. Returns a cleanup. */
+export function onMotionPause(listener: () => void) {
+  pauseListeners.add(listener);
+  return () => {
+    pauseListeners.delete(listener);
+  };
 }
 
 function apply(el: Element, entry: Watched) {
@@ -137,10 +161,10 @@ export function isLive(el: Element) {
 }
 
 function syncLoops() {
-  const reduced = motionReduced();
+  const still = paused || motionReduced();
   let any = false;
   for (const loop of loops) {
-    const running = !reduced && isLive(loop.el);
+    const running = !still && isLive(loop.el);
     if (running !== loop.running) {
       loop.running = running;
       loop.el.dataset.loop = running ? 'running' : 'paused';
@@ -158,7 +182,9 @@ function syncLoops() {
 
 function tick(now: number) {
   raf = 0;
-  const dt = lastTime ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000)) : 0;
+  const dt = lastTime
+    ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000))
+    : 0;
   lastTime = now;
   let any = false;
   for (const loop of loops) {
@@ -179,10 +205,7 @@ function tick(now: number) {
  * allowed. Never runs under `prefers-reduced-motion: reduce`. Returns a
  * cleanup that also stops the loop.
  */
-export function onFrame(
-  el: HTMLElement,
-  fn: (dt: number, t: number) => void,
-) {
+export function onFrame(el: HTMLElement, fn: (dt: number, t: number) => void) {
   if (!hasWindow()) return () => {};
   const loop: Loop = { el, fn, t: 0, running: false };
   el.dataset.loop = 'paused';

@@ -90,12 +90,13 @@
 
 .egg-hawking__line {
   position: absolute;
-  inset-block-start: calc(100% - 6px);
+  /* above the dot: the credit line and its link are below */
+  inset-block-end: calc(100% - 6px);
   inset-inline-start: calc(19px + var(--shift, 0px));
   z-index: 5;
   inline-size: min(320px, calc(100vw - 36px));
   margin: 0;
-  /* Opaque enough to sit cleanly over the credit line below it */
+  /* Opaque enough to sit cleanly over the stars */
   padding: 6px 10px;
   background: rgba(2, 8, 22, 0.92);
   border-inline-start: 1px solid rgba(255, 176, 74, 0.6);
