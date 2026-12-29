@@ -26,19 +26,13 @@ interface RevealOptions {
  */
 export function useReveal(
   containerRef: RefObject<HTMLElement | null>,
-  {
-    skip = false,
-    stagger = 90,
-    rootMargin = '0px 0px -12% 0px',
-  }: RevealOptions = {},
+  { skip = false, stagger = 90, rootMargin = '0px 0px -12% 0px' }: RevealOptions = {},
 ) {
   useIsomorphicLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const all = (selector: string) => {
-      const found = Array.from(
-        container.querySelectorAll<HTMLElement>(selector),
-      );
+      const found = Array.from(container.querySelectorAll<HTMLElement>(selector));
       if (container.matches(selector)) found.unshift(container);
       return found;
     };
@@ -73,9 +67,7 @@ export function useReveal(
     };
     const units = [
       ...groups,
-      ...items.filter(
-        (item) => !item.hasAttribute('data-r-group') && !groupOf(item),
-      ),
+      ...items.filter((item) => !item.hasAttribute('data-r-group') && !groupOf(item)),
     ].sort((a, b) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );

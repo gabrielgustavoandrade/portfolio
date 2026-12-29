@@ -72,8 +72,13 @@
   bottom: 0;
   height: 1px;
   opacity: 0;
-  background:
-    linear-gradient(90deg, transparent, #cfe0ff 70%, #fff, transparent)
+  background: linear-gradient(
+      90deg,
+      transparent,
+      #cfe0ff 70%,
+      #fff,
+      transparent
+    )
     no-repeat 0 0 / 72px 100%;
 }
 
@@ -81,7 +86,11 @@
   /* Scroll: words light from 20% to 100%; all lit before the paragraph
      centre reaches mid-viewport. */
   .about__word {
-    opacity: clamp(0.2, calc((var(--p, 1) * 1.25 - var(--w, 0)) * 8 + 0.2), 1);
+    opacity: clamp(
+      0.2,
+      calc((var(--p, 1) * 1.25 - var(--w, 0)) * 8 + 0.2),
+      1
+    );
   }
 
   .about__limb-glow {

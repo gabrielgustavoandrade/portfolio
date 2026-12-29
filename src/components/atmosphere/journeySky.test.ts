@@ -8,8 +8,8 @@ import {
   mulberry32,
   photonColor,
   RIPPLE_PUSH,
-  rippleImpulse,
   shootZone,
+  rippleImpulse,
   springStep,
   springStepAll,
   starCountFor,
@@ -140,8 +140,7 @@ describe('journeySky simulation', () => {
     expect(wrap(-10, 100)).toBe(90);
     expect(wrap(250, 100)).toBe(50);
     expect(isIgnoredTarget(null)).toBe(false);
-    document.body.innerHTML =
-      '<a id="a"><span id="s"></span></a><p id="p"></p>';
+    document.body.innerHTML = '<a id="a"><span id="s"></span></a><p id="p"></p>';
     expect(isIgnoredTarget(document.getElementById('s'))).toBe(true);
     expect(isIgnoredTarget(document.getElementById('p'))).toBe(false);
     document.body.innerHTML = '';

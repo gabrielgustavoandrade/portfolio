@@ -158,9 +158,7 @@ function syncLoops() {
 
 function tick(now: number) {
   raf = 0;
-  const dt = lastTime
-    ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000))
-    : 0;
+  const dt = lastTime ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000)) : 0;
   lastTime = now;
   let any = false;
   for (const loop of loops) {
@@ -181,7 +179,10 @@ function tick(now: number) {
  * allowed. Never runs under `prefers-reduced-motion: reduce`. Returns a
  * cleanup that also stops the loop.
  */
-export function onFrame(el: HTMLElement, fn: (dt: number, t: number) => void) {
+export function onFrame(
+  el: HTMLElement,
+  fn: (dt: number, t: number) => void,
+) {
   if (!hasWindow()) return () => {};
   const loop: Loop = { el, fn, t: 0, running: false };
   el.dataset.loop = 'paused';

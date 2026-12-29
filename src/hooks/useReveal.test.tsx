@@ -74,12 +74,16 @@ describe('useReveal', () => {
 
 describe('SectionHead', () => {
   it('splits the title for the letter rise without changing its text', () => {
-    render(<SectionHead id="t" kicker="Approach" title="Experiência total" />);
+    render(
+      <SectionHead id="t" kicker="Approach" title="Experiência total" />,
+    );
     const h2 = document.getElementById('t') as HTMLElement;
     expect(h2.textContent).toBe('Experiência total');
     expect(h2).toHaveAttribute('aria-label', 'Experiência total');
     expect(h2.querySelectorAll('.w')).toHaveLength(2);
-    expect(h2.querySelectorAll('.ch')).toHaveLength('Experiênciatotal'.length);
+    expect(h2.querySelectorAll('.ch')).toHaveLength(
+      'Experiênciatotal'.length,
+    );
     expect(h2).toHaveAttribute('data-r', 'chars');
     expect(document.querySelector('.section-head__rule')).toHaveAttribute(
       'data-r',
