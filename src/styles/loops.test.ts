@@ -8,9 +8,10 @@ const sheets = import.meta.glob<string>('../**/*.css', {
 });
 
 /**
- * Chrome draws nothing for a layer that is fully transparent while it moves.
- * After a few such frames it slows the whole page to one frame a second, so
- * scrolling froze for 1-2 s in Side projects. Loops fade to 0.01 instead.
+ * Measured in Claude's built-in browser on a Mac (Dec 2026): scrolling Side
+ * projects froze for 1-2 s while the banana's sparks moved at opacity 0. At
+ * 0.01 the freeze was gone and the look is the same. Not reproduced in a
+ * headless Chromium, so the exact cause is unknown.
  */
 describe('looping animations', () => {
   it('never move something that is fully transparent', () => {
