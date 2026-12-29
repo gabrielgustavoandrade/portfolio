@@ -128,7 +128,7 @@ describe('HomePage', () => {
       Array.from(hero?.querySelectorAll('a') ?? []).map((a) =>
         a.getAttribute('href'),
       ),
-    ).toEqual(['#top', '#work']);
+    ).toEqual(['#top', 'mailto:gabrielgustavoandrade@gmail.com', '#work']);
     expect(document.getElementById('work')).not.toBeNull();
     expect(
       screen.getByRole('button', { name: 'Pause motion' }),
@@ -313,7 +313,7 @@ describe('HomePage', () => {
     expect(screen.getAllByText('smart-date-input')).toHaveLength(1);
   });
 
-  it('shows the InteractiveAI platform loop as a schematic, no canvas', () => {
+  it('shows the InteractiveAI platform loop as an orbit around the planet', () => {
     renderHomePage();
     const platform = screen.getByRole('region', { name: 'Agent platform' });
     expect(platform).toHaveAttribute('id', 'platform');
@@ -342,13 +342,18 @@ describe('HomePage', () => {
     expect(loop.textContent).toContain('ClickHouse observability');
     expect(loop.textContent).toContain('Copilot agent');
     expect(loop.textContent).toContain('Back to Author');
-    // Vector and CSS only: one hairline SVG, the single WebGL canvas stays in the hero.
-    expect(loop.querySelectorAll('svg')).toHaveLength(1);
-    expect(loop.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(platform.querySelector('canvas, img')).toBeNull();
-    // The pulse and nodes are ambient loops, gated by data-live.
+    // Drawings only decorate the list: hidden, and one lazy still, no canvas.
+    for (const svg of loop.querySelectorAll('svg')) {
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+    }
+    const planet = loop.querySelector('img');
+    expect(planet).toHaveAttribute('src', '/deep/orbit-planet.webp');
+    expect(planet).toHaveAttribute('alt', '');
+    expect(planet).toHaveAttribute('loading', 'lazy');
+    expect(platform.querySelector('canvas')).toBeNull();
+    // The runner and nodes are ambient loops, gated by data-live.
     expect(loop.querySelectorAll('.loop__node.amb')).toHaveLength(5);
-    expect(loop.querySelectorAll('.loop__run.amb')).toHaveLength(2);
+    expect(loop.querySelectorAll('.loop__spin.amb')).toHaveLength(1);
 
     const pillars = Array.from(
       platform.querySelectorAll('.platform__pillar'),
@@ -609,23 +614,16 @@ describe('HomePage', () => {
     }
   });
 
-  it('shows the Earth once, at the very end, with one line leading there', () => {
+  it('shows the Earth once, at the very end, where the ship lands', () => {
     renderHomePage();
     const earths = [...document.querySelectorAll('.voyage img[src*="earth"]')];
     expect(earths.length).toBeGreaterThan(0);
     for (const img of earths) expect(img.closest('footer')).not.toBeNull();
-    // Experience hands the line over to About and Contact; the footer lands it.
-    expect(
-      document.querySelector('#experience .experience__exit'),
-    ).not.toBeNull();
-    for (const id of ['#about', '#contact']) {
-      expect(
-        document.querySelector(`${id} > .route`)?.getAttribute('aria-hidden'),
-      ).toBe('true');
-    }
-    expect(document.querySelectorAll('footer .landing')).toHaveLength(1);
-    // one Madrid per framing (phone, desktop): the line needs a target
+    // one Madrid per framing (phone, desktop): the ship needs a target
     expect(document.querySelectorAll('footer [data-madrid]')).toHaveLength(2);
+    const ship = document.querySelectorAll('.ship');
+    expect(ship).toHaveLength(1);
+    expect(ship[0]).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('opens Agent harness on the galaxy, with its full credit', () => {

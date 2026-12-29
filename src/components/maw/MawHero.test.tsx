@@ -44,7 +44,7 @@ describe('MawHero', () => {
       Array.from(container.querySelectorAll('a')).map((a) =>
         a.getAttribute('href'),
       ),
-    ).toEqual(['#top', '#work']);
+    ).toEqual(['#top', 'mailto:gabrielgustavoandrade@gmail.com', '#work']);
     expect(container.querySelector('.maw-cue')).toHaveTextContent('Work');
   });
 

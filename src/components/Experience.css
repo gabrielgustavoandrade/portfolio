@@ -1,8 +1,8 @@
-/* Approach: the career timeline on the trajectory. The rail runs down the
-   stops and leaves through the page margin; it lands in the footer. */
+/* Approach: the career timeline on the trajectory. The rail lights
+   up behind the ship as it passes the stops. */
 .experience {
   overflow: clip;
-  padding-bottom: 0;
+  padding-bottom: clamp(130px, 15vw, 210px);
 }
 
 .experience__list {
@@ -60,35 +60,6 @@
     rgba(243, 235, 216, 0.95) 40px,
     transparent 80px
   );
-}
-
-/* Full-height carrier moved by p; the dot is pinned to its bottom edge */
-.experience__rail-dot {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.experience__rail-craft {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--bone);
-  transform: translate(-50%, 50%);
-}
-
-.experience__rail-craft::before {
-  content: "";
-  position: absolute;
-  bottom: 50%;
-  left: 50%;
-  width: 2px;
-  height: 28px;
-  margin-inline-start: -1px;
-  background: linear-gradient(180deg, transparent, var(--bone));
 }
 
 /* One stop on the trajectory: company and dates, then scope and takeaway.
@@ -216,39 +187,6 @@
   color: var(--bone);
 }
 
-/* From the rail out into the page margin (RouteLine.css). Its height is also
-   the section's room at the end. */
-.experience__exit {
-  position: relative;
-  left: calc(-1 * var(--route-gap));
-  width: calc(var(--route-gap) + 1px);
-  height: clamp(130px, 15vw, 210px);
-}
-
-.experience__exit-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.experience__exit-head {
-  position: absolute;
-  top: 0;
-  left: 100%;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle closest-side,
-    #fff7e6 0 20%,
-    rgba(255, 217, 160, 0.45) 36%,
-    transparent 100%
-  );
-  opacity: 0;
-}
-
 /* Desktop: two balanced columns across the whole measure (company and
    dates | scope and takeaway), so the timeline never sits in the left half. */
 @media (min-width: 900px) {
@@ -268,26 +206,6 @@
   .experience__rail-lit,
   .experience__rail-pulse {
     transform: scaleY(var(--p, 1));
-  }
-
-  .experience__rail-dot {
-    transform: translateY(calc(var(--p, 1) * 100% - 100%));
-  }
-
-  /* The craft leaves the rail for the exit: no dot stays behind. */
-  .experience__rail-craft {
-    opacity: clamp(0, calc((1 - var(--p, 1)) * 4000), 1);
-  }
-
-  .experience__exit-svg {
-    clip-path: inset(0 -4px calc(100% - var(--p, 1) * 100%) -4px);
-  }
-
-  .experience__exit-head {
-    --s: calc(var(--p, 1) * var(--p, 1) * (3 - 2 * var(--p, 1)));
-    top: calc(var(--p, 1) * 100%);
-    left: calc(100% - var(--s) * 100%);
-    opacity: clamp(0, calc(var(--p, 1) * (1 - var(--p, 1)) * 4000), 1);
   }
 
   /* Ambient */

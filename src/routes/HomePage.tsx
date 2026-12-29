@@ -8,6 +8,7 @@ import { Footer } from '../components/Footer';
 import { Harness } from '../components/Harness';
 import { MawHero } from '../components/maw/MawHero';
 import { Platform } from '../components/Platform';
+import { Ship } from '../components/ship/Ship';
 import { Work } from '../components/Work';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useI18n } from '../i18n/I18nProvider';
@@ -83,6 +84,7 @@ export function HomePage() {
         </main>
         <Footer />
       </div>
+      <Ship />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { SMART_DATE_INPUT_LINKS } from '../data/projects';
 import { HTML_LANG, type Lang, MESSAGES } from '../i18n/messages';
 
 export const SITE_URL = 'https://andradegabriel.com';
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 /** Each language lives at its own path; `/` is English and the x-default. */
 export const LANG_PATH: Record<Lang, string> = { en: '/', pt: '/pt-BR/' };
@@ -94,7 +94,7 @@ export function buildHead(lang: Lang) {
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${OG_IMAGE}" />`,
-    '<meta property="og:image:type" content="image/png" />',
+    '<meta property="og:image:type" content="image/jpeg" />',
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
     `<meta property="og:image:alt" content="${imageAlt}" />`,

@@ -69,7 +69,7 @@ describe('stage copy', () => {
   it('keeps no in-page section menu (one linear scroll)', () => {
     for (const lang of LANGS) {
       const t = MESSAGES[lang];
-      expect(Object.keys(t.nav).sort()).toEqual(['label', 'work']);
+      expect(Object.keys(t.nav).sort()).toEqual(['email', 'label', 'work']);
       expect(t.footer).not.toHaveProperty('sections');
       expect(t.footer).not.toHaveProperty('contact');
       expect(t.footer).not.toHaveProperty('email');

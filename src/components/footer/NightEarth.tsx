@@ -22,7 +22,7 @@ type FrameProps = {
 /*
   Stacked layers sharing one viewBox:
     ground    the still (Europe at night, limb, sunrise) with Madrid on it;
-              it never moves, because the trip's line lands on it
+              it never moves, because the ship lands on it
     dawn      sunrise glow; brightens with scroll, breathes
     orbit     satellite crossing along the limb
 */
@@ -146,7 +146,7 @@ function Frame({ id, framing, unit, label }: FrameProps) {
   );
 }
 
-/** The one Earth of the page: home, with Madrid marked where the line lands. */
+/** The one Earth of the page: home, with Madrid marked where the ship lands. */
 export function NightEarth() {
   const { t } = useI18n();
   return (

@@ -24,17 +24,14 @@ function withMetrics(text: string, metrics: string[]) {
  * Approach: a lean career timeline on the way home. Each role is company,
  * dates, one scope line and one takeaway that is told nowhere else on the page
  * (the big numbers already own the stage in Work). The rail runs down the
- * stops, then steps out into the page margin, where RouteLine carries it past
- * About and Contact to the landing in the footer.
+ * stops at the height the ship flies (Ship.tsx), so the rail lights up behind it.
  */
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const exitRef = useRef<HTMLDivElement>(null);
   useReveal(listRef, { skip: reducedMotion });
   useScrollProgress(railRef, { mode: { anchor: 0.6 }, skip: reducedMotion });
-  useScrollProgress(exitRef, { mode: { anchor: 0.6 }, skip: reducedMotion });
 
   return (
     <section
@@ -54,9 +51,6 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
             <span className="experience__rail-lit" />
             <span className="experience__rail-pulse">
               <span className="experience__rail-pulse-band amb" />
-            </span>
-            <span className="experience__rail-dot">
-              <span className="experience__rail-craft" />
             </span>
           </div>
           {experience.map((entry, order) => {
@@ -109,27 +103,6 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
               </article>
             );
           })}
-        </div>
-        {/* The step into the margin. x is a smoothstep of y, so the CSS that
-            moves the head follows the drawn curve exactly. */}
-        <div className="experience__exit" ref={exitRef} aria-hidden="true">
-          <svg
-            className="experience__exit-svg"
-            viewBox="0 0 1 1"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M1 0C1 0.3333 0 0.6667 0 1"
-              fill="none"
-              stroke="#4a9bff"
-              strokeOpacity="0.85"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <span className="experience__exit-head" />
         </div>
       </div>
     </section>

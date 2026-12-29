@@ -1,16 +1,13 @@
 import { type CSSProperties, useRef } from 'react';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useI18n } from '../i18n/I18nProvider';
-import { RouteLine } from './RouteLine';
 import { SectionHead } from './SectionHead';
 import './About.css';
 
 export function About({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const textRef = useRef<HTMLParagraphElement>(null);
-  const limbRef = useRef<HTMLDivElement>(null);
   useScrollProgress(textRef, { mode: { anchor: 0.75 }, skip: reducedMotion });
-  useScrollProgress(limbRef, { mode: { anchor: 1 }, skip: reducedMotion });
 
   // Words in markup (spaces stay text nodes, so textContent is unchanged).
   const parts = t.about.text.split(/(\s+)/);
@@ -23,17 +20,11 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
       className="section tone-atmosphere about"
       aria-labelledby="about-label"
     >
-      <RouteLine reducedMotion={reducedMotion} />
       <SectionHead
         id="about-label"
         kicker={t.about.kicker}
         title={t.about.label}
       />
-      <div className="about__limb amb" ref={limbRef} aria-hidden="true">
-        <span className="about__limb-glow" />
-        <span className="about__limb-line" />
-        <span className="about__photon amb" />
-      </div>
       <div className="section__body">
         <p ref={textRef} className="about__text">
           {parts.map((part) => {

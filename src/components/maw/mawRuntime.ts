@@ -93,15 +93,22 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   const cueLine = $('.maw-cue-line');
   const arrow = $('.maw-arrow');
   const ga = $('.maw-ga-t');
+  const mailEl = $('.maw-mail');
   const langEl = $('.maw-lang');
   const pauseEl = $('.maw-pause');
   const swapTs = $$('.maw-role .maw-t, .maw-cue .maw-t');
   const langBtns = $$('.maw-lb');
   const icPause = pauseEl?.querySelector('.maw-ic-pause') ?? null;
   const icPlay = pauseEl?.querySelector('.maw-ic-play') ?? null;
-  const singles: Element[] = [cueT, ga, cueLine, arrow, langEl, pauseEl].filter(
-    (e): e is HTMLElement => e !== null,
-  );
+  const singles: Element[] = [
+    cueT,
+    ga,
+    cueLine,
+    arrow,
+    mailEl,
+    langEl,
+    pauseEl,
+  ].filter((e): e is HTMLElement => e !== null);
   const pills = $$('.maw-pill');
   const allAnimated = list(
     chA,
@@ -214,7 +221,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     gsap.set(ga, { yPercent: -240 });
     gsap.set(cueLine, { scaleX: 0 });
     gsap.set(arrow, { opacity: 0, x: -10 });
-    gsap.set(list(langEl, pauseEl), { autoAlpha: 0, scale: 0.8 });
+    gsap.set(list(mailEl, langEl, pauseEl), { autoAlpha: 0, scale: 0.8 });
     // right up against the ring, in the dark
     MAW.cam.zoom = 2.1;
     MAW.cam.el = -4.5;
@@ -304,7 +311,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       2.2,
     );
     tl.to(
-      list(langEl, pauseEl),
+      list(mailEl, langEl, pauseEl),
       {
         autoAlpha: 1,
         scale: 1,

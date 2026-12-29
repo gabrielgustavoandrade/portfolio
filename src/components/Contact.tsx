@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { contactLinks, EMAIL } from '../data/contact';
 import { useReveal } from '../hooks/useReveal';
 import { useI18n } from '../i18n/I18nProvider';
-import { RouteLine } from './RouteLine';
 import { SectionHead } from './SectionHead';
 import './Contact.css';
 
@@ -26,7 +25,6 @@ export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
       className="section tone-landing contact"
       aria-labelledby="contact-label"
     >
-      <RouteLine reducedMotion={reducedMotion} />
       <SectionHead
         id="contact-label"
         kicker={t.contact.kicker}

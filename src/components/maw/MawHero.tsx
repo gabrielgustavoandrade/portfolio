@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { EMAIL } from '../../data/contact';
 import { useI18n } from '../../i18n/I18nProvider';
 import { type Lang, MESSAGES } from '../../i18n/messages';
 import { loadMawScripts } from './loadScript';
@@ -141,6 +142,9 @@ export function MawHero(_props: { reducedMotion: boolean }) {
             </a>
           </nav>
           <div className="maw-tools">
+            <a className="maw-mail maw-reveal" href={`mailto:${EMAIL}`}>
+              {t.nav.email}
+            </a>
             <div
               className="maw-lang maw-reveal"
               role="group"

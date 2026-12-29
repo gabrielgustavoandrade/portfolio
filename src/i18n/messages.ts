@@ -61,6 +61,7 @@ const en = {
     label: 'Primary',
     /** The hero's one cue down into the page ("Work ↓"). */
     work: 'Work',
+    email: 'Email',
   },
   language: {
     group: 'Language',
@@ -301,6 +302,7 @@ const pt: Messages = {
   nav: {
     label: 'Principal',
     work: 'Trabalhos',
+    email: 'E-mail',
   },
   language: {
     group: 'Idioma',

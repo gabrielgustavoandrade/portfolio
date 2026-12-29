@@ -1,4 +1,4 @@
-/* Footer: "Home". Night sky above, the one Earth below, and the line lands. */
+/* Footer: "Home". Night sky above, the one Earth below, and the ship lands. */
 .footer {
   position: relative;
   isolation: isolate;
@@ -236,7 +236,7 @@
     animation: night-dawn 9s ease-in-out infinite;
   }
 
-  /* Touchdown: Madrid is a dim light until the line reaches it, then it warms
+  /* Touchdown: Madrid is a dim light until the ship reaches it, then it warms
      up, rings once and says its name. */
   .night-earth__touch,
   .night-earth__leader,
@@ -347,51 +347,4 @@
     opacity: 0;
     transform: rotate(var(--sweep));
   }
-}
-
-/* ---------- the landing line (LandingLine.tsx) ---------- */
-.landing {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* Only marks the x of the line; the SVG draws it. */
-.landing__side {
-  position: absolute;
-  top: 0;
-  left: var(--route-x);
-  width: 2px;
-  height: 1px;
-  margin-inline-start: -1px;
-}
-
-.landing__svg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.landing__line,
-.landing__glow {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.landing__line {
-  stroke: url(#landing-line);
-  stroke-width: 2;
-}
-
-.landing__glow {
-  stroke: url(#landing-glow);
-  stroke-width: 7;
-}
-
-.landing__head {
-  opacity: 0;
-  transition: opacity 0.3s linear;
 }
