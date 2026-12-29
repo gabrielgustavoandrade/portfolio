@@ -196,16 +196,43 @@ describe('HomePage', () => {
     }
   });
 
-  it('introduces the person right after the hero, in two paragraphs', () => {
-    for (const [path, name, life] of [
-      ['/', 'About', /^The hobby I take seriously is coffee\..*my daughter/],
-      ['/pt-BR/', 'Sobre', /^O hobby que levo a sério é o café\..*minha filha/],
+  it('introduces the person right after the hero, in a few short paragraphs', () => {
+    for (const [path, name, life, titles] of [
+      [
+        '/',
+        'About',
+        /^The hobby I take seriously is coffee\..*my daughter/,
+        [
+          'The Posthumous Memoirs of Brás Cubas',
+          'Pebble in the Sky',
+          'The Three-Body Problem',
+          'Project Hail Mary',
+        ],
+      ],
+      [
+        '/pt-BR/',
+        'Sobre',
+        /^O hobby que levo a sério é o café\..*minha filha/,
+        [
+          'Memórias Póstumas de Brás Cubas',
+          'Pedra no Céu',
+          'O Problema dos Três Corpos',
+          'Devoradores de Estrelas',
+        ],
+      ],
     ] as const) {
       renderHomePage(path);
       const about = screen.getByRole('region', { name });
       expect(document.querySelector('main section')).toBe(about);
       expect(about.textContent).toMatch(/Goiânia/);
-      expect(about.querySelector('.about__more')?.textContent).toMatch(life);
+      const more = [...about.querySelectorAll('.about__more')];
+      expect(more.map((p) => p.textContent).join(' ')).toMatch(life);
+      expect(
+        [...about.querySelectorAll('.about__more em')].map(
+          (em) => em.textContent,
+        ),
+      ).toEqual(titles);
+      expect(about.textContent).not.toContain('_');
       // Prose, not a table of labels.
       expect(about.querySelector('dl, ul, table')).toBeNull();
       const experience = document.querySelector('#experience');

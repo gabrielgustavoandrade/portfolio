@@ -40,9 +40,18 @@
   text-wrap: pretty;
 }
 
+.about__more + .about__more {
+  margin-top: 0.8em;
+}
+
+.about__more em {
+  padding-right: 0.07em;
+  font-style: italic;
+}
+
 @media (min-width: 900px) {
   .about__more {
-    max-width: 52ch;
+    max-width: 58ch;
   }
 }
 

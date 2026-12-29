@@ -5,6 +5,14 @@ import { useI18n } from '../i18n/I18nProvider';
 import { SectionHead } from './SectionHead';
 import './About.css';
 
+/** `_A Title_` becomes `<em>A Title</em>`. */
+function withTitles(text: string) {
+  return text.split('_').map((part, i) =>
+    // odd parts sit between a pair of underscores
+    i % 2 ? <em key={part}>{part}</em> : part,
+  );
+}
+
 /** Who I am, first thing after the hero: one statement, then life off work. */
 export function About({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -66,9 +74,11 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
           })}
         </p>
         <div ref={moreRef}>
-          <p className="about__more" data-r="rise">
-            {t.about.more}
-          </p>
+          {t.about.more.map((paragraph) => (
+            <p key={paragraph} className="about__more" data-r="rise">
+              {withTitles(paragraph)}
+            </p>
+          ))}
         </div>
       </div>
     </section>
