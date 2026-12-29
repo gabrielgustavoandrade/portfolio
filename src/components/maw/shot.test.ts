@@ -51,6 +51,20 @@ describe('shot path', () => {
     expect(shotAt(end + 5000, GEO, false).expo).toBe(0);
   });
 
+  it('is gone before the next section when the first one is short', () => {
+    for (const room of [500, 640, 900, 2000]) {
+      const g = { ...GEO, room };
+      const end = shotEnd(g);
+      expect(end).toBeLessThanOrEqual(
+        GEO.work + Math.max(room, GEO.hero * 0.6),
+      );
+      expect(end).toBeLessThanOrEqual(GEO.work + GEO.hero * 1.05);
+      expect(shotAt(end, g, true).expo).toBe(0);
+      const keys = shotKeys(g);
+      expect([...keys].sort((a, b) => a - b)).toEqual(keys);
+    }
+  });
+
   it('puts its poses in page order', () => {
     const keys = shotKeys(GEO);
     expect([...keys].sort((a, b) => a - b)).toEqual(keys);

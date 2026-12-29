@@ -114,17 +114,18 @@ export function measurePlan(): Route | null {
       );
     }
   }
-  // Past the galaxy, beside the off-work chart and never over its labels.
-  const title = box($('#harness .offwork__title'));
-  const chart = box($('#harness .offwork__chart'));
-  if (harness && harnessHead && chart) {
+  // Past the galaxy, in the gap above the title.
+  if (harness && harnessHead) {
     const room = harnessHead.top - harness.top;
     points.push(
-      at((title?.bottom ?? harness.top) + 12),
-      wide
-        ? at(harness.top + room * 0.56, w * 0.24, 350, 1)
-        : at(((title?.bottom ?? 0) + chart.top) / 2, w * 0.6, 220, 1),
-      at(wide ? harnessHead.top - 30 : chart.top - 6),
+      at(harness.top - 60),
+      at(
+        harness.top + room * 0.46,
+        w * (wide ? 0.64 : 0.62),
+        wide ? 330 : 210,
+        1,
+      ),
+      at(harnessHead.top - 24),
     );
   }
   // Down the career rail and out again.

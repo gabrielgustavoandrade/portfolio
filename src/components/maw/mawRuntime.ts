@@ -419,7 +419,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   /* ---------- the continuous shot: scroll flies the camera from here into Work ---------- */
   const name = $('.maw-name');
   const meta = $('.maw-meta');
-  const geo = { hero: 0, work: 0 };
+  const geo = { hero: 0, work: 0, room: 0 };
   let shotY = 0; // smoothed scroll position
   const shotOn = () => webgl && !reduce.matches;
   const scrollTarget = () =>
@@ -428,6 +428,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     const work = document.querySelector('main section');
     geo.hero = root.offsetHeight;
     geo.work = work ? work.getBoundingClientRect().top + window.scrollY : 0;
+    geo.room = work?.getBoundingClientRect().height ?? 0;
   }
   /** The scene still has something to show at this scroll position. */
   const active = () =>

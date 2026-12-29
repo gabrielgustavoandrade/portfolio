@@ -273,3 +273,10 @@
     transform: scale(1.5);
   }
 }
+
+.experience .experience__studied {
+  margin-top: 28px;
+  padding-left: clamp(30px, 5vw, 64px);
+  font-size: var(--text-lede);
+  color: var(--bone);
+}

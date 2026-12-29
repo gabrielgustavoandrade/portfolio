@@ -196,64 +196,20 @@ describe('HomePage', () => {
     }
   });
 
-  it('introduces the person right after the hero', () => {
-    for (const [path, name, terms] of [
-      ['/', 'About', ['What I like', 'Studied', 'Languages']],
-      ['/pt-BR/', 'Sobre', ['Do que eu gosto', 'Formação', 'Idiomas']],
+  it('introduces the person right after the hero, in two paragraphs', () => {
+    for (const [path, name, life] of [
+      ['/', 'About', /my daughter, cook, read, listen to music/],
+      ['/pt-BR/', 'Sobre', /minha filha, cozinho, leio, ouço música/],
     ] as const) {
       renderHomePage(path);
       const about = screen.getByRole('region', { name });
       expect(document.querySelector('main section')).toBe(about);
-      const shown = [...about.querySelectorAll('dt')].map(
-        (node) => node.textContent,
-      );
-      for (const term of terms) expect(shown).toContain(term);
-      expect(about.querySelectorAll('dd')).toHaveLength(shown.length);
       expect(about.textContent).toMatch(/Goiânia/);
-      cleanup();
-    }
-  });
-
-  it('charts life off work over the galaxy, before the side projects', () => {
-    for (const [path, name, stars] of [
-      [
-        '/',
-        'Off work',
-        [
-          'Time with my daughter',
-          'Books',
-          'Astronomy',
-          'Music',
-          'Cooking',
-          'Games',
-        ],
-      ],
-      [
-        '/pt-BR/',
-        'Fora do trabalho',
-        [
-          'Tempo com a minha filha',
-          'Livros',
-          'Astronomia',
-          'Música',
-          'Cozinhar',
-          'Jogos',
-        ],
-      ],
-    ] as const) {
-      renderHomePage(path);
-      const offwork = screen.getByRole('region', { name });
-      expect(offwork.closest('#harness')).not.toBeNull();
-      expect(
-        within(offwork)
-          .getAllByRole('listitem')
-          .map((li) => li.querySelector('.offwork__name')?.textContent),
-      ).toEqual(stars);
-      const head = document.querySelector('#harness .section-head') as Element;
-      expect(
-        offwork.compareDocumentPosition(head) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      expect(about.querySelector('.about__more')?.textContent).toMatch(life);
+      // Prose, not a table of labels.
+      expect(about.querySelector('dl, ul, table')).toBeNull();
+      const experience = document.querySelector('#experience');
+      expect(experience?.textContent).toMatch(/PUC Goiás/);
       expect(document.body.textContent).not.toMatch(/Goiás EC|London|Londres/);
       cleanup();
     }
@@ -624,7 +580,7 @@ describe('HomePage', () => {
     const galaxy = harness.querySelector('.harness__galaxy');
     expect(galaxy?.getAttribute('src')).toBe('/deep/ngc1300-large.webp');
     expect(galaxy?.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(harness.querySelector('.offwork__credit')?.textContent).toMatch(
+    expect(harness.querySelector('.harness__credit')?.textContent).toMatch(
       /Hubble Heritage Team \(STScI\/AURA\).*Knezek/,
     );
   });

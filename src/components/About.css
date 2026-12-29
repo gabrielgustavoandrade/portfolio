@@ -1,8 +1,8 @@
 /* Departure: who I am. One large statement that lights word by word as the
-   black hole falls behind it, then the plain facts. */
+   black hole falls behind it, then a few lines about life off work. */
 .about {
   overflow: clip;
-  padding-bottom: clamp(72px, 9vw, 140px);
+  padding-bottom: clamp(32px, 4vw, 64px);
 }
 
 .about__text {
@@ -31,43 +31,18 @@
   }
 }
 
-.about__facts {
-  margin-top: clamp(48px, 7vw, 104px);
-}
-
-.about__fact {
-  display: grid;
-  gap: 4px;
-  padding-block: 16px;
-  border-top: 1px solid var(--bone-16);
-}
-
-.about__fact:last-child {
-  border-bottom: 1px solid var(--bone-16);
-}
-
-.about__fact dt {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--amber-soft);
-}
-
-.about__fact dd {
-  margin: 0;
-  max-width: 60ch;
-  font-size: var(--text-lede);
+.about__more {
+  max-width: 34ch;
+  margin-top: clamp(24px, 2.6vw, 40px);
+  font-size: clamp(18px, 1.75vw, 26px);
   line-height: 1.45;
   color: var(--bone);
   text-wrap: pretty;
 }
 
 @media (min-width: 900px) {
-  .about__fact {
-    grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
-    column-gap: clamp(24px, 3vw, 48px);
-    align-items: baseline;
-    padding-block: 20px;
+  .about__more {
+    max-width: 52ch;
   }
 }
 

@@ -4,8 +4,6 @@
  * session stay as they are in both languages.
  */
 
-import type { StarId } from '../components/offworkChart';
-
 export type Lang = 'en' | 'pt';
 
 export const LANGS: readonly Lang[] = ['en', 'pt'];
@@ -29,17 +27,6 @@ export interface PlatformStage {
   name: string;
   detail: string;
   note: string;
-}
-
-/** One star of the off-work chart; `text` only where there is a fact to add. */
-export interface OffworkStar {
-  name: string;
-  text?: string;
-}
-
-export interface AboutFact {
-  term: string;
-  text: string;
 }
 
 export interface ExperienceCopy {
@@ -146,23 +133,6 @@ const en = {
       },
     ] as PlatformStage[],
   },
-  offwork: {
-    label: 'Off work',
-    stars: {
-      daughter: { name: 'Time with my daughter' },
-      books: { name: 'Books' },
-      astronomy: {
-        name: 'Astronomy',
-        text: 'I study it. Hence the black hole.',
-      },
-      music: { name: 'Music' },
-      cooking: {
-        name: 'Cooking',
-        text: 'And specialty coffee, in a V60.',
-      },
-      games: { name: 'Games', text: 'Casually, on a handheld.' },
-    } as Record<StarId, OffworkStar>,
-  },
   harness: {
     label: 'Side projects',
     kicker: 'Deep space',
@@ -189,6 +159,8 @@ const en = {
     label: 'Experience',
     kicker: 'Atmosphere',
     current: 'Current',
+    studied:
+      'I studied Computer Science at PUC Goiás. I speak Portuguese and English.',
     items: {
       InteractiveAI: {
         scope: 'Enterprise agent platform',
@@ -221,18 +193,7 @@ const en = {
     label: 'About',
     kicker: 'Departure',
     text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in Europe and the United States since 2021. In 2025 I moved to Madrid.',
-    facts: [
-      {
-        term: 'What I like',
-        text: 'Software that can show it works: pages whose speed you can measure, agents whose every turn is checked, and changes that pass their evals before they merge.',
-      },
-      {
-        term: 'AI coding tools',
-        text: 'I’ve used them every day for over three years.',
-      },
-      { term: 'Studied', text: 'Computer Science, PUC Goiás.' },
-      { term: 'Languages', text: 'Portuguese and English.' },
-    ] as AboutFact[],
+    more: 'Off work I spend time with my daughter, cook, read, listen to music and play the odd game. I make coffee in a V60. I also study astronomy, which explains the black hole.',
   },
   contact: {
     label: 'Contact',
@@ -388,23 +349,6 @@ const pt: Messages = {
       },
     ],
   },
-  offwork: {
-    label: 'Fora do trabalho',
-    stars: {
-      daughter: { name: 'Tempo com a minha filha' },
-      books: { name: 'Livros' },
-      astronomy: {
-        name: 'Astronomia',
-        text: 'Estudo o assunto. Daí o buraco negro.',
-      },
-      music: { name: 'Música' },
-      cooking: {
-        name: 'Cozinhar',
-        text: 'E café especial, na V60.',
-      },
-      games: { name: 'Jogos', text: 'Sem compromisso, num portátil.' },
-    } as Record<StarId, OffworkStar>,
-  },
   harness: {
     label: 'Projetos pessoais',
     kicker: 'Espaço profundo',
@@ -431,6 +375,8 @@ const pt: Messages = {
     label: 'Experiência',
     kicker: 'Atmosfera',
     current: 'Atual',
+    studied:
+      'Estudei Ciência da Computação na PUC Goiás. Falo português e inglês.',
     items: {
       InteractiveAI: {
         scope: 'Plataforma corporativa de agentes',
@@ -469,18 +415,7 @@ const pt: Messages = {
     label: 'Sobre',
     kicker: 'Partida',
     text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes da Europa e dos Estados Unidos. Em 2025, me mudei para Madri.',
-    facts: [
-      {
-        term: 'Do que eu gosto',
-        text: 'Software que mostra que funciona: páginas cuja velocidade dá para medir, agentes com cada turno verificado e mudanças que passam nas avaliações antes do merge.',
-      },
-      {
-        term: 'Ferramentas de IA',
-        text: 'Uso para programar todos os dias, há mais de três anos.',
-      },
-      { term: 'Formação', text: 'Ciência da Computação, PUC Goiás.' },
-      { term: 'Idiomas', text: 'Português e inglês.' },
-    ],
+    more: 'Fora do trabalho, fico com a minha filha, cozinho, leio, ouço música e jogo de vez em quando. Faço café na V60. Também estudo astronomia, o que explica o buraco negro.',
   },
   contact: {
     label: 'Contato',

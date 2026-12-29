@@ -5,15 +5,15 @@ import { useI18n } from '../i18n/I18nProvider';
 import { SectionHead } from './SectionHead';
 import './About.css';
 
-/** Who I am, first thing after the hero: one statement, then the facts. */
+/** Who I am, first thing after the hero: one statement, then life off work. */
 export function About({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   const textRef = useRef<HTMLParagraphElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
-  const factsRef = useRef<HTMLDListElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
   useScrollProgress(textRef, { mode: { anchor: 0.75 }, skip: reducedMotion });
   useScrollProgress(artRef, { mode: 'transit', skip: reducedMotion });
-  useReveal(factsRef, { skip: reducedMotion });
+  useReveal(moreRef, { skip: reducedMotion });
 
   // Words in markup (spaces stay text nodes, so textContent is unchanged).
   const parts = t.about.text.split(/(\s+)/);
@@ -65,19 +65,11 @@ export function About({ reducedMotion }: { reducedMotion: boolean }) {
             );
           })}
         </p>
-        <dl
-          ref={factsRef}
-          className="about__facts"
-          data-r-group=""
-          data-r-stagger="60"
-        >
-          {t.about.facts.map((fact) => (
-            <div key={fact.term} className="about__fact" data-r="wipe">
-              <dt>{fact.term}</dt>
-              <dd>{fact.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <div ref={moreRef}>
+          <p className="about__more" data-r="rise">
+            {t.about.more}
+          </p>
+        </div>
       </div>
     </section>
   );

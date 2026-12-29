@@ -104,6 +104,9 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
             );
           })}
         </div>
+        <p className="section__note experience__studied">
+          {t.experience.studied}
+        </p>
       </div>
     </section>
   );

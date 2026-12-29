@@ -7,7 +7,6 @@ import { useSeekParam } from '../hooks/useSeekParam';
 import { useI18n } from '../i18n/I18nProvider';
 import { starTile } from '../utils/stars';
 import { BananaStar } from './easter/BananaStar';
-import { Offwork } from './Offwork';
 import { SectionHead } from './SectionHead';
 import { TerminalReplay } from './TerminalReplay';
 import './Harness.css';
@@ -40,8 +39,8 @@ const STARS_STYLE = {
 };
 
 /**
- * Deep space: a full-screen galaxy first (a still that scroll pushes toward
- * you) with the off-work chart over it, then my own projects: Holdout with a recorded session, and
+ * Deep space: my own projects, with a galaxy behind the title (a still that
+ * scroll pushes toward you): Holdout with a recorded session, and
  * smart-date-input.
  */
 export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
@@ -78,8 +77,7 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
       </div>
       <BananaStar className="harness__banana" />
 
-      <Offwork reducedMotion={reducedMotion} />
-
+      <p className="harness__credit">{t.harness.imageCredit}</p>
       <SectionHead
         id="harness-label"
         kicker={t.harness.kicker}

@@ -29,6 +29,8 @@ export interface ShotGeometry {
   hero: number;
   /** Top of the first section under the hero in the document, px. */
   work: number;
+  /** Height of that section, px: the hole is gone before the next one. */
+  room?: number;
 }
 
 export const REST: ShotPose = {
@@ -107,8 +109,12 @@ const DESK: Path = [
 ];
 
 /** Scroll positions (px) of the four poses. */
-export function shotKeys({ hero, work }: ShotGeometry): number[] {
-  return [0, work - hero * 0.5, work + hero * 0.5, work + hero * 1.05];
+export function shotKeys({ hero, work, room }: ShotGeometry): number[] {
+  const end = Math.min(
+    hero * 1.05,
+    Math.max(hero * 0.6, (room ?? Infinity) - hero * 0.05),
+  );
+  return [0, work - hero * 0.5, work + end * 0.476, work + end];
 }
 
 /** Past this scroll position the scene is black and can sleep. */

@@ -1,9 +1,9 @@
 /* Deep space: pure black, a quiet sky, one distant barred spiral, then my own
    projects. The bottom room holds only the banana. */
 .section.harness {
-  --galaxy-room: calc(36svh + 790px);
+  --galaxy-room: 44svh;
   overflow-x: clip;
-  padding-block-start: 0;
+  padding-block-start: var(--galaxy-room);
   padding-bottom: 148px;
 }
 
@@ -26,14 +26,14 @@
   background-repeat: repeat, repeat;
 }
 
-/* The galaxy owns the first screen of the section. The stage is that screen
-   plus the stretch where the title and terminal arrive; the frame sticks to
+/* The galaxy opens the section and stays behind its title. The stage is the
+   gap above the title plus the stretch where the title arrives; the frame sticks to
    the viewport inside it while `--p` pushes the galaxy closer, then out. */
 .harness__stage {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: calc(var(--galaxy-room) + 60svh);
+  height: calc(var(--galaxy-room) + 76svh);
 }
 
 .harness__frame {
@@ -65,7 +65,7 @@
 /* Without the scroll fade the galaxy keeps to its own screen. */
 @media (prefers-reduced-motion: reduce) {
   .harness__stage {
-    height: var(--galaxy-room);
+    height: calc(var(--galaxy-room) + 40svh);
   }
 
   .harness__frame {
@@ -87,6 +87,20 @@
       scale(calc(0.62 + var(--p, 0.4) * 0.95));
     will-change: transform, opacity;
   }
+}
+
+.harness > .harness__credit {
+  position: absolute;
+  z-index: 1;
+  right: max(var(--inset), calc((100vw - var(--measure)) / 2));
+  bottom: 56px;
+  max-width: 40ch;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--bone-2);
 }
 
 /* Open sky below the caption, left of the galaxy. Never over text. */
@@ -454,7 +468,6 @@
 
 @media (min-width: 1000px) {
   .section.harness {
-    --galaxy-room: max(108svh, 900px);
     padding-bottom: 168px;
   }
 

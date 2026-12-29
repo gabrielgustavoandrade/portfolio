@@ -91,14 +91,16 @@ describe('stage copy', () => {
     }
   });
 
-  it('introduces the person first: origin, move, facts', () => {
+  it('introduces the person first: origin, move, life off work', () => {
     expect(MESSAGES.en.about.text).toMatch(/Goiânia, Brazil/);
     expect(MESSAGES.en.about.text).toMatch(/In 2025 I moved to Madrid/);
     expect(MESSAGES.pt.about.text).toMatch(/me mudei para Madri/);
     expect(MESSAGES.en.about.text).toMatch(/Europe and the United States/);
     expect(MESSAGES.pt.about.text).toMatch(/Europa e dos Estados Unidos/);
+    // Short enough to be read: the whole of About stays under 80 words.
     for (const lang of LANGS) {
-      expect(MESSAGES[lang].about.facts).toHaveLength(4);
+      const { text, more } = MESSAGES[lang].about;
+      expect(`${text} ${more}`.split(/\s+/).length).toBeLessThan(80);
     }
   });
 
