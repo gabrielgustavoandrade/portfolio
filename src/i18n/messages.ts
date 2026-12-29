@@ -193,7 +193,7 @@ const en = {
     label: 'About',
     kicker: 'Departure',
     text: 'I’m a Senior Full Stack Engineer from Goiânia, Brazil. I’ve built software for the web since 2019, and with teams in Europe and the United States since 2021. In 2025 I moved to Madrid.',
-    more: 'Off work I spend time with my daughter, cook, read, listen to music and play the odd game. I make coffee in a V60. I also study astronomy, which explains the black hole.',
+    more: 'The hobby I take seriously is coffee. I grind specialty beans for a V60, and in every city I visit I look for the good coffee shops. Otherwise I’m with my daughter, cooking, reading, listening to music or playing the odd game. I also study astronomy, which explains the black hole.',
   },
   contact: {
     label: 'Contact',
@@ -415,7 +415,7 @@ const pt: Messages = {
     label: 'Sobre',
     kicker: 'Partida',
     text: 'Sou Engenheiro Full Stack Sênior, de Goiânia. Faço software para a web desde 2019 e, desde 2021, trabalho com equipes da Europa e dos Estados Unidos. Em 2025, me mudei para Madri.',
-    more: 'Fora do trabalho, fico com a minha filha, cozinho, leio, ouço música e jogo de vez em quando. Faço café na V60. Também estudo astronomia, o que explica o buraco negro.',
+    more: 'O hobby que levo a sério é o café. Moo grãos especiais para a V60 e, em cada cidade que visito, procuro as boas cafeterias. No mais, fico com a minha filha, cozinho, leio, ouço música e jogo de vez em quando. Também estudo astronomia, o que explica o buraco negro.',
   },
   contact: {
     label: 'Contato',

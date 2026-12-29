@@ -198,8 +198,8 @@ describe('HomePage', () => {
 
   it('introduces the person right after the hero, in two paragraphs', () => {
     for (const [path, name, life] of [
-      ['/', 'About', /my daughter, cook, read, listen to music/],
-      ['/pt-BR/', 'Sobre', /minha filha, cozinho, leio, ouço música/],
+      ['/', 'About', /^The hobby I take seriously is coffee\..*my daughter/],
+      ['/pt-BR/', 'Sobre', /^O hobby que levo a sério é o café\..*minha filha/],
     ] as const) {
       renderHomePage(path);
       const about = screen.getByRole('region', { name });
