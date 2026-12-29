@@ -51,8 +51,7 @@ export const KINDS: Record<Exclude<RevealKind, 'count'>, KindSpec> = {
     easing: EASE.expo,
     frames: [
       {
-        transform:
-          'translateY(115%) rotate(7deg) skewX(-12deg) scaleX(0.55)',
+        transform: 'translateY(115%) rotate(7deg) skewX(-12deg) scaleX(0.55)',
       },
       { transform: 'none' },
     ],
@@ -189,7 +188,10 @@ export function playReveal(el: HTMLElement, delay: number): () => void {
       text.nodeValue = original;
     };
   }
-  const spec = isKind(kind) && kind in KINDS ? KINDS[kind as keyof typeof KINDS] : KINDS.rise;
+  const spec =
+    isKind(kind) && kind in KINDS
+      ? KINDS[kind as keyof typeof KINDS]
+      : KINDS.rise;
   animate(el, spec, delay);
   return () => {};
 }

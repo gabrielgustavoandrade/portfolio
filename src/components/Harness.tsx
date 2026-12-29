@@ -33,7 +33,8 @@ const STARS_STYLE = {
 };
 
 /**
- * Deep space: "how I work". Holdout is a personal project, so the chapter is
+ * Deep space: one full-screen galaxy first (a still that scroll pushes toward
+ * you), then "how I work". Holdout is a personal project, so the chapter is
  * framed as one (badge next to the name) and set visibly smaller than the
  * Platform chapter: a capped title, tighter type and spacing.
  */
@@ -41,9 +42,9 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
   // `?replay=end` (or 0–1) freezes the terminal for screenshots.
   const seek = useSeekParam('replay');
-  const skyRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  useScrollProgress(skyRef, { mode: 'transit', skip: reducedMotion });
+  useScrollProgress(stageRef, { mode: 'transit', skip: reducedMotion });
   // The section head reveals itself; this covers the body only.
   useReveal(bodyRef, { skip: reducedMotion });
 
@@ -53,24 +54,23 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
       className="section tone-deep harness"
       aria-labelledby="harness-label"
     >
-      <div ref={skyRef} className="harness__sky" aria-hidden="true">
+      <div className="harness__sky" aria-hidden="true">
         <div className="static-stars harness__stars" style={STARS_STYLE} />
-        <div className="harness__galaxy">
-          <div className="harness__galaxy-clip">
-            <div className="harness__galaxy-breath amb">
-              <img
-                className="harness__galaxy-img amb"
-                src="/deep/ngc1300.webp"
-                width={720}
-                height={720}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+        <div ref={stageRef} className="harness__stage">
+          <div className="harness__frame">
+            <img
+              className="harness__galaxy"
+              src="/deep/ngc1300-large.webp"
+              width={1600}
+              height={1600}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
+      <p className="harness__credit">{t.harness.imageCredit}</p>
       <BananaStar className="harness__banana" />
 
       <SectionHead
@@ -132,8 +132,6 @@ export function Harness({ reducedMotion }: { reducedMotion: boolean }) {
           <figcaption>{t.harness.caption}</figcaption>
         </figure>
       </div>
-
-      <p className="harness__credit">{t.harness.imageCredit}</p>
     </section>
   );
 }

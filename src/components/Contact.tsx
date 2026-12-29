@@ -8,7 +8,11 @@ import './Contact.css';
 // Three contiguous segments (no whitespace between them): name, @domain, tld.
 const AT = EMAIL.indexOf('@');
 const DOT = EMAIL.lastIndexOf('.');
-const EMAIL_PARTS = [EMAIL.slice(0, AT), EMAIL.slice(AT, DOT), EMAIL.slice(DOT)];
+const EMAIL_PARTS = [
+  EMAIL.slice(0, AT),
+  EMAIL.slice(AT, DOT),
+  EMAIL.slice(DOT),
+];
 
 export function Contact({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();

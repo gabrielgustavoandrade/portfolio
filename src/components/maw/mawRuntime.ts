@@ -10,6 +10,7 @@
  */
 import type { Lang } from '../../i18n/messages';
 import type { GsapTimeline, GsapTween } from '../../types/maw';
+import { hasRoom, pixelBudget, refreshOf, tooSlow } from './quality';
 import { heroTextAlpha, REST, shotAt, shotEnd } from './shot';
 
 export interface MawRuntimeOptions {
@@ -406,6 +407,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   let start = 1;
   let floor = 1;
   let dpr = 1;
+  let refresh = 16.7; // the display's frame time, learned (quality.ts)
 
   /* ---------- the continuous shot: scroll flies the camera from here into Work ---------- */
   const name = $('.maw-name');
@@ -435,7 +437,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
     const to = scrollTarget();
     // Wheel steps are eased; a jump (reload, End key) is not flown through.
     if (snap || Math.abs(to - shotY) > geo.hero * 2) shotY = to;
-    else shotY += (to - shotY) * (1 - Math.exp(-dt * 12));
+    else shotY += (to - shotY) * (1 - Math.exp(-dt * 16));
     if (Math.abs(to - shotY) < 0.3) shotY = to;
     const phone = window.innerWidth / window.innerHeight < 0.95;
     Object.assign(MAW.shot, shotAt(shotY, geo, phone));
@@ -445,10 +447,6 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
       if (el && el.style.opacity !== a) el.style.opacity = a;
     }
   }
-  const showCanvas = (v: boolean) => {
-    const to = v ? '' : 'hidden';
-    if (canvas.style.visibility !== to) canvas.style.visibility = to;
-  };
 
   const setRunning = (v: boolean) => {
     const s = v ? 'true' : 'false';
@@ -458,11 +456,9 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
 
   function kick() {
     if (destroyed || capture || raf || document.hidden) return;
-    if (!active()) {
-      showCanvas(!shotOn());
-      return;
-    }
-    showCanvas(true);
+    // Past the shot the last frame is black and simply stays: hiding a canvas
+    // this large stalled the compositor for ~450 ms on a Mac.
+    if (!active()) return;
     raf = requestAnimationFrame(tick);
     setRunning(true);
   }
@@ -536,17 +532,17 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
 
   /* ---------- size and resolution ---------- */
   function pickScale(): number {
-    // start scale: full output resolution, unless that would be over ~4.2 MP of scene pixels
-    dpr = Math.min(window.devicePixelRatio || 1, capture ? 3 : 2); // capture may render true 3x stills
-    const forced = q.get('scale');
-    if (forced !== null) return +forced;
-    if (capture) return 1;
+    dpr = Math.min(window.devicePixelRatio || 1, 3); // capture may render true 3x stills
+    if (capture) return q.has('scale') ? Number(q.get('scale')) : 1;
     const r = canvas.getBoundingClientRect();
     const w = r.width || window.innerWidth;
     const h = r.height || window.innerHeight;
-    start = Math.max(0.7, Math.min(1, Math.sqrt(4.2e6 / (w * h * dpr * dpr))));
-    floor = Math.min(0.8, start);
-    return start;
+    const budget = pixelBudget(w, h, dpr);
+    dpr = budget.dpr;
+    start = budget.start;
+    floor = budget.floor;
+    const forced = q.get('scale');
+    return forced === null ? start : +forced;
   }
   function measure() {
     // sky is dimmed under small text only; the text itself is never touched
@@ -644,6 +640,7 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         .sort((a, b) => a - b)
         .slice(0, 26)
         .reduce((a, b) => a + b, 0) / 26;
+    refresh = refreshOf(acc, refresh);
     acc = [];
     if (base && scale <= floor + 0.001) {
       // reached the floor: a capped rAF (Low Power Mode) is no faster here, so give the pixels back
@@ -656,13 +653,13 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
         return;
       }
     }
-    if (m > 21 && scale > floor + 0.001) {
+    if (tooSlow(m, refresh) && scale > floor + 0.001) {
       if (climbed)
         noClimb = true; // the climb did not hold: never try again
       else if (!base) base = m;
       scale = Math.max(floor, +(scale - 0.1).toFixed(2));
       fit();
-    } else if (m < 18 && scale < start - 0.001 && !noClimb) {
+    } else if (hasRoom(m, refresh) && scale < start - 0.001 && !noClimb) {
       fast += span;
       if (fast >= 6000) {
         scale = Math.min(start, +(scale + 0.1).toFixed(2));
@@ -764,7 +761,6 @@ export function startMaw(opts: MawRuntimeOptions): MawRuntime {
   cleanups.push(() => {
     Object.assign(MAW.shot, REST);
     MAW.rectDy = 0;
-    showCanvas(true);
     for (const el of [name, meta]) el?.style.removeProperty('opacity');
   });
 

@@ -185,7 +185,8 @@ const en = {
     ],
     caption:
       'Recorded offline without a model key, so the agents answer locally. The eval check runs a naive and a correct fix against the same hidden checks. Cut to the key steps, temp paths shortened.',
-    imageCredit: 'NGC 1300. Image: NASA, ESA, Hubble Heritage Team.',
+    imageCredit:
+      'NGC 1300. Image: NASA, ESA and The Hubble Heritage Team (STScI/AURA). Acknowledgment: P. Knezek (WIYN).',
   },
   terminal: {
     replay: 'Replay',
@@ -424,7 +425,8 @@ const pt: Messages = {
     ],
     caption:
       'Gravado offline, sem chave de modelo, então os agentes respondem localmente. A verificação roda uma correção ingênua e uma correta contra os mesmos testes ocultos. Recortado nos passos principais, caminhos temporários encurtados.',
-    imageCredit: 'NGC 1300. Imagem: NASA, ESA, Hubble Heritage Team.',
+    imageCredit:
+      'NGC 1300. Imagem: NASA, ESA e The Hubble Heritage Team (STScI/AURA). Agradecimento: P. Knezek (WIYN).',
   },
   terminal: {
     replay: 'Repetir',

@@ -17,15 +17,13 @@ import {
   curvePath,
   impactReached,
   type Rim,
-  rimAtY,
+  rimAtX,
 } from './experience/impact';
 import { SectionHead } from './SectionHead';
 import './Experience.css';
 
-/** Where the bright atmosphere band sits inside the disc (0..1 of radius). */
-const RIM_AT = 0.962;
-/** The trajectory ends this far down its own box. */
-const END_AT = 0.8;
+/** The trajectory lands this far across its own box, on top of the planet. */
+const LAND_AT = 0.6;
 
 interface Geometry {
   w: number;
@@ -41,7 +39,7 @@ interface Geometry {
   rim: Rim;
 }
 
-const FALLBACK_RIM: Rim = { x: 0, y: 0, nx: -0.8, ny: -0.6, tx: 0.6, ty: -0.8 };
+const FALLBACK_RIM: Rim = { x: 0, y: 0, nx: 0, ny: -1, tx: 1, ty: 0 };
 
 /** `text` with its metric substrings in bold. */
 function withMetrics(text: string, metrics: string[]) {
@@ -60,7 +58,9 @@ function withMetrics(text: string, metrics: string[]) {
  * Approach: a lean career timeline on the re-entry trajectory. Each role is
  * company, dates, one scope line and one takeaway that is told nowhere else
  * on the page (the big numbers already own the stage in Work). The rail runs
- * down the stops, then bends into Earth's limb and flares on impact.
+ * down the stops, then sweeps over and lands on Earth at sunrise.
+ * The Earth is a still (scripts/earth), so it costs nothing per frame and the
+ * line always meets it exactly.
  */
 export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
   const { t } = useI18n();
@@ -127,12 +127,12 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
     const cx = disc.offsetLeft + rd;
     const cy = disc.offsetTop + rd;
     let rim = FALLBACK_RIM;
-    let ex = w * 0.7;
-    let ey = h * END_AT;
+    let ex = w * LAND_AT;
+    let ey = h;
     let ix = offX + ex;
     let iy = offY + ey;
     if (rd > 0) {
-      const found = rimAtY(cx, cy, rd * RIM_AT, offY + h * END_AT);
+      const found = rimAtX(cx, cy, rd, offX + w * LAND_AT);
       rim = found;
       ex = found.x - offX;
       ey = found.y - offY;
@@ -229,8 +229,26 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
         data-motion={reducedMotion ? 'reduced' : 'full'}
       >
         <div className="experience__planet" ref={planetRef} style={planetVars}>
-          <span className="experience__limb-glow amb" />
-          <span className="experience__limb-disc" ref={discRef} />
+          <span className="experience__limb-disc" ref={discRef}>
+            <picture>
+              <source
+                media="(min-width: 900px)"
+                srcSet="/deep/earth-sunrise-desk.webp"
+                width={3110}
+                height={1814}
+              />
+              <img
+                className="experience__earth"
+                src="/deep/earth-sunrise-phone.webp"
+                width={1410}
+                height={2212}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <span className="experience__sun" />
+          </span>
           <span className="experience__heat" />
           <span className="experience__ripple" />
           <span className="experience__ripple experience__ripple--late" />
@@ -330,7 +348,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
             <path
               ref={glowRef}
               className="experience__curve-glow"
-              d={curvePath(geom?.ex ?? w * 0.7, geom?.ey ?? h * END_AT)}
+              d={curvePath(geom?.ex ?? w * LAND_AT, geom?.ey ?? h)}
               fill="none"
               stroke="url(#experience-curve)"
               strokeWidth="7"
@@ -339,7 +357,7 @@ export function Experience({ reducedMotion }: { reducedMotion: boolean }) {
             <path
               ref={lineRef}
               className="experience__curve-line"
-              d={curvePath(geom?.ex ?? w * 0.7, geom?.ey ?? h * END_AT)}
+              d={curvePath(geom?.ex ?? w * LAND_AT, geom?.ey ?? h)}
               fill="none"
               stroke="url(#experience-curve)"
               strokeWidth="2"

@@ -1,0 +1,11 @@
+Images on this page outside the hero.
+
+ngc1300-large.webp
+  NGC 1300. NASA, ESA, and The Hubble Heritage Team (STScI/AURA). Acknowledgment: P. Knezek (WIYN)
+  Upscaled and re-toned from the hero atlas (public/maw/sky/atlas.webp).
+
+earth-sunrise-*.webp, earth-night-*.webp
+  Rendered for this site by scripts/earth/render.py.
+  Surface, night lights, water and cloud maps: example images of three-globe 2.45.7
+  (MIT, Copyright (c) 2019 Vasco Asturiano). The package does not state where the maps
+  come from; the original source of the maps is NOT CONFIRMED.

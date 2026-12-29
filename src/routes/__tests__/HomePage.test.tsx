@@ -609,6 +609,27 @@ describe('HomePage', () => {
     }
   });
 
+  it('shows one Earth: the arrival in Experience matches the one at home', () => {
+    renderHomePage();
+    const arrival = document.querySelector('#experience .experience__earth');
+    expect(arrival?.getAttribute('src')).toMatch(/earth-sunrise-phone/);
+    expect(
+      document.querySelector('#experience source')?.getAttribute('srcset'),
+    ).toMatch(/earth-sunrise-desk/);
+    expect(arrival?.getAttribute('loading')).toBe('lazy');
+  });
+
+  it('opens Agent harness on the galaxy, with its full credit', () => {
+    renderHomePage();
+    const harness = document.querySelector('#harness') as HTMLElement;
+    const galaxy = harness.querySelector('.harness__galaxy');
+    expect(galaxy?.getAttribute('src')).toBe('/deep/ngc1300-large.webp');
+    expect(galaxy?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(harness.querySelector('.harness__credit')?.textContent).toMatch(
+      /Hubble Heritage Team \(STScI\/AURA\).*Knezek/,
+    );
+  });
+
   it('ends at home: night Earth over Madrid and the WebGL credit', () => {
     renderHomePage();
     const footer = document.querySelector('footer') as HTMLElement;
@@ -635,8 +656,14 @@ describe('HomePage', () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-    // The procedural Earth uses no texture files.
-    expect(footer.querySelector('img[src*="earth"]')).toBeNull();
+    // One still per framing, decorative and lazy: the figure has the label.
+    const stills = [...footer.querySelectorAll('img')];
+    expect(stills).toHaveLength(2);
+    for (const img of stills) {
+      expect(img.getAttribute('src')).toMatch(/^\/deep\/earth-night-/);
+      expect(img.getAttribute('alt')).toBe('');
+      expect(img.getAttribute('loading')).toBe('lazy');
+    }
   });
 
   it('keeps retired copy off the page', () => {

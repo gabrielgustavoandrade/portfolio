@@ -5,6 +5,7 @@ import {
   getLeg,
   getScrollVelocity,
 } from '../../utils/scrollDriver';
+import { pixelBudget } from '../maw/quality';
 import {
   AMBER,
   applyRipple,
@@ -24,6 +25,7 @@ import {
   rippleRing,
   SEED,
   SHOOT_FAST_SCROLL,
+  STREAK_PER_SPEED,
   shootDelay,
   shooterAlpha,
   shootZone,
@@ -32,7 +34,6 @@ import {
   starCountFor,
   stepEmbers,
   stepShooter,
-  STREAK_PER_SPEED,
   streakLength,
   thinning,
   twinkle,
@@ -143,7 +144,7 @@ export function JourneySky() {
       const h = root.clientHeight || window.innerHeight;
       W = w;
       H = h;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = pixelBudget(W, H, window.devicePixelRatio || 1).dpr;
       canvas.width = Math.max(1, Math.round(W * dpr));
       canvas.height = Math.max(1, Math.round(H * dpr));
       c2.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -388,7 +389,18 @@ export function JourneySky() {
       window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
+    // Over the hero scene this sky is fully transparent (maw.css): two
+    // full-screen canvases at once is what a large window cannot afford.
+    const covered = () =>
+      getLeg() < 0.3 &&
+      Boolean(
+        voyage?.previousElementSibling?.matches(
+          '.maw:not([data-webgl="false"])',
+        ),
+      );
+
     const offFrame = onFrame(root, (dt, t) => {
+      if (covered()) return;
       pending += dt;
       if (!force && !isBusy()) {
         skip = !skip;

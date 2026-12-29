@@ -21,36 +21,24 @@ export interface Rim {
   ty: number;
 }
 
-/**
- * The point where the rim circle (centre `cx, cy`, radius `r`) crosses the
- * horizontal line `y = targetY`, on its left side (the side the trajectory
- * arrives from). The target is clamped so the point always exists.
- */
-export function rimAtY(
+/** The point on top of the rim circle at horizontal position `targetX`. */
+export function rimAtX(
   cx: number,
   cy: number,
   r: number,
-  targetY: number,
+  targetX: number,
 ): Rim {
-  const s = Math.max(-0.995, Math.min(0.2, (targetY - cy) / (r || 1)));
-  const c = -Math.sqrt(1 - s * s);
-  const nx = c;
-  const ny = s;
-  // Perpendicular to the normal; flip so it heads up/right along the limb.
-  let tx = -ny;
-  let ty = nx;
-  if (tx < 0 || (tx === 0 && ty > 0)) {
-    tx = -tx;
-    ty = -ty;
-  }
-  return { x: cx + nx * r, y: cy + ny * r, nx, ny, tx, ty };
+  const nx = Math.max(-0.9, Math.min(0.9, (targetX - cx) / (r || 1)));
+  const ny = -Math.sqrt(1 - nx * nx);
+  return { x: cx + nx * r, y: cy + ny * r, nx, ny, tx: -ny, ty: nx };
 }
 
-/** Cubic path: straight drop from the rail end, bending into the impact. */
+/** Cubic path: straight drop from the rail end, sweeping over and down into
+    the top of the planet. */
 export function curvePath(ex: number, ey: number) {
   const x = Math.max(ex, 1);
   const y = Math.max(ey, 1);
-  return `M0 0 C0 ${(y * 0.72).toFixed(1)} ${(x * 0.2).toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  return `M0 0 C0 ${(y * 0.6).toFixed(1)} ${(x * 0.62).toFixed(1)} ${(y * 0.34).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
 }
 
 /** Draw progress: leaves quickly, then slows into the planet. */

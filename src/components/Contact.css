@@ -44,13 +44,8 @@
 
 .contact__email-glint {
   opacity: 0;
-  background: linear-gradient(
-      90deg,
-      transparent,
-      #cfe0ff 70%,
-      #fff,
-      transparent
-    )
+  background:
+    linear-gradient(90deg, transparent, #cfe0ff 70%, #fff, transparent)
     no-repeat 0 0 / 72px 100%;
 }
 

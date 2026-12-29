@@ -368,16 +368,16 @@
   align-items: baseline;
   gap: 2px var(--space-16);
   padding: 8px 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--bone-3);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--bone-2);
 }
 
 .work-side__name {
   flex: none;
   min-width: 9.5em;
   font-weight: 600;
-  color: var(--bone-2);
+  color: var(--bone);
 }
 
 .work-side__summary {

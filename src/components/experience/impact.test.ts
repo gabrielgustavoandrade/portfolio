@@ -4,28 +4,26 @@ import {
   curvePath,
   impactReached,
   type Particle,
-  rimAtY,
+  rimAtX,
   spawnBurst,
   stepParticles,
 } from './impact';
 
-describe('rimAtY', () => {
-  it('lands exactly on the rim, left side, with unit vectors', () => {
-    const cx = 446;
-    const cy = 900;
-    const r = 226;
-    const rim = rimAtY(cx, cy, r, 800);
-    expect(Math.hypot(rim.x - cx, rim.y - cy)).toBeCloseTo(r, 6);
-    expect(rim.y).toBeCloseTo(800, 6);
-    expect(rim.x).toBeLessThan(cx);
+describe('rimAtX', () => {
+  it('lands exactly on top of the rim, with unit vectors', () => {
+    const rim = rimAtX(195, 900, 526, 240);
+    expect(Math.hypot(rim.x - 195, rim.y - 900)).toBeCloseTo(526, 6);
+    expect(rim.x).toBeCloseTo(240, 6);
+    expect(rim.y).toBeLessThan(900);
     expect(Math.hypot(rim.nx, rim.ny)).toBeCloseTo(1, 6);
     expect(rim.nx * rim.tx + rim.ny * rim.ty).toBeCloseTo(0, 6);
     expect(rim.tx).toBeGreaterThan(0);
   });
 
-  it('clamps targets above the planet so the point still exists', () => {
-    const rim = rimAtY(100, 500, 200, 0);
+  it('clamps targets beside the planet so the point still exists', () => {
+    const rim = rimAtX(100, 500, 200, 2000);
     expect(Math.hypot(rim.x - 100, rim.y - 500)).toBeCloseTo(200, 6);
+    expect(rim.y).toBeLessThan(500);
   });
 });
 
@@ -51,7 +49,7 @@ describe('curve helpers', () => {
 });
 
 describe('particles', () => {
-  const rim = rimAtY(446, 900, 226, 800);
+  const rim = rimAtX(195, 900, 526, 240);
   const seq = () => {
     let s = 7;
     return () => {

@@ -113,7 +113,11 @@ export function makeStars(count: number, seed = SEED): StarField {
       layer === 0 ? 0.6 + r * 0.4 : layer === 1 ? 0.9 + r * 0.6 : 1.3 + r * 0.7;
     const a = rnd();
     f.base[i] =
-      layer === 0 ? 0.35 + a * 0.15 : layer === 1 ? 0.5 + a * 0.2 : 0.7 + a * 0.2;
+      layer === 0
+        ? 0.35 + a * 0.15
+        : layer === 1
+          ? 0.5 + a * 0.2
+          : 0.7 + a * 0.2;
     f.phase[i] = rnd() * Math.PI * 2;
     const s = rnd();
     const scint = rnd() < 0.08 ? 1 : 0;
@@ -132,7 +136,12 @@ export function wrap(y: number, h: number) {
 }
 
 /** Twinkle multiplier 0..1: soft sine for most stars, sharp spikes for scintillators. */
-export function twinkle(t: number, phase: number, speed: number, scint: number) {
+export function twinkle(
+  t: number,
+  phase: number,
+  speed: number,
+  scint: number,
+) {
   const s = Math.sin(t * speed + phase);
   if (scint) {
     const v = s > 0 ? s : 0;
@@ -340,7 +349,16 @@ export interface Shooter {
 }
 
 export function makeShooter(): Shooter {
-  return { active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 0.8, len: 110 };
+  return {
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    age: 0,
+    life: 0.8,
+    len: 110,
+  };
 }
 
 /** Next shooting star in 7-12 s. */
@@ -356,7 +374,12 @@ export function shootZone(leg: number) {
   return leg >= 1.5 && leg < 4;
 }
 
-export function spawnShooter(s: Shooter, w: number, h: number, rnd: () => number) {
+export function spawnShooter(
+  s: Shooter,
+  w: number,
+  h: number,
+  rnd: () => number,
+) {
   const dir = rnd() < 0.5 ? -1 : 1;
   const speed = 760 + rnd() * 240;
   const angle = 0.42 + rnd() * 0.25; // radians below horizontal
@@ -387,5 +410,7 @@ export function shooterAlpha(age: number, life: number) {
 /** True if a pointer target should not disturb the sky. */
 export function isIgnoredTarget(target: EventTarget | null) {
   const el = target as { closest?: (s: string) => unknown } | null;
-  return Boolean(el && typeof el.closest === 'function' && el.closest(IGNORE_SELECTOR));
+  return Boolean(
+    el && typeof el.closest === 'function' && el.closest(IGNORE_SELECTOR),
+  );
 }
