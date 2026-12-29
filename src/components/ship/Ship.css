@@ -45,6 +45,7 @@
   left: 0;
   width: 0;
   height: 0;
+  will-change: transform;
 }
 
 /* One cell of the sheet; the bus sits 1.2 m of 9.8 m above the cell's middle. */
@@ -54,5 +55,4 @@
   height: 288px;
   left: -144px;
   top: calc(-144px + 288px * 1.2 / 9.8);
-  background: url("/deep/voyager.webp") 0 0 / 800% 500% no-repeat;
 }

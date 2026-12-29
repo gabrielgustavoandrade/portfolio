@@ -83,13 +83,16 @@ void main() {
   gl_FragColor = vec4(min(c, vec3(al)), al);
 }`;
 
-const loadImage = (src: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`could not load ${src}`));
-    img.src = src;
+const loadImage = async (src: string) => {
+  const res = await fetch(src);
+  if (!res.ok) throw new Error(`could not load ${src}`);
+  return createImageBitmap(await res.blob());
+};
+
+/** Setup is spread over frames, so no single one is held up. */
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
   });
 
 export async function createPlanet(
@@ -121,6 +124,8 @@ export async function createPlanet(
   }
   gl.bindAttribLocation(program, 0, 'p');
   gl.linkProgram(program);
+  // asking for the result blocks until it is compiled: give it time first
+  for (let i = 0; i < 12; i += 1) await nextFrame();
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   // biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a hook
   gl.useProgram(program);
@@ -132,7 +137,7 @@ export async function createPlanet(
   );
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const texture = (unit: number, img: HTMLImageElement, wrapX: number) => {
+  const texture = (unit: number, img: ImageBitmap, wrapX: number) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
@@ -141,7 +146,9 @@ export async function createPlanet(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   };
+  await nextFrame();
   texture(0, bands, gl.REPEAT);
+  await nextFrame();
   texture(1, ring, gl.CLAMP_TO_EDGE);
   const at = (name: string) => gl.getUniformLocation(program, name);
   gl.uniform1i(at('uBands'), 0);

@@ -1,7 +1,8 @@
 /** The Voyager sprite sheet (scripts/voyager/render.py): one full roll. */
 export const FRAMES = 40;
 export const COLS = 8;
-export const ROWS = FRAMES / COLS;
+/** Side of one cell in the sheet, px. */
+export const CELL = 288;
 
 /** Sheet cell for a roll angle in degrees, any sign, any number of turns. */
 export function frameAt(roll: number): number {
@@ -9,9 +10,22 @@ export function frameAt(roll: number): number {
   return Math.round(turn * FRAMES) % FRAMES;
 }
 
-/** `background-position` that shows one cell. */
-export function cellPosition(frame: number): string {
-  const x = ((frame % COLS) / (COLS - 1)) * 100;
-  const y = (Math.floor(frame / COLS) / (ROWS - 1)) * 100;
-  return `${x.toFixed(3)}% ${y.toFixed(3)}%`;
+/** Top left corner of a cell in the sheet, px. */
+export function cellOrigin(frame: number): [number, number] {
+  return [(frame % COLS) * CELL, Math.floor(frame / COLS) * CELL];
+}
+
+/**
+ * The sheet, decoded off the main path. It is drawn cell by cell into a small
+ * canvas: as a CSS background the browser re-rastered all of it whenever the
+ * ship changed size, which held frames back for up to a second.
+ */
+export async function loadSheet(): Promise<CanvasImageSource | null> {
+  try {
+    const res = await fetch('/deep/voyager.webp');
+    if (!res.ok) return null;
+    return await createImageBitmap(await res.blob());
+  } catch {
+    return null;
+  }
 }

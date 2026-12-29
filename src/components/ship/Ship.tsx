@@ -10,13 +10,11 @@ import {
   type Waypoint,
   yAt,
 } from './flight';
-import { cellPosition, frameAt } from './voyager';
+import { CELL, cellOrigin, frameAt, loadSheet } from './voyager';
 import './Ship.css';
 
 /** The hero's own opening comes first; the ship joins once the name is up. */
 const ENTER_MS = 2900;
-/** Layout width of the sprite (Ship.css); the path scales it from there. */
-const FRAME_PX = 288;
 
 const $ = (s: string) => document.querySelector<HTMLElement>(s);
 
@@ -135,7 +133,7 @@ export function Ship() {
   const reducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const shipRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLCanvasElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
   const glowRef = useRef<SVGPathElement>(null);
   const gradRef = useRef<SVGLinearGradientElement>(null);
@@ -161,6 +159,9 @@ export function Ship() {
     let turn = 1; // eased `way`
     let drift = 0;
     let shown = -1;
+    let sheet: CanvasImageSource | null = null;
+    let gone = false;
+    const pen = body.getContext('2d');
     let landed = false;
 
     const setLanded = (next: boolean) => {
@@ -186,14 +187,16 @@ export function Ship() {
 
       const p = pointAt(y, plan);
       const heading = headingAt(y, plan) + (1 - turn) * 90;
-      ship.style.transform = `translate3d(${p.x.toFixed(2)}px, ${(p.y - scroll).toFixed(2)}px, 0) rotate(${heading.toFixed(2)}deg) scale(${(p.size / FRAME_PX).toFixed(4)})`;
+      ship.style.transform = `translate3d(${p.x.toFixed(2)}px, ${(p.y - scroll).toFixed(2)}px, 0) rotate(${heading.toFixed(2)}deg) scale(${(p.size / CELL).toFixed(4)})`;
       // In the hero it rolls by itself, slowly; from there on scroll rolls it.
       const idle = Math.max(0, 1 - scroll / (plan.vh * 0.5));
       if (idle > 0) drift += dt;
       const cell = frameAt(p.roll + Math.sin(drift * 0.35) * 55 * idle);
-      if (cell !== shown) {
+      if (sheet && cell !== shown) {
         shown = cell;
-        body.style.backgroundPosition = cellPosition(cell);
+        const [sx, sy] = cellOrigin(cell);
+        pen?.clearRect(0, 0, CELL, CELL);
+        pen?.drawImage(sheet, sx, sy, CELL, CELL, 0, 0, CELL, CELL);
       }
 
       // The trail is what lies behind: it folds away when you turn back.
@@ -226,6 +229,11 @@ export function Ship() {
     const timer = window.setTimeout(enter, ENTER_MS);
     if (window.scrollY > 40) enter();
 
+    void loadSheet().then((loaded) => {
+      if (gone) return;
+      sheet = loaded;
+      kick();
+    });
     remeasure();
     const off = onScrollUpdate(() => {
       if (window.scrollY > 40 && !root.dataset.in) enter();
@@ -239,6 +247,7 @@ export function Ship() {
       ro.observe(document.body);
     }
     return () => {
+      gone = true;
       off();
       ro?.disconnect();
       window.removeEventListener('resize', remeasure);
@@ -273,7 +282,12 @@ export function Ship() {
         <path ref={trailRef} className="ship__trail" />
       </svg>
       <div className="ship__craft" ref={shipRef}>
-        <div className="ship__body" ref={bodyRef} />
+        <canvas
+          className="ship__body"
+          width={CELL}
+          height={CELL}
+          ref={bodyRef}
+        />
       </div>
     </div>
   );

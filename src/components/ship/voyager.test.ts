@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellPosition, FRAMES, frameAt } from './voyager';
+import { CELL, cellOrigin, FRAMES, frameAt } from './voyager';
 
 describe('voyager sheet', () => {
   it('wraps any roll onto the sheet', () => {
@@ -11,7 +11,7 @@ describe('voyager sheet', () => {
   });
 
   it('addresses the first and last cells exactly', () => {
-    expect(cellPosition(0)).toBe('0.000% 0.000%');
-    expect(cellPosition(FRAMES - 1)).toBe('100.000% 100.000%');
+    expect(cellOrigin(0)).toEqual([0, 0]);
+    expect(cellOrigin(FRAMES - 1)).toEqual([7 * CELL, 4 * CELL]);
   });
 });
