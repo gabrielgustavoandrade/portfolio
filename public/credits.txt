@@ -1,0 +1,50 @@
+Image credits, andradegabriel.com
+
+All space images were cropped, cleaned and re-toned for this site.
+NASA and ESA do not endorse this site.
+
+
+GALAXIES
+
+NGC 1300 (hero, and behind Side projects)
+  NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
+  Acknowledgment: P. Knezek (WIYN)
+NGC 1566
+  ESA/Hubble & NASA. Acknowledgement: Flickr user Det58
+M104, the Sombrero
+  NASA/STScI/AURA
+NGC 3982
+  NASA, ESA, and the Hubble Heritage Team (STScI/AURA)
+  Acknowledgment: A. Riess (STScI)
+M83
+  NASA, ESA, and the Hubble Heritage Team (STScI/AURA)
+  Acknowledgement: W. Blair (STScI/Johns Hopkins University)
+  and R. O'Connell (University of Virginia)
+NGC 4639
+  ESA/Hubble & NASA
+  https://esahubble.org/images/potw1541a/
+NGC 4244
+  NASA & ESA. Acknowledgement: Roelof de Jong
+
+
+MILKY WAY
+
+Deep Star Maps 2020
+  NASA/Goddard Space Flight Center Scientific Visualization Studio
+  Gaia DR2: ESA/Gaia/DPAC
+  https://svs.gsfc.nasa.gov/4851
+
+
+EARTH (hero, and the end of the page)
+
+Day side: Blue Marble Next Generation, December 2004. NASA Earth Observatory
+City lights: Black Marble 2016. NASA Earth Observatory
+Clouds: Visible Earth cloud composite. NASA
+Water: planet maps from the three.js examples, derived from NASA data
+
+
+MADE FOR THIS SITE
+
+Black hole: computed live in the browser
+Saturn: computed live, with no source images
+Voyager 1: own 3D model, after the configuration published by NASA/JPL

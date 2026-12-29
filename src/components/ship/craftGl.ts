@@ -3,6 +3,7 @@
  * a small transparent WebGL2 canvas: lit by whatever is near it, shadowing
  * itself, with an engine plume. Returns null when WebGL2 is missing.
  */
+import { programsReady } from '../../utils/glReady';
 import type { Light, Vec3 } from './lights';
 
 export interface Pose {
@@ -210,11 +211,7 @@ export async function createCraft(
   const depth = build(gl, DEPTH_VERT, DEPTH_FRAG);
   const fire = build(gl, FIRE_VERT, FIRE_FRAG);
   if (!main || !depth || !fire) return null;
-  // let the driver compile before asking how it went (asking blocks)
-  for (let i = 0; i < 10; i += 1)
-    await new Promise((next) => requestAnimationFrame(next));
-  for (const p of [main, depth, fire])
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+  if (!(await programsReady(gl, [main, depth, fire]))) return null;
 
   gl.bindVertexArray(gl.createVertexArray());
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

@@ -1,7 +1,11 @@
 """Renders the Earth at the end of the page (public/deep), for phone and desktop.
 
-    npm pack three-globe@2.45.7 && tar xzf three-globe-2.45.7.tgz
-    python3 scripts/earth/render.py package/example/ public/deep
+    mkdir maps && for f in map lights clouds spec; do
+      git show cd0ba5d:public/textures/earth/hi/earth$f.jpg > maps/earth$f.jpg
+    done
+    python3 scripts/earth/render.py maps public/deep
+
+The maps are NASA's (see public/credits.txt).
 
 Needs numpy, scipy and Pillow. The projection is the one in
 src/components/footer/nightEarth.ts: if a view changes in jobs.json, change it
@@ -15,14 +19,15 @@ Image.MAX_IMAGE_PIXELS=None
 T=sys.argv[1].rstrip('/')+'/'
 lin=lambda a: np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4)
 def tex(p,mode='RGB'): return np.asarray(Image.open(T+p).convert(mode),dtype=np.float32)/255
-DAY=lin(tex('img/earth-blue-marble.jpg')); NIGHT=lin(tex('img/earth-night.jpg'))
+DAY=lin(tex('earthmap.jpg')); NIGHT=lin(tex('earthlights.jpg'))
 from scipy.ndimage import grey_opening
 _l=NIGHT.max(-1); _b=gaussian_filter(grey_opening(_l,size=(21,21)),9); _s=gaussian_filter(_l,3)
 _d=gaussian_filter(DAY.mean(-1),2); _t=np.clip((_d-.13)/.12,0,1)   # bare desert: the map's ground glow is not city light
 CITY=np.clip(_l-_b*1.15-.012,0,None)*(1-_t)+np.clip(_l-_s*1.25-.06,0,None)*1.6*_t; CITY=np.where(CITY>.004,CITY,0)
 DAY=np.clip(DAY.mean(-1,keepdims=True)*.28+DAY*.72,0,1)
-im=Image.open(T+'clouds/clouds.png').convert('RGBA'); c=np.asarray(im,dtype=np.float32)/255; CL=c[...,3]*c[...,0] if c[...,3].min()<.99 else c[...,0]
-W8=np.asarray(Image.open(T+'img/earth-water.png').convert('L').resize((4096,2048),Image.LANCZOS),dtype=np.float32)/255
+DAY=DAY/(1+1.5*np.clip(DAY.min(-1,keepdims=True)-.12,0,1))   # a December map: keep the snow from blowing out
+im=Image.open(T+'earthclouds.jpg').convert('RGBA'); c=np.asarray(im,dtype=np.float32)/255; CL=c[...,3]*c[...,0] if c[...,3].min()<.99 else c[...,0]
+W8=np.asarray(Image.open(T+'earthspec.jpg').convert('L').resize((4096,2048),Image.LANCZOS),dtype=np.float32)/255
 def samp(a,u,v,order=1):
     H,W=a.shape[:2]; X=(u*W-.5)%W; Y=np.clip(v*H-.5,0,H-1)
     if a.ndim==2: return map_coordinates(a,[Y,X],order=order,mode='grid-wrap' if order==1 else 'nearest')

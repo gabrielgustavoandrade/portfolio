@@ -29,7 +29,7 @@ bun run preview
 
 ```
 /public/maw        # black hole engine and shaders
-/public/deep       # stills and the Voyager model (see CREDITS.txt)
+/public/deep       # stills and the Voyager model (sources in /public/credits.txt)
 /scripts           # renders the stills, the model and the share image
 /src/components    # sections of the page
   /maw             # hero and the scroll camera

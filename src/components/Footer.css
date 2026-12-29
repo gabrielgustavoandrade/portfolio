@@ -87,6 +87,20 @@
   text-wrap: balance;
 }
 
+.footer__credits {
+  /* a taller target than the line it sits on */
+  padding-block: 14px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--bone-16);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.footer__credits:hover {
+  color: var(--bone);
+}
+
 /* ---------- Earth ----------
    The clip wrapper owns all the room the Earth moves in (tilt, rise, the
    satellite) so none of it can change the page's scroll size. Its top

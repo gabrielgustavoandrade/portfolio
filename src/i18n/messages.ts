@@ -210,6 +210,7 @@ const en = {
     kicker: 'Home',
     top: 'Back to top',
     built: 'Built with React, TypeScript and WebGL',
+    credits: 'Image credits',
     /** Map label on the night Earth. */
     city: 'Madrid · 40.4° N, 3.7° W',
     earthLabel:
@@ -438,6 +439,7 @@ const pt: Messages = {
     kicker: 'Em casa',
     top: 'Voltar ao topo',
     built: 'Feito com React, TypeScript e WebGL',
+    credits: 'Créditos das imagens',
     city: 'Madri · 40,4° N, 3,7° O',
     earthLabel:
       'O lado noturno da Terra sobre a Península Ibérica, com as luzes das cidades e uma cidade marcada.',

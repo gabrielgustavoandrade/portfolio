@@ -8,6 +8,8 @@ import {
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
+import credits from '../../../public/credits.txt?raw';
+import atlas from '../../../public/maw/sky/atlas.json';
 import { LANG_STORAGE_KEY } from '../../i18n/detectLanguage';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import { HomePage } from '../HomePage';
@@ -191,7 +193,7 @@ describe('HomePage', () => {
         Array.from(footer.querySelectorAll('a')).map((a) =>
           a.getAttribute('href'),
         ),
-      ).toEqual(['#top']);
+      ).toEqual(['#top', '/credits.txt']);
       cleanup();
     }
   });
@@ -613,11 +615,22 @@ describe('HomePage', () => {
     );
   });
 
+  it('credits every image in one public file, with nothing left open', () => {
+    expect(atlas.length).toBeGreaterThan(5);
+    for (const { name } of atlas) {
+      // "M104 Sombrero" is listed under its catalogue number
+      expect(credits).toContain(name.replace(/ Sombrero$/, ''));
+    }
+    expect(credits).toMatch(/Deep Star Maps 2020/);
+    expect(credits).toMatch(/Blue Marble.*\n.*Black Marble/);
+    expect(credits).not.toMatch(/not confirmed|unknown|todo/i);
+  });
+
   it('ends at home: night Earth over Madrid and the WebGL credit', () => {
     renderHomePage();
     const footer = document.querySelector('footer') as HTMLElement;
-    expect(footer.querySelector('.footer__meta')?.textContent).toMatch(
-      /^Built with React, TypeScript and WebGL · Gabriel Andrade © \d{4}$/,
+    expect(plain(footer.querySelector('.footer__meta')?.textContent)).toMatch(
+      /^Built with React, TypeScript and WebGL · Gabriel Andrade © \d{4} · Image credits$/,
     );
     // "Home" once (the kicker), no end-of-page caption.
     expect(footer.textContent).not.toMatch(/end of page/i);

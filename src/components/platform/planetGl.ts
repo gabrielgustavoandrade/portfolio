@@ -1,3 +1,5 @@
+import { programsReady } from '../../utils/glReady';
+
 /**
  * Saturn, turning. Same scene as the still (scripts/planet), as one
  * small fragment shader over a still-sized canvas: the bands drift at slightly
@@ -153,9 +155,7 @@ export async function createPlanet(
   }
   gl.bindAttribLocation(program, 0, 'p');
   gl.linkProgram(program);
-  // asking for the result blocks until it is compiled: give it time first
-  for (let i = 0; i < 12; i += 1) await nextFrame();
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!(await programsReady(gl, [program]))) return null;
   // biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a hook
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -185,6 +185,15 @@ export async function createPlanet(
   const uRes = at('uRes');
   const uT = at('uT');
   const uCraft = at('uCraft');
+  // The first draw is slow whatever its size, so it is a tiny one, unseen.
+  canvas.width = 16;
+  canvas.height = 16;
+  gl.viewport(0, 0, 16, 16);
+  gl.uniform2f(uRes, 16, 16);
+  gl.uniform4f(uCraft, 0, 0, 1, 0);
+  await nextFrame();
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  await nextFrame();
   return {
     draw(seconds, shade = [0, 0, 1, 0]) {
       gl.uniform4f(uCraft, ...shade);

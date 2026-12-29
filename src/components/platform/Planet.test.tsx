@@ -1,5 +1,6 @@
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as live from '../../utils/live';
 import { Planet } from './Planet';
 import * as gl from './planetGl';
 
@@ -26,6 +27,17 @@ describe('Planet', () => {
     expect(planet.draw).toHaveBeenCalled();
     unmount();
     expect(planet.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('gets ready before its section is reached', () => {
+    vi.useFakeTimers();
+    // never near the screen
+    vi.spyOn(live, 'watchLive').mockReturnValue(() => {});
+    const create = vi.spyOn(gl, 'createPlanet').mockResolvedValue(null);
+    render(<Planet reducedMotion={false} />);
+    vi.advanceTimersByTime(3000);
+    expect(create).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('stays still under reduced motion', () => {

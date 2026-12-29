@@ -26,12 +26,15 @@ export function shadeFrom(
   return [x, y, ((at.size / 9.8) * 1.85) / unit, at.on ? near * 0.82 : 0];
 }
 
+/** Quiet time given to the hero before Saturn starts getting ready, ms. */
+const HEAD_START = 1800;
+
 /** Drawing budget: past this the planet only costs time, not detail. */
 const MAX_PIXELS = 1.5e6;
 
 /**
- * Saturn: a still, with the turning version faded in over it once
- * its section comes near. Without WebGL, or under reduced motion, the still is
+ * Saturn: a still, with the turning version faded in over it. It gets ready
+ * while the visitor is still on the hero, or as soon as its section is near. Without WebGL, or under reduced motion, the still is
  * the planet.
  */
 export function Planet({ reducedMotion }: { reducedMotion: boolean }) {
@@ -90,9 +93,11 @@ export function Planet({ reducedMotion }: { reducedMotion: boolean }) {
     const unwatch = watchLive(box, (live) => {
       if (live) void start();
     });
+    const early = window.setTimeout(() => void start(), HEAD_START);
     window.addEventListener('resize', fitCanvas, { passive: true });
     return () => {
       gone = true;
+      window.clearTimeout(early);
       stopFrames();
       unwatch();
       window.removeEventListener('resize', fitCanvas);
