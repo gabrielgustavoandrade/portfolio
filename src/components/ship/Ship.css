@@ -1,5 +1,5 @@
-/* The ship and its trail (Ship.tsx). Fixed to the viewport, above the page
-   and under every dialog. */
+/* Voyager, its trail and the light of its landing burn (Ship.tsx). Fixed to
+   the viewport, above the page and under every dialog. */
 .ship {
   --trail: #ffb04a;
   position: fixed;
@@ -28,31 +28,30 @@
   fill: none;
   stroke: url(#ship-trail);
   stroke-width: 1.5;
-  opacity: 0.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.ship__trail--glow {
-  stroke-width: 5;
-  opacity: 0.14;
-}
-
-/* A point: the transform puts it on the path and the sprite hangs around it. */
+/* Drawn by craftGl.ts; the transform keeps its middle on the path. */
 .ship__craft {
   position: absolute;
   top: 0;
   left: 0;
-  width: 0;
-  height: 0;
   will-change: transform;
 }
 
-/* One cell of the sheet; the bus sits 1.2 m of 9.8 m above the cell's middle. */
-.ship__body {
+.ship__ground {
   position: absolute;
-  width: 288px;
-  height: 288px;
-  left: -144px;
-  top: calc(-144px + 288px * 1.2 / 9.8);
+  top: -70px;
+  left: -90px;
+  width: 180px;
+  height: 140px;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 196, 120, 0.6),
+    rgba(255, 140, 50, 0.22) 38%,
+    rgba(255, 122, 26, 0) 100%
+  );
+  opacity: 0;
+  mix-blend-mode: screen;
 }

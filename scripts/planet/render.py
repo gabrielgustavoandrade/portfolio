@@ -1,9 +1,11 @@
-"""Renders the ringed planet of Agent Platform (public/deep/orbit-planet.webp).
+"""Renders Saturn (public/deep/orbit-planet.webp).
 
     python3 scripts/planet/render.py public/deep          # the still
     python3 scripts/planet/render.py public/deep --maps   # for the live one
 
-Needs numpy, scipy and Pillow. Entirely procedural: no source images. The ring
+Needs numpy, scipy and Pillow. Entirely procedural: no source images. Ring radii,
+in equatorial radii: C 1.24-1.53, B 1.53-1.95, Cassini Division to 2.03, A to 2.27
+with the Encke Gap at 2.21; the globe is flattened by a tenth. The ring
 plane (TILT) is shared with src/components/platform/orbit.ts, so the orbit
 drawn by the page lies in the plane of the ring.
 """
@@ -19,7 +21,7 @@ TILT = np.radians(16)
 SUN = np.array([.86, .38, -.30])
 K = 2          # supersampling
 STRIP = 126    # output rows per strip, to stay small in memory
-R0, R1, N = 1.32, 2.42, 4096
+R0, R1, N = 1.22, 2.30, 4096
 
 
 def ss(a, b, x):
@@ -39,17 +41,24 @@ def tile(w, h, seed, sx, sy):
 
 
 TW, TH = 4096, 2048
-_b = n1(TH, 5, 14) * .45 + n1(TH, 6, 40) * .6 + n1(TH, 8, 4.4) * .22
-_d = tile(TW, TH, 1, 120, 14) * 14 + tile(TW, TH, 2, 36, 7) * 5.2 + tile(TW, TH, 4, 12, 3) * 1.6
+# broad, quiet belts; a bright equatorial zone; little turbulence
+_b = n1(TH, 5, 22) * .42 + n1(TH, 6, 58) * .62 + n1(TH, 8, 7) * .16 + 1.15 * np.exp(-((np.arange(TH) - TH / 2) / 95) ** 2)
+_d = tile(TW, TH, 1, 150, 12) * 5 + tile(TW, TH, 2, 46, 7) * 2.6 + tile(TW, TH, 4, 14, 3) * 1.0
 TEX = (np.interp((np.arange(TH)[:, None] + _d).ravel(), np.arange(TH), _b).reshape(TH, TW) + tile(TW, TH, 3, 52, 3.2) * .10).astype(F)
 U = np.linspace(R0, R1, N)
-DEN = np.clip(.62 + n1(N, 11, 5) * .16 + n1(N, 12, 34) * .17 + n1(N, 13, 150) * .12, 0, 1)
-DEN *= ss(R0, 1.52, U) * .75 + .25 * ss(R0, 1.36, U)
-DEN *= 1 - ss(2.03, 2.045, U) * (1 - ss(2.10, 2.115, U)) * .94
-DEN *= (1 - ss(2.36, 2.41, U)) * (1 - np.exp(-((U - 2.27) / .006) ** 2) * .8)
-COL = np.stack([np.interp(U, [1.32, 1.6, 2.0, 2.4], q) for q in ([.55, .98, 1.0, .72], [.33, .72, .80, .52], [.18, .44, .56, .36])], -1)
+fine, mid, wide = n1(N, 11, 5), n1(N, 12, 30), n1(N, 13, 120)
+C = (.13 + .10 * ss(1.24, 1.52, U) + np.clip(mid, 0, 3) * .07 + fine * .02) * ss(1.238, 1.246, U)
+B = .90 + fine * .07 + mid * .07 - .22 * (1 - ss(1.53, 1.66, U))
+CD = .10 + np.clip(mid, 0, 3) * .06
+A = .62 + fine * .04 + mid * .03 + .08 * (1 - ss(2.03, 2.10, U))
+A = A * (1 - np.exp(-((U - 2.214) / .0045) ** 2) * .95) * (1 - ss(2.262, 2.270, U))
+f1, f2, f3 = ss(1.522, 1.530, U), ss(1.948, 1.953, U), ss(2.022, 2.028, U)
+DEN = np.clip(((C * (1 - f1) + B * f1) * (1 - f2) + CD * f2) * (1 - f3) + A * f3, 0, .97)
+COL = np.stack([np.interp(U, [1.24, 1.5, 1.6, 1.8, 1.95, 2.03, 2.27], q) for q in (
+    [.44, .54, .86, 1.0, .97, .77, .72], [.35, .43, .67, .81, .78, .63, .59], [.27, .34, .49, .62, .61, .54, .51])], -1)
+COL *= (1 + .10 * mid + .06 * fine)[:, None].clip(.6, 1.3)
 # one screen pixel of the foreshortened ring covers many strands: pre-average
-DENS = gaussian_filter1d(DEN, 5)
+DENS = gaussian_filter1d(DEN, 4)
 
 # the same maps for the live version (platform/planetGl.ts)
 if '--maps' in sys.argv:
@@ -57,9 +66,9 @@ if '--maps' in sys.argv:
     yy, xx = np.mgrid[0:TH, 0:TW].astype(F)
     sx, sy, add = xx.copy(), yy.copy(), np.zeros_like(xx)
     rng = np.random.default_rng(21)
-    storms = [(900, 1235, 215, 82, -2.3), (2900, 760, 120, 40, 1.5), (2050, 1420, 86, 34, 1.7)]
-    storms += [(rng.uniform(0, TW), 1500 + rng.uniform(-14, 14), 46, 22, 1.8) for _ in range(9)]
-    storms += [(rng.uniform(0, TW), rng.uniform(560, 1300), 40, 17, rng.choice([-1.3, 1.5])) for _ in range(12)]
+    # one of Saturn's great white spots, with its trail, and a few small ovals
+    storms = [(900, 640, 150, 46, 1.5), (1180, 650, 90, 30, 1.0), (1400, 640, 70, 24, .9), (1600, 652, 60, 20, .7)]
+    storms += [(rng.uniform(0, TW), rng.uniform(700, 1420), 46, 18, rng.choice([-.8, .8])) for _ in range(14)]
     for cx, cy, rx, ry, v in storms:
         dx = (xx - cx + TW / 2) % TW - TW / 2
         dy = yy - cy
@@ -91,7 +100,7 @@ def strip(y0, y1):
     S = SUN / np.linalg.norm(SUN)
     ct, st = np.cos(TILT), np.sin(TILT)
     P, A = np.array([0, ct, st]), np.array([0, -st, ct])
-    ob = .93
+    ob = .902
     q2 = x * x + (y / ob) ** 2
     cov = 1 - ss(1 - 1.5 / R, 1 + 1.5 / R, np.sqrt(q2))
     z = np.sqrt(np.maximum(0, 1 - q2))
@@ -100,7 +109,7 @@ def strip(y0, y1):
     lon = np.arctan2(nx, ny * A[1] + nz * A[2])
     t = map_coordinates(TEX, [(.5 - lat / np.pi) * TH - .5, (lon / (2 * np.pi) % 1) * TW], order=1, mode='grid-wrap')
     t = ss(-1.7, 1.7, t)[..., None]
-    c0, c1, c2 = np.array([.20, .075, .030]), np.array([.62, .31, .13]), np.array([.98, .76, .50])
+    c0, c1, c2 = np.array([.50, .29, .15]), np.array([.82, .55, .32]), np.array([1., .82, .61])
     alb = np.where(t < .5, c0 + (c1 - c0) * t * 2, c1 + (c2 - c1) * (t - .5) * 2)
     nl = nx * S[0] + ny * S[1] + nz * S[2]
     lit = ss(-.06, .35, nl) * (.12 + .88 * np.maximum(nl, 0))
@@ -112,7 +121,7 @@ def strip(y0, y1):
     shade = 1 - np.where(tt > 0, sd, 0) * .82
     sunc = np.array([1, .86, .68])
     body = alb * (lit * shade * 2.3)[..., None] * sunc
-    body += (np.clip(1 - nz, 0, 1) ** 3.2 * ss(-.25, .6, nl))[..., None] * np.array([1.0, .55, .22]) * .55
+    body += (np.clip(1 - nz, 0, 1) ** 3.2 * ss(-.25, .6, nl))[..., None] * np.array([1.0, .70, .38]) * .42
     body += alb * np.array([.5, .7, 1.0]) * .012
     zr = -(y * P[1]) / P[2]
     rad = np.sqrt(x * x + y * y + zr * zr)
@@ -121,7 +130,7 @@ def strip(y0, y1):
     perp = np.sqrt(np.maximum(0, rad ** 2 - dp ** 2))
     sh = 1 - (1 - ss(.93, 1.03, perp)) * (dp < 0)
     fwd = .55 + .45 * np.clip(-(x * S[0] + y * S[1]) / np.maximum(rad, 1e-3), 0, 1)
-    rc = cr * (sh * .42 * (.45 + .75 * fwd) + .010)[..., None] * sunc
+    rc = cr * (sh * .50 * (.45 + .75 * fwd) + .010)[..., None] * sunc
     fr = dr * .94 * np.where((zr > z) | (cov <= 0), 1, 1 - cov)
     img = body * cov[..., None] * (1 - fr[..., None]) + rc * fr[..., None]
     al = 1 - (1 - cov) * (1 - fr)

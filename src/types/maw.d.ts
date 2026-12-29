@@ -80,6 +80,8 @@ export interface MawApi {
   ready: Promise<unknown>;
   rects: MawRect[];
   rectDy: number;
+  /** The hole on screen: centre and shadow radius in CSS px, exposure 0..1. */
+  hole: { x: number; y: number; r: number; power: number };
   init(canvas: HTMLCanvasElement, options?: { preserve?: boolean }): boolean;
   setPaused(paused: boolean): void;
   resize(cssW: number, cssH: number, dpr: number, scale: number): void;

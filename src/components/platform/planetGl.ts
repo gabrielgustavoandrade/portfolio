@@ -1,11 +1,15 @@
 /**
- * The ringed planet, turning. Same scene as the still (scripts/planet), as one
+ * Saturn, turning. Same scene as the still (scripts/planet), as one
  * small fragment shader over a still-sized canvas: the bands drift at slightly
  * different speeds and the ring carries faint clumps around. Returns null when
  * WebGL is missing, and the still stays.
  */
 export interface PlanetGl {
-  draw(seconds: number): void;
+  /** `shade`: craft x, y and dish radius in globe radii, and strength. */
+  draw(
+    seconds: number,
+    shade?: readonly [number, number, number, number],
+  ): void;
   resize(width: number, height: number): void;
   destroy(): void;
 }
@@ -14,9 +18,9 @@ const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uT;
+uniform vec2 uRes; uniform float uT; uniform vec4 uCraft; // x, y, radius (globe radii), strength
 uniform sampler2D uBands, uRing;
-const float PI = 3.14159265, R0 = 1.32, R1 = 2.42, OB = .93;
+const float PI = 3.14159265, R0 = 1.22, R1 = 2.30, OB = .902;
 const vec3 S = vec3(.87134, .38501, -.30396);       // sun
 const float CT = .961262, ST = .275637;             // ring tilt, 16 deg
 const vec3 SUNC = vec3(1., .86, .68);
@@ -38,11 +42,34 @@ float bands(float lat, float lon) {
 }
 float hash(float n) { return fract(sin(n * 91.17) * 43758.5453); }
 float clumps(float r, float ang) {
-  // inner strands go round faster, in steps, so nothing shears apart
-  float lane = floor(r * 34.), turn = uT * .30 * pow(1.6 / r, 1.5);
-  float x = (ang + turn + hash(lane) * 6.283) / 6.283 * 9.;
+  // strands go round at their own speed, in lanes, so nothing shears apart
+  float lane = floor(r * 40.), turn = uT * .34 * pow(1.6 / r, 1.5);
+  float x = (ang + turn + hash(lane) * 6.283) / 6.283 * 7.;
   float i = floor(x), f = smoothstep(0., 1., fract(x));
-  return mix(hash(mod(i, 9.) + lane * 13.), hash(mod(i + 1., 9.) + lane * 13.), f);
+  return mix(hash(mod(i, 7.) + lane * 13.), hash(mod(i + 1., 7.) + lane * 13.), f);
+}
+float spokes(float r, float ang) {
+  // the dark smudges Voyager found on the B ring: they turn with the planet,
+  // all at one speed, and lean as they fade
+  float band = smoothstep(1.56, 1.66, r) * (1. - smoothstep(1.86, 1.94, r));
+  if (band <= 0.) return 0.;
+  float a = (ang + uT * .30 + (r - 1.75) * .55) / 6.283 * 13.;
+  float i = floor(a), k = mod(i, 13.), f = fract(a) - .5 + (hash(k) - .5) * .4;
+  float w = .10 + .13 * hash(k + 5.), live = smoothstep(.25, .75, .5 + .5 * sin(uT * .21 + k * 2.4));
+  return band * exp(-f * f / (w * w)) * live * step(.28, hash(k + 9.));
+}
+/** Shade of the craft on a point of the scene; it flies just in front. */
+float eclipse(vec3 p) {
+  if (uCraft.w <= 0.) return 1.;
+  const vec3 L = vec3(.551, .381, .742);
+  vec3 d = p - vec3(uCraft.xy, 1.55);
+  float far = dot(d, -L);
+  if (far < 0.) return 1.;
+  vec3 e = d + L * far;
+  float dish = length(e * vec3(1., 1.25, 1.)), soft = .018 + far * .030;
+  float arm = max(abs(e.y + e.x * .2) - uCraft.z * .10, abs(e.x) - uCraft.z * 2.1);
+  float k = max(1. - smoothstep(uCraft.z - soft, uCraft.z + soft, dish), .55 * (1. - smoothstep(-soft * .4, soft, arm)));
+  return 1. - k * uCraft.w;
 }
 void main() {
   vec2 q = (gl_FragCoord.xy / uRes - .5) * vec2(1900., 1010.) / 370.;
@@ -54,15 +81,16 @@ void main() {
   float lat = asin(clamp(n.y * CT + n.z * ST, -1., 1.));
   float lon = atan(n.x, -n.y * ST + n.z * CT);
   float t = cov > 0. ? bands(lat, lon) : 0.;
-  vec3 alb = t < .5 ? mix(vec3(.20, .075, .03), vec3(.62, .31, .13), t * 2.)
-                    : mix(vec3(.62, .31, .13), vec3(.98, .76, .50), t * 2. - 1.);
+  vec3 alb = t < .5 ? mix(vec3(.50, .29, .15), vec3(.82, .55, .32), t * 2.)
+                    : mix(vec3(.82, .55, .32), vec3(1., .82, .61), t * 2. - 1.);
   float nl = dot(n, S);
   float lit = smoothstep(-.06, .35, nl) * (.12 + .88 * max(nl, 0.));
   float pn = n.y * CT * OB + n.z * ST, sn = S.y * CT + S.z * ST, tt = -pn / sn;
   vec3 h = vec3(n.x, n.y * OB, n.z) + tt * S;
   float shade = 1. - (tt > 0. ? ring(length(h)).a : 0.) * .82;
+  shade *= eclipse(vec3(n.x, n.y * OB, n.z));
   vec3 body = alb * lit * shade * 2.3 * SUNC;
-  body += pow(clamp(1. - n.z, 0., 1.), 3.2) * smoothstep(-.25, .6, nl) * vec3(1., .55, .22) * .55;
+  body += pow(clamp(1. - n.z, 0., 1.), 3.2) * smoothstep(-.25, .6, nl) * vec3(1., .70, .38) * .42;
   body += alb * vec3(.5, .7, 1.) * .012;
 
   float zr = -(y * CT) / ST;
@@ -73,8 +101,9 @@ void main() {
   float sh = 1. - (1. - smoothstep(.93, 1.03, perp)) * step(dp, 0.);
   float fwd = .55 + .45 * clamp(-(x * S.x + y * S.y) / max(rad, .001), 0., 1.);
   float ang = atan(-y * ST + zr * CT, x);
-  float cl = rg.a > 0. ? .72 + .56 * clumps(rad, ang) : 1.;
-  vec3 rc = rg.rgb * (sh * .42 * (.45 + .75 * fwd) * cl + .010) * SUNC;
+  float cl = rg.a > 0. ? (.80 + .40 * clumps(rad, ang)) * (1. - .42 * spokes(rad, ang)) : 1.;
+  sh *= eclipse(rp);
+  vec3 rc = rg.rgb * (sh * .50 * (.45 + .75 * fwd) * cl + .010) * SUNC;
   float fr = rg.a * .94 * ((zr > z || cov <= 0.) ? 1. : 1. - cov);
   vec3 c = (body * cov * (1. - fr) + rc * fr) * .90;
   float al = 1. - (1. - cov) * (1. - fr);
@@ -155,8 +184,10 @@ export async function createPlanet(
   gl.uniform1i(at('uRing'), 1);
   const uRes = at('uRes');
   const uT = at('uT');
+  const uCraft = at('uCraft');
   return {
-    draw(seconds) {
+    draw(seconds, shade = [0, 0, 1, 0]) {
+      gl.uniform4f(uCraft, ...shade);
       gl.uniform1f(uT, seconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

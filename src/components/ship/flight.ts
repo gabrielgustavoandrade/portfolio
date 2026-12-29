@@ -11,8 +11,8 @@ export interface Waypoint {
   x: number;
   /** Width of the drawn frame in px: small beside text, large in the open. */
   size: number;
-  /** Roll about the direction of flight, in degrees; keeps counting up. */
-  roll: number;
+  /** 1 in open space, where it spins freely; 0 beside text, booms tucked in. */
+  free: number;
 }
 
 export interface FlightPlan {
@@ -25,6 +25,8 @@ export interface FlightPlan {
   end: number;
   /** Where the ship waits in the hero, as a fraction of the viewport. */
   startAt: number;
+  /** Extra size half way down the glide, px. */
+  swell: number;
 }
 
 /** Beside the text the ship holds this height of the viewport. */
@@ -80,14 +82,19 @@ export function pointAt(y: number, plan: FlightPlan): Waypoint {
   const last = points[points.length - 1];
   if (!first || !last) return pin;
   if (y <= first.y) return { ...first, y };
+  if (y >= pin.y) return { ...pin };
   if (y >= last.y) {
     // The glide leaves the margin gently and comes in at an angle.
     const t = clamp01((y - last.y) / Math.max(1, pin.y - last.y));
     return {
       y: Math.min(y, pin.y),
       x: last.x + (pin.x - last.x) * t ** 1.9,
-      size: last.size + (pin.size - last.size) * t,
-      roll: last.roll + (pin.roll - last.roll) * t,
+      // comes out large over the Earth, then sinks away toward the ground
+      size:
+        last.size +
+        (pin.size - last.size) * t +
+        Math.sin(Math.PI * Math.min(1, t * 1.12)) * plan.swell,
+      free: smooth(clamp01(t * 5)) * (1 - smooth(clamp01((t - 0.62) / 0.3))),
     };
   }
   let i = 0;
@@ -99,7 +106,7 @@ export function pointAt(y: number, plan: FlightPlan): Waypoint {
     y,
     x: a.x + (b.x - a.x) * t,
     size: a.size + (b.size - a.size) * t,
-    roll: a.roll + (b.roll - a.roll) * t,
+    free: a.free + (b.free - a.free) * t,
   };
 }
 
@@ -109,6 +116,31 @@ export function headingAt(y: number, plan: FlightPlan): number {
   const a = pointAt(Math.min(y, plan.pin.y - d) - d, plan);
   const b = pointAt(Math.min(y, plan.pin.y - d) + d, plan);
   return (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180) / Math.PI + 0;
+}
+
+export interface Landing {
+  /** Degrees added to the heading: half a turn, then upright. */
+  heading: number;
+  /** Braking burn, 0..1. */
+  burn: number;
+}
+
+/**
+ * The last part of the glide: it turns its engine to the ground, brakes, and
+ * settles with the dish up. Null before that.
+ */
+export function landingAt(y: number, plan: FlightPlan): Landing | null {
+  const last = plan.points[plan.points.length - 1];
+  if (!last || y <= last.y) return null;
+  const t = clamp01((y - last.y) / Math.max(1, plan.pin.y - last.y));
+  if (t < 0.4) return null;
+  const flip = smooth(clamp01((t - 0.4) / 0.3));
+  const from = headingAt(y, plan);
+  return {
+    heading: from + (360 - from) * flip,
+    burn:
+      smooth(clamp01((t - 0.66) / 0.1)) * (1 - clamp01((t - 0.985) / 0.015)),
+  };
 }
 
 /** The trail behind the ship, `length` px of page, in viewport px. */

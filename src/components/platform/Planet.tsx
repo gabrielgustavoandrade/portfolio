@@ -1,12 +1,36 @@
 import { useEffect, useRef } from 'react';
 import { onFrame, watchLive } from '../../utils/live';
+import { craft } from '../ship/craft';
+import { ROLL } from './orbit';
 import { createPlanet, type PlanetGl } from './planetGl';
+
+/** Width of the drawn box in globe radii (scripts/planet: 1900 / 370). */
+const BOX = 1900 / 370;
+
+type Shade = [number, number, number, number];
+
+/** Voyager in the planet's own frame: globe radii from its centre, y up. */
+export function shadeFrom(
+  at: { x: number; y: number; size: number; on: boolean },
+  box: { x: number; y: number; width: number },
+  roll: number,
+): Shade {
+  const unit = box.width / BOX;
+  const dx = (at.x - box.x) / unit;
+  const dy = -(at.y - box.y) / unit;
+  const a = (roll * Math.PI) / 180;
+  const x = dx * Math.cos(a) - dy * Math.sin(a);
+  const y = dx * Math.sin(a) + dy * Math.cos(a);
+  // the dish is 1.85 m of a frame 9.8 m wide
+  const near = Math.max(0, Math.min(1, (3.4 - Math.hypot(x, y)) / 0.8));
+  return [x, y, ((at.size / 9.8) * 1.85) / unit, at.on ? near * 0.82 : 0];
+}
 
 /** Drawing budget: past this the planet only costs time, not detail. */
 const MAX_PIXELS = 1.5e6;
 
 /**
- * The ringed planet: a still, with the turning version faded in over it once
+ * Saturn: a still, with the turning version faded in over it once
  * its section comes near. Without WebGL, or under reduced motion, the still is
  * the planet.
  */
@@ -49,7 +73,18 @@ export function Planet({ reducedMotion }: { reducedMotion: boolean }) {
       // it turns slowly: every other frame is enough
       stopFrames = onFrame(box, (_, t) => {
         odd = !odd;
-        if (odd) planet?.draw(t);
+        const r = box.getBoundingClientRect();
+        const roll = window.innerWidth >= 900 ? ROLL : 24;
+        const shade = shadeFrom(
+          craft,
+          {
+            x: r.left + r.width / 2,
+            y: r.top + r.height / 2,
+            width: box.offsetWidth,
+          },
+          roll,
+        );
+        if (odd || shade[3] > 0) planet?.draw(t, shade);
       });
     };
     const unwatch = watchLive(box, (live) => {

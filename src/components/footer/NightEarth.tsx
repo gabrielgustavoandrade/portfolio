@@ -129,6 +129,7 @@ function Frame({ id, framing, unit, label }: FrameProps) {
             </radialGradient>
           </defs>
           <circle
+            data-dawn=""
             cx={dawnC.x}
             cy={dawnC.y}
             r={dawn.radius}

@@ -259,6 +259,7 @@
 /* ---------- desktop: around the planet ---------- */
 @media (min-width: 900px) {
   .platform__intro {
+    margin-top: 150px;
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     column-gap: clamp(40px, 5vw, 80px);

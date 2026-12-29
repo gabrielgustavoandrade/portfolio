@@ -3,6 +3,7 @@ import {
   type FlightPlan,
   glideRange,
   headingAt,
+  landingAt,
   pointAt,
   trailColor,
   trailPath,
@@ -11,14 +12,15 @@ import {
 
 const PLAN: FlightPlan = {
   points: [
-    { y: 560, x: 250, size: 1.5, roll: 0 },
-    { y: 1290, x: 9, size: 1, roll: 0 },
-    { y: 4000, x: 9, size: 1, roll: 0 },
-    { y: 4400, x: 270, size: 1.9, roll: 0 },
-    { y: 4800, x: 9, size: 1, roll: 0 },
-    { y: 9050, x: 9, size: 1, roll: 0 },
+    { y: 560, x: 250, size: 1.5, free: 0 },
+    { y: 1290, x: 9, size: 1, free: 0 },
+    { y: 4000, x: 9, size: 1, free: 0 },
+    { y: 4400, x: 270, size: 1.9, free: 0 },
+    { y: 4800, x: 9, size: 1, free: 0 },
+    { y: 9050, x: 9, size: 1, free: 0 },
   ],
-  pin: { y: 9500, x: 150, size: 0.6, roll: 0 },
+  swell: 60,
+  pin: { y: 9500, x: 150, size: 0.6, free: 0 },
   vh: 844,
   end: 8930,
   startAt: 0.66,
@@ -98,5 +100,18 @@ describe('trailColor', () => {
     expect(trailColor(0)).toBe('rgb(255 176 74)');
     expect(trailColor(-1)).toBe(trailColor(0));
     expect(trailColor(2)).toBe(trailColor(1));
+  });
+});
+
+describe('flight: landing', () => {
+  it('turns its engine to the ground, brakes and stands dish up', () => {
+    const last = PLAN.points[PLAN.points.length - 1];
+    const y = (t: number) => last.y + (PLAN.pin.y - last.y) * t;
+    expect(landingAt(y(0.2), PLAN)).toBeNull();
+    expect(landingAt(y(0.5), PLAN)?.burn).toBe(0);
+    expect(landingAt(y(0.85), PLAN)?.burn).toBeGreaterThan(0.9);
+    const home = landingAt(PLAN.pin.y, PLAN);
+    expect(home?.burn).toBe(0);
+    expect(home?.heading).toBeCloseTo(360);
   });
 });

@@ -6,6 +6,7 @@
   var MAW = window.MAW = {
     cam: { zoom: 1, el: 0, az: 0, glow: 1, x: 0, y: 0, expo: 1 },   // offsets tweened by the intro timeline
     shot: { zoom: 1, el: 0, az: 0, x: 0, y: 0, sky: 1, push: 1, expo: 1 },   // scroll camera (shot.ts), on top of cam
+    hole: { x: 0, y: 0, r: 0, power: 0 },
     paused: false, onPause: null,
     setPaused: function (v) { MAW.paused = !!v; if (MAW.onPause) MAW.onPause(MAW.paused); }
   };
@@ -236,6 +237,8 @@
     var K = Math.tan(Math.asin(BC * Math.sqrt(1 - 1 / D) / D));
     var shadowCss = (L.shadowBy === 'w' ? Math.min(size.cssW * L.shadow, size.cssH * L.shadowH) : Math.min(size.cssH * L.shadow, size.cssW * .125)) * cam.zoom * sh.zoom;
     var cx = .5 + cam.x + sh.x, cy = 1 - (L.cy + cam.y + sh.y), k = size.sh / size.cssH, kOut = size.h / size.cssH;
+    // where the hole is on screen, CSS px, for whatever it lights (ship/Ship.tsx)
+    MAW.hole.x = cx * size.cssW; MAW.hole.y = (1 - cy) * size.cssH; MAW.hole.r = shadowCss; MAW.hole.power = Math.min(1, cam.expo * sh.expo);
 
     gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(0);
     var u = use('SCENE');
