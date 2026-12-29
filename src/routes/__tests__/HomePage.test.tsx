@@ -792,7 +792,7 @@ describe('HomePage', () => {
         screen.queryByRole('link', { name: /testar ao vivo|ver o replay/i }),
       ).toBeNull();
       const footer = document.querySelector('footer') as HTMLElement;
-      expect(footer.textContent).toContain(
+      expect(plain(footer.textContent)).toContain(
         'Feito com React, TypeScript e WebGL · Gabriel Andrade ©',
       );
       expect(footer.querySelector('.footer__kicker')).toHaveTextContent(
