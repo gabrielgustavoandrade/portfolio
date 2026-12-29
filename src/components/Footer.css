@@ -119,26 +119,8 @@
   margin: calc(-1 * var(--halo)) 0 0;
   padding-block: var(--halo) var(--earth-clear);
   line-height: 0;
-  /* The atmosphere halo is sliced by the frame's top edge: fade it in so it
-     never reads as a hard line in the sky (static mask, not animated). */
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 var(--halo),
-    #000 calc(100% - var(--earth-clear)),
-    rgba(0, 0, 0, 0.3) calc(100% - var(--earth-clear) * 0.5),
-    transparent 100%
-  );
-  /* ...and in the bottom clearance the globe dissolves into the night, so
-     nothing under a floating toolbar ends in a hard edge. */
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 var(--halo),
-    #000 calc(100% - var(--earth-clear)),
-    rgba(0, 0, 0, 0.3) calc(100% - var(--earth-clear) * 0.5),
-    transparent 100%
-  );
+  /* Both edges are faded in the still itself: a run-time mask this large
+     cost a dropped frame when the Earth first came into view. */
 }
 
 .night-earth__frame {

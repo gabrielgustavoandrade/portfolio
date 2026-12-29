@@ -81,6 +81,8 @@ def render(o):
     img=np.where(img<=.0031308,img*12.92,1.055*np.maximum(img,1e-7)**(1/2.4)-.055)
     al=np.maximum(cov,np.clip(img.max(-1)*1.0,0,1)); rgb=np.where(al[...,None]>1e-3,img/np.maximum(al,1e-3)[...,None],0); rgb=np.where(cov[...,None]>.999,img,rgb)
     out=np.concatenate([np.clip(rgb,0,1)*al[...,None],al[...,None]],-1).reshape(o['h'],k,o['w'],k,4).mean((1,3)).astype(np.float32)
+    if 'fade' in o:   # rows: top edge in between the first two, bottom out between the last two
+        Y=np.arange(o['h'],dtype=np.float32)+.5; a0,a1,b0,b1=o['fade']; out*=(ss(a0,a1,Y)*(1-ss(b0,b1,Y)))[:,None,None]
     A=out[...,3:]; out[...,:3]=np.where(A>1e-4,out[...,:3]/np.maximum(A,1e-4),0)
     out[...,:3]+=(np.random.default_rng(1).random(out.shape[:2]+(1,))-.5)/255*1.6
     return Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8),'RGBA')

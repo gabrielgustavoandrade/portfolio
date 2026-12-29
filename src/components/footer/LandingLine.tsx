@@ -1,4 +1,4 @@
-import { type RefObject, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { onScrollUpdate } from '../../utils/scrollDriver';
 import {
@@ -31,8 +31,10 @@ export function LandingLine({ host, reducedMotion }: LandingLineProps) {
   const [geo, setGeo] = useState<LandingGeometry | null>(null);
 
   // Measured from the page itself: the side line's x is CSS, Madrid is
-  // wherever the projection put it in the frame that is showing.
-  useIsomorphicLayoutEffect(() => {
+  // wherever the projection put it in the frame that is showing. A passive
+  // effect on purpose: `host` is an ancestor, and React attaches its ref after
+  // the layout effects of its children have run.
+  useEffect(() => {
     const el = host.current;
     const side = sideRef.current;
     if (!el || !side) return;
